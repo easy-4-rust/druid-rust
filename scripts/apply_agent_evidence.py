@@ -126,19 +126,23 @@ def apply_method(report: Path, apply: bool) -> int:
             declared_source = (candidate.get("rust_source") or "").strip()
             if declared_source:
                 declared_path = ROOT / declared_source
-                if method_name.startswith("const:"):
-                    name = method_name.partition(":")[2]
-                    text = declared_path.read_text(encoding="utf-8", errors="replace") if declared_path.is_file() else ""
+                text = declared_path.read_text(encoding="utf-8", errors="replace") if declared_path.is_file() else ""
+                if rust_method.startswith("const:"):
+                    name = rust_method.partition(":")[2]
                     declared = re.search(rf"\bconst\s+{re.escape(name)}\b", text) or re.search(
                         rf"\b{re.escape(name)}\s*,", text) or re.search(
                         rf"\b{re.escape(name)}\s*\}}", text)
-                elif method_name.startswith("type:"):
-                    name = method_name.partition(":")[2]
-                    text = declared_path.read_text(encoding="utf-8", errors="replace") if declared_path.is_file() else ""
+                elif rust_method.startswith("type:"):
+                    name = rust_method.partition(":")[2]
                     declared = re.search(
                         rf"pub (?:trait|struct|enum)\s+{re.escape(name)}\b", text)
+                elif rust_method.startswith("kind:"):
+                    spec = rust_method.partition(":")[2]
+                    enum_name, separator, variant_name = spec.partition("::")
+                    declared = bool(separator and variant_name) and re.search(
+                        rf"pub enum\s+{re.escape(enum_name)}\b", text) and re.search(
+                        rf"\b{re.escape(variant_name)}\b", text)
                 else:
-                    text = declared_path.read_text(encoding="utf-8", errors="replace") if declared_path.is_file() else ""
                     declared = re.search(rf"\bfn\s+{re.escape(method_name)}\s*(?:<|\()", text)
                 if declared:
                     source = declared_source
@@ -226,7 +230,7 @@ def apply_layer(report: Path, apply: bool) -> int:
             identity = (candidate.get("identity") or "").strip()
             layer = (candidate.get("layer") or "").strip()
             evidence = (candidate.get("evidence") or "").strip()
-            if not identity or layer not in {"adapter", "logical_proxy"}:
+            if not identity or layer not in {"adapter", "logical_proxy", "real_db"}:
                 continue
             row = by_id.get(identity)
             if row is None:
@@ -240,11 +244,17 @@ def apply_layer(report: Path, apply: bool) -> int:
                 continue
             evidence = selected
             row[layer] = "PASS"
-            row["capability"] = "PARTIAL"
+            # 五层全部 PASS/NOT_APPLICABLE 时能力升级为 SUPPORTED，否则保持 PARTIAL。
+            settled = all(row[name] in {"PASS", "NOT_APPLICABLE"}
+                          for name in ("declaration", "contract", "adapter", "logical_proxy", "real_db"))
+            row["capability"] = "SUPPORTED" if settled else "PARTIAL"
             if not row["positive_evidence"]:
                 row["positive_evidence"] = evidence
                 row["positive_evidence_sha256"] = digest(evidence.partition("#")[0])
             note = (candidate.get("note") or "").strip()
+            if layer == "real_db":
+                # real_db 证据引用按 apply_method 的既有惯例追加进 not_run_reason。
+                note = f"{note} real_db covered by {evidence}.".strip()
             row["not_run_reason"] = (
                 f"{note}; remaining layers without PASS stay unassessed." if note else
                 "Remaining layers without PASS stay unassessed."

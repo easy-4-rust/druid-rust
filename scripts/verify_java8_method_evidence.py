@@ -160,6 +160,20 @@ def verify(ledger: Path, inventory: Path) -> dict[str, int]:
                     if not declared:
                         raise EvidenceError(
                             f"row {line}: Rust type {name} is absent from {rust_reference}")
+                elif entry.startswith("kind:"):
+                    # Java #TYPE 类标记：Rust 侧由枚举变体承载该 Java 类的身份。
+                    spec = entry.partition(":")[2]
+                    enum_name, separator, variant_name = spec.partition("::")
+                    if not separator or not variant_name:
+                        raise EvidenceError(
+                            f"row {line}: kind entry must be kind:<Enum>::<Variant>")
+                    declared = re.search(
+                        rf"pub enum\s+{re.escape(enum_name)}\b", rust_text) and re.search(
+                        rf"\b{re.escape(variant_name)}\b", rust_text)
+                    if not declared:
+                        raise EvidenceError(
+                            f"row {line}: Rust kind {enum_name}::{variant_name} is absent "
+                            f"from {rust_reference}")
                 else:
                     rust_method = entry.rsplit("::", 1)[-1]
                     if not re.search(rf"\bfn\s+{re.escape(rust_method)}\s*(?:<|\()", rust_text):

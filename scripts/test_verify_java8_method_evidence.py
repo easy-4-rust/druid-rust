@@ -55,8 +55,8 @@ class Java8EvidenceTest(unittest.TestCase):
 
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
-        self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 1840, 161))
-        self.assertEqual(result["incomplete"], 1802)
+        self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
+        self.assertEqual(result["incomplete"], 754)
 
     def test_frozen_inventory_uses_committed_lf_bytes(self):
         payload = self.inventory.read_bytes()
