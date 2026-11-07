@@ -115,19 +115,19 @@ fn assert_negative_contract(error: &RdbcError) {
                 "unsupported observation must map to the Java default-method exception class"
             );
         }
-        RdbcError::SqlException(exception) => {
-            if exception.kind() == SqlExceptionKind::FeatureNotSupported {
-                assert_eq!(
-                    exception.class_name(),
-                    "java.sql.SQLFeatureNotSupportedException",
-                    "SQLFeatureNotSupported observation must keep the Java exception class"
-                );
-                assert_eq!(
-                    exception.sql_state(),
-                    Some("0A000"),
-                    "SQLFeatureNotSupported observation must keep SQLState 0A000"
-                );
-            }
+        RdbcError::SqlException(exception)
+            if exception.kind() == SqlExceptionKind::FeatureNotSupported =>
+        {
+            assert_eq!(
+                exception.class_name(),
+                "java.sql.SQLFeatureNotSupportedException",
+                "SQLFeatureNotSupported observation must keep the Java exception class"
+            );
+            assert_eq!(
+                exception.sql_state(),
+                Some("0A000"),
+                "SQLFeatureNotSupported observation must keep SQLState 0A000"
+            );
         }
         _ => {}
     }

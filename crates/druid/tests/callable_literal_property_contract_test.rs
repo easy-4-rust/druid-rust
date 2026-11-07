@@ -405,12 +405,9 @@ async fn callable_resource_setters_and_out_getters_use_exact_descriptors() {
         )
         .unwrap();
 
-    assert_eq!(
-        callable
-            .boolean_out_parameter(&CallableParameter::by_index(1).unwrap())
-            .unwrap(),
-        true
-    );
+    assert!(callable
+        .boolean_out_parameter(&CallableParameter::by_index(1).unwrap())
+        .unwrap());
     assert_eq!(
         callable
             .bytes_out_parameter(&CallableParameter::by_index(2).unwrap())
