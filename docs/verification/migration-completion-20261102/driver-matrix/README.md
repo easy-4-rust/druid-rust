@@ -1,5 +1,8 @@
 # 9.3 SQLx 三库真实数据库矩阵（MySQL / PostgreSQL / SQLite）
 
+> 9.4 五族真实适配合同（Toasty/RBDC/DuckDB/libSQL/HTTP SQL）产物与本文件同目录，
+> 见文末「9.4 五族真实适配合同」章节。
+
 对应任务：`openspec/changes/migration-completion-roadmap/tasks.md` 9.3。
 规格事实源：`openspec/changes/migration-completion-roadmap/specs/driver-evidence-matrix/spec.md`。
 采集器：`crates/druid-wrapper/tests/sqlx_real_db_matrix_contract_test.rs`（`#![cfg(feature = "sqlx")]` 门控）。
@@ -101,23 +104,137 @@ DRUID_SQLX_MATRIX_PG_URL=... DRUID_SQLX_MATRIX_MYSQL_URL=... \
 | 时间列 | `TIMESTAMP` | `DATETIME(6)`（免时区漂移） | `TIMESTAMP` |
 | 结果位裸参数 | `SELECT ?` | `SELECT ?` | `SELECT $1::int8` / `$1::text`（需显式 cast） |
 
-整数列统一 `BIGINT`：adapter 把 `Value::Int(i64)` 编码为 int8 二进制，PG 的
-INTEGER (int4) 列槽位会报 `22P03 incorrect binary data format`（见下"真实缺陷"）。
+整数列统一 `BIGINT`：adapter 曾把 `Value::Int(i64)` 编码为 int8 二进制，PG 的
+INTEGER (int4) 列槽位会报 `22P03 incorrect binary data format`（见下"实测
+发现的真实缺陷与修复状态"，**已修复**）；BIGINT 列基线保留以免改动既有
+合同产物。
 
-## 本轮实测发现（测试暴露的真实缺陷，只记录不修）
+## 实测发现的真实缺陷与修复状态（2026-11-08 修复）
 
-1. **PG 参数类型推断缺失**：`prepare + describe` 两阶段（不带参数类型 hint）导致
-   PG 无法推断结果位裸参数（裸 `SELECT $1` 报 `22021 invalid byte sequence 0x00`，
-   二进制 i64 payload 被当 TEXT 解析）。真实业务需显式 cast；JDBC 侧同类 SQL
-   也需 setObject 带类型，属适配器保真度缺口。
-2. **PG int4 列槽位不匹配**：`Value::Int(i64)`（int8 二进制）绑定到
-   `INTEGER` (int4) 列参数时报 `22P03 incorrect binary data format in bind
-   parameter 1`（`INSERT INTO t(id INTEGER, ...) VALUES ($1, ...)` 实测复现）。
-   JDBC 语义里 setInt 应产生 int4；当前 Value::Int 无宽度信息可表达。
-3. 以上两项在 9.3 矩阵中以方言映射规避（BIGINT 列 + 显式 cast），不构成对
-   "PASS" 的伪造；登记为待修生产缺口，交由后续任务处理。
+原登记「只记录不修」的两项 PG 适配层缺陷已修复，修复后经真实 PG 容器
+回归与三库矩阵复验。
+
+1. **PG 参数类型推断缺失（22021）— 已修复**。
+   原始事实：`prepare + describe` 两阶段（不带参数类型 hint）导致 PG 无法
+   推断结果位裸参数（裸 `SELECT $1` 报 `22021 invalid byte sequence 0x00`，
+   二进制 i64 payload 被当 TEXT 解析）。
+   修复：`bind_postgresql_prepared_values` 按 **槽位目标类型** 编码——槽位
+   类型取自 `PgStatement::parameters()`（prepare/describe 阶段服务端上报的
+   ParameterDescription）。TEXT 族槽位（含裸参数的服务端推断结果）改按
+   文本编码，与 pgjdbc「未知类型参数走文本协议」语义一致：裸 `SELECT $1`
+   + `Value::Int` 可执行，结果按服务端推断返回 `Value::String("42")`
+   （与 JDBC `getObject` 得 String 同构）。
+2. **PG int4 列槽位不匹配（22P03）— 已修复**。
+   原始事实：`Value::Int(i64)`（int8 二进制）绑定到 `INTEGER` (int4) 列
+   参数时报 `22P03 incorrect binary data format in bind parameter 1`。
+   修复：整数槽位按槽位宽度收窄编码（int4 槽位编 int4、int2 槽位编 int2），
+   超出槽位宽度的值客户端诚实报错（等价 JDBC assignment cast 经服务端报
+   22003 的语义，不产生静默截断）；float8/NUMERIC 槽位同理按槽位类型编码，
+   消除 int8 位模式被 `float8recv` 静默重解释的位损坏风险。
+3. **修复同时消除了同根因的缓存污染变体**：sqlx 持久 statement cache 只按
+   SQL 文本缓存服务端推断的槽位类型，未准备的值类型编码（i64→int8）与
+   缓存槽位（int4）在同一连接上先后执行同一 SQL 文本时同样报 22P03
+   （`fetch` 先行、`executeUpdate` 复用同一 SQL 的合法 JDBC 序列即可触发）。
+   修复后 PG 带参更新（`execute_update_core`）也统一走「prepare + 槽位感知
+   绑定」路径，编码始终对齐缓存槽位类型；无参更新/控制命令保持 simple
+   query 协议不变。MySQL/SQLite/Any 绑定路径零改动。
+4. **方言映射规避不再是行为必需**：BIGINT 列 + 显式 cast 仅作既有合同
+   基线保留。修复后三库矩阵实跑复验通过（SQLite 3.46.0 / PostgreSQL
+   16.15 / MySQL 8.4.13 各 21/21 PASS，产物与登记内容一致，未因修复变化）。
+5. **回归证据**（真实 postgres:16-alpine 一次性容器实跑）：
+   - 新增合同 `crates/druid-wrapper/tests/postgres_param_binding_contract_test.rs`
+     （`#![cfg(feature = "sqlx")]` 门控 + `PG-PARAM-BINDING NOT_RUN` 纪律，
+     12 探针覆盖缓冲查询 / 预编译 / 按需游标 / 带参更新 / 越界诚实报错）：
+     修复前红态 10 项 FAIL（`22021 invalid byte sequence for encoding
+     "UTF8": 0x00` 与 `22P03 incorrect binary data format` 与登记一致，
+     缓冲、游标、UPDATE 路径均复现）；修复后 12/12 PASS；
+   - 9.3 三库矩阵段复验：`sqlx_real_db_matrix_contract_test` sqlite /
+     postgresql / mysql 三段均 PASS，产物文件逐字节一致。
 
 ## profile 晋升纪律
 
 本目录只登记实测事实：三库 × windows/x86_64 平台的 sqlx profile 行为证据。
 单平台通过不外推全平台；supportStatus 晋升由 9.8 按可复核产物统一处理。
+
+---
+
+# 9.4 五族真实适配合同（Toasty / RBDC / DuckDB / libSQL / HTTP SQL）
+
+对应任务：`openspec/changes/migration-completion-roadmap/tasks.md` 9.4。
+采集器（feature 门控，9.3 同款子集 + 负能量精确断言 + NOT_RUN 纪律）：
+`crates/druid-wrapper/tests/{toasty,duckdb,http_sql,libsql}_real_contract_test.rs`。
+
+## 逐族可行性判定与连接分类
+
+| 族 | profile | feature | 判定 | 连接分类 | 依据 |
+|---|---|---|---|---|---|
+| Toasty | toasty-sqlite | toasty-sqlite | 真实实跑 | **原生嵌入引擎** | `ToastyConnectionFactory::new("sqlite::memory:")` 经 toasty-driver-sqlite 连进程内 SQLite 3.46.0 |
+| DuckDB | duckdb | duckdb-native | 真实实跑 | **原生嵌入引擎** | `DuckDbConnectionFactory::new("duckdb::memory:")` 经 duckdb-rs bundled 连内嵌 DuckDB v1.5.6 |
+| HTTP SQL | rqlite-http | rqlite-http | 真实实跑 | **协议兼容客户端** | `POST {endpoint}/db/request` JSON 协议（reqwest）连真实 rqlite v10.6.6（内嵌 SQLite 3.53.4 引擎），Docker 一次性 `rqlite/rqlite:latest` 容器 |
+| libSQL | turso | libsql-native | NOT_RUN | 协议兼容客户端（未实跑） | 适配器只接 libsql:// 或 https:// 且一律经 `Builder::new_remote`（Hrana over HTTPS）；`libsql://` 被客户端强制升级为 https，内嵌/本地文件模式未接线、无自定义 TLS 根入口 → 本地 sqld 无法经适配器连通，无远程账号 → 见 `libsql-NOT_RUN.json` |
+| RBDC | — | rbdc | NOT_RUN | —（驱动族未实跑） | 无已发布 rbdc 驱动与 workspace rbdc 4.9.10 兼容：rbdc-sqlite 的 libsqlite3-sys ^0.36 与锁定 0.30.1 `links="sqlite3"` workspace 级冲突；rbdc-mysql 4.9.6 引用 rbdc ≤4.9.6 的 `rbdc::net::MaybeTlsStream`（4.9.10 已移除）→ 见 `rbdc-NOT_RUN.json` |
+
+## 本目录 9.4 产物
+
+| 文件 | 含义 |
+|---|---|
+| `toasty-real-results.tsv` / `toasty-real-env.json` | Toasty 真实 SQLite 引擎 21 行合同（13 正向 + 能力边界 + 5 负能量） |
+| `duckdb-real-results.tsv` / `duckdb-real-env.json` | DuckDB 真实内嵌引擎 20 行合同（事务/保存点按负能量验证） |
+| `http-sql-real-results.tsv` / `http-sql-real-env.json` | rqlite 真实服务器 22 行合同（含 `types_bytes_defect` 缺陷证据行） |
+| `libsql-NOT_RUN.json` | libSQL NOT_RUN 登记（精确原因 + 源码取证 + 环境门控说明） |
+| `rbdc-NOT_RUN.json` | RBDC NOT_RUN 登记（依赖不兼容取证 + 保留的探针集清单） |
+
+## 复现方式
+
+```bash
+# Toasty（默认 feature 即可）
+cargo test -p druid-wrapper --features toasty-sqlite --test toasty_real_contract_test -- --nocapture
+
+# DuckDB（bundled 编译较重，D:/cargo-target 缓存可复用）
+cargo test -p druid-wrapper --features duckdb-native --test duckdb_real_contract_test -- --nocapture
+
+# HTTP SQL：自动探测 Docker + rqlite/rqlite:latest（缺失时尝试一次 pull）自建一次性容器；
+# 容器随机空闲端口 + Drop 强制删除；也可外部实例（免 Docker）：
+DRUID_HTTPSQL_MATRIX_URL=http://127.0.0.1:4001 \
+  cargo test -p druid-wrapper --features http-sql --test http_sql_real_contract_test -- --nocapture
+
+# libSQL：需可达的远程 Turso/libSQL 服务端（有效 TLS 链）；未配置时打印 NOT_RUN 后通过、不写产物
+DRUID_LIBSQL_MATRIX_URL=libsql://<your-db>.turso.io DRUID_LIBSQL_MATRIX_TOKEN=<token> \
+  cargo test -p druid-wrapper --features libsql-native --test libsql_real_contract_test -- --nocapture
+```
+
+## 方言与语义适配（同一套合同，最小适配，均已在采集器注释）
+
+| 项 | toasty | duckdb | rqlite | 说明 |
+|---|---|---|---|---|
+| 参数化读 | `fetch` 扩展 | `fetch` 扩展 | Statement 路径 + `fetch_extension` 边界行 | http-sql/libsql 未覆写 `Connection::fetch`（缺陷 D4） |
+| 裸参数 | `SELECT ?` | `SELECT CAST(? AS BIGINT/VARCHAR)` | `SELECT ?` | DuckDB 裸参数需显式类型 |
+| 自增键 | rowid 别名 | 无（探针用显式 id） | rowid 别名 | DuckDB `PRIMARY KEY` 不隐含自增 |
+| 事务 | PASS（rollback/commit 均结束事务，commit 路径重新 BEGIN） | `neg:transaction` UNSUPPORTED_CONFIRMED | 同左 | toasty 与 sqlx 的事务会话语义差异见缺陷登记 D6 |
+| 生成键 | keys=[1]（覆写通道） | boundary keys=[]（D3） | boundary keys=[]（D3） | 默认更新通道丢弃 last_insert_id |
+
+## 本轮实测发现（真实缺陷，只登记不修）
+
+明细见 `.agent-tmp/driver_9_4_defects.txt`（D1–D6），要点：
+
+1. **D1（HIGH，http-sql）**：`Value::Bytes` → `{"b64":...}` 参数对象被真实 rqlite
+   v10.6.6 **静默存为 NULL**（直连协议探针证实；正确编码是 JSON 字节数组）。
+   二进制数据经 rqlite 通道静默丢失。矩阵以 `types_bytes_defect` 行固定该实测
+   FAIL 证据（修复后该行自然变 PASS，采集器两侧都接受）。
+2. **D2（MEDIUM，http-sql）**：rqlite 把 BLOB 结果回传为 b64 字符串（非对象），
+   适配器按 String 解码——读回侧类型错乱。
+3. **D3（MEDIUM，标准适配器默认通道）**：`standard_execute_update_result_core`
+   默认丢弃 last_insert_id → http-sql/rbdc/duckdb 三族 `ReturnGeneratedKeys`
+   返回空键集合（toasty 因覆写不受影响）。
+4. **D4（LOW）**：http_sql / libsql 适配器未覆写 `Connection::fetch` 扩展
+   （精确 `UnsupportedOperation(connection_fetch)`，矩阵 `fetch_extension` 行）。
+5. **D5（INFO，上游）**：RBDC 驱动族与 workspace rbdc 4.9.10 全量不兼容
+   （见 `rbdc-NOT_RUN.json`），真实合同 NOT_RUN。
+6. **D6（INFO，语义差异）**：toasty rollback/commit 都结束事务，与 sqlx 会话保持
+   tx 模式不同，矩阵 commit 路径前重新开启事务。
+
+## profile 晋升纪律
+
+本章节只登记实测事实：toasty-sqlite / duckdb / rqlite-http × windows/x86_64 平台
+的行为证据。单平台、单产品通过不外推；libSQL 与 RBDC 保持 NOT_RUN，不晋升；
+supportStatus 晋升由 9.8 按可复核产物统一处理。

@@ -695,26 +695,109 @@ impl SqlxConnectionAdapter {
         query
     }
 
+    /// 绑定 PostgreSQL 预编译参数：按 **槽位目标类型**（prepare/describe 阶段
+    /// 服务端上报的参数类型）选择二进制编码，而不是按参数值自身的 Rust 类型。
+    ///
+    /// 修复 9.3 矩阵登记的两个生产缺陷（详见 driver-matrix README「真实缺陷」）：
+    /// 1. 裸 `SELECT $1`（服务端推断 TEXT 槽位）收到 `Value::Int` 的 int8
+    ///    二进制 payload，服务端按 TEXT 解析报 `22021` → TEXT 族槽位改按
+    ///    文本编码（与 pgjdbc「未知类型参数走文本协议」同语义）；
+    /// 2. `Value::Int(i64)` 按 int8 二进制进入 INTEGER (int4) 槽位报
+    ///    `22P03 incorrect binary data format` → 整数槽位按槽位宽度收窄编码。
+    ///
+    /// 对应 Java 语义：pgjdbc 的 `setInt` 产生 int4、整数槽位宽度由槽位目标
+    /// 类型决定；超出槽位宽度的值经服务端 assignment cast 报 22003，这里在
+    /// 客户端等价报错（同样不产生数据损坏）。
+    ///
+    /// 返回绑定完成的 Query；槽位宽度收窄失败（如 5e9 → int4）返回诚实错误。
     pub(crate) fn bind_postgresql_prepared_values<'query>(
         statement: &'query sqlx::postgres::PgStatement<'query>,
         params: Vec<Value>,
-    ) -> sqlx::query::Query<'query, Postgres, PgArguments> {
+    ) -> Result<sqlx::query::Query<'query, Postgres, PgArguments>, RdbcError> {
+        // 服务端在 prepare/describe 阶段上报的参数槽位类型列表；binary 绑定
+        // 协议不做服务端转换，payload 必须与槽位声明的类型逐位匹配。
+        let slot_types = match statement.parameters() {
+            Some(sqlx::Either::Left(types)) => Some(types),
+            // 只有参数个数、没有类型明细（理论上的服务端退化情况）时退回
+            // 值自身编码，行为与修复前的既有回归基线一致。
+            _ => None,
+        };
         let mut query = statement.query();
-        for value in params {
-            query = match value {
-                Value::Null => query.bind(Option::<String>::None),
-                Value::Bool(value) => query.bind(value),
-                Value::Int(value) => query.bind(value),
-                Value::Float(value) => query.bind(value),
-                Value::Decimal(value) => query.bind(value),
-                Value::Date(value) => query.bind(value),
-                Value::Time(value) => query.bind(value),
-                Value::Timestamp(value) => query.bind(value),
-                Value::String(value) => query.bind(value),
-                Value::Bytes(value) => query.bind(value),
-            };
+        for (index, value) in params.into_iter().enumerate() {
+            let slot = slot_types.and_then(|types| types.get(index));
+            query = Self::bind_postgresql_slot_value(query, pg_slot_class(slot), value, index + 1)?;
         }
-        query
+        Ok(query)
+    }
+
+    /// 按 PostgreSQL 槽位目标类型编码单个参数。
+    ///
+    /// - 整数槽位：按槽位宽度收窄并做范围检查（超宽报错，等价 pgjdbc 经
+    ///   服务端 assignment cast 报 22003 的诚实语义，绝不静默截断）；
+    /// - 浮点/NUMERIC 槽位：按槽位类型转换（binary 协议无服务端转换，错误
+    ///   宽度会静默破坏位模式，比报错更危险）；
+    /// - TEXT 族槽位：文本编码（binary 格式下 TEXT payload 即 UTF-8 字节，
+    ///   服务端输入函数完成完整解析与范围检查，覆盖裸参数推断出的 TEXT）；
+    /// - 其余槽位（DATE/TIME/TIMESTAMP/BYTEA 等）：保持值自身编码，值类型
+    ///   与槽位一一对应，是既有回归基线。
+    fn bind_postgresql_slot_value(
+        query: sqlx::query::Query<'_, Postgres, PgArguments>,
+        slot: PgSlotClass,
+        value: Value,
+        index: usize,
+    ) -> Result<sqlx::query::Query<'_, Postgres, PgArguments>, RdbcError> {
+        Ok(match (slot, value) {
+            // NULL 与槽位无关（binary 格式零长度 payload，任何槽位通用）。
+            (_, Value::Null) => query.bind(Option::<String>::None),
+            (PgSlotClass::Int2, ref value) => {
+                let wide = postgresql_int_slot_value(value, index, "SMALLINT (int2)")?;
+                let narrow = i16::try_from(wide).map_err(|_| {
+                    Self::postgresql_slot_range_error(index, wide, "SMALLINT (int2)")
+                })?;
+                query.bind(narrow)
+            }
+            (PgSlotClass::Int4, ref value) => {
+                let wide = postgresql_int_slot_value(value, index, "INTEGER (int4)")?;
+                let narrow = i32::try_from(wide).map_err(|_| {
+                    Self::postgresql_slot_range_error(index, wide, "INTEGER (int4)")
+                })?;
+                query.bind(narrow)
+            }
+            (PgSlotClass::Int8, ref value) => {
+                query.bind(postgresql_int_slot_value(value, index, "BIGINT (int8)")?)
+            }
+            (PgSlotClass::Float4, ref value) => {
+                query.bind(postgresql_float_slot_value(value, index, "REAL (float4)")? as f32)
+            }
+            (PgSlotClass::Float8, ref value) => query.bind(postgresql_float_slot_value(
+                value,
+                index,
+                "DOUBLE PRECISION (float8)",
+            )?),
+            (PgSlotClass::Numeric, ref value) => {
+                query.bind(postgresql_numeric_slot_value(value, index)?)
+            }
+            (PgSlotClass::Bool, ref value) => query.bind(postgresql_bool_slot_value(value, index)?),
+            (PgSlotClass::Text, ref value) => query.bind(pg_text_payload(value)),
+            // 其余槽位保持值自身编码（既有行为；值类型与槽位天然匹配）。
+            (_, Value::Bool(v)) => query.bind(v),
+            (_, Value::Int(v)) => query.bind(v),
+            (_, Value::Float(v)) => query.bind(v),
+            (_, Value::Decimal(v)) => query.bind(v),
+            (_, Value::Date(v)) => query.bind(v),
+            (_, Value::Time(v)) => query.bind(v),
+            (_, Value::Timestamp(v)) => query.bind(v),
+            (_, Value::String(v)) => query.bind(v),
+            (_, Value::Bytes(v)) => query.bind(v),
+        })
+    }
+
+    /// 整数槽位超宽的诚实错误（等价 pgjdbc 经服务端 assignment cast 的
+    /// 22003 out of range；禁止静默截断或位模式损坏）。
+    fn postgresql_slot_range_error(index: usize, value: i64, slot: &'static str) -> RdbcError {
+        RdbcError::DriverError(format!(
+            "parameter {index} value {value} out of range for PostgreSQL {slot} slot"
+        ))
     }
 
     pub(crate) fn decode_any_row(row: AnyRow) -> Result<Row, RdbcError> {
@@ -759,5 +842,176 @@ impl SqlxConnectionAdapter {
             values.push(value);
         }
         Ok(Row::new(values))
+    }
+}
+
+/// PostgreSQL 参数槽位（服务端推断/声明的目标类型）的绑定类别。
+///
+/// 修复 9.3 矩阵登记缺陷的配套分类：binary 绑定协议不做服务端转换，
+/// payload 必须按槽位声明的类型编码（int4 槽位编 int4），不能按参数值
+/// 自身的 Rust 类型宽度（i64 → int8）。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PgSlotClass {
+    /// int2 (SMALLINT/SMALLSERIAL)。
+    Int2,
+    /// int4 (INTEGER/SERIAL)。
+    Int4,
+    /// int8 (BIGINT/BIGSERIAL)。
+    Int8,
+    /// float4 (REAL)。
+    Float4,
+    /// float8 (DOUBLE PRECISION)。
+    Float8,
+    /// numeric (NUMERIC/DECIMAL)。
+    Numeric,
+    /// bool。
+    Bool,
+    /// 文本族（TEXT/VARCHAR/CHAR/BPCHAR/NAME/UNKNOWN）：binary 格式下
+    /// TEXT payload 即 UTF-8 字节，服务端输入函数完成完整解析；裸参数
+    /// （如 `SELECT $1`）会被服务端推断为该类别。
+    Text,
+    /// 其他槽位（DATE/TIME/TIMESTAMP/BYTEA/自定义等）：保持值自身编码。
+    Other,
+}
+
+/// 把服务端上报的槽位类型名映射为绑定类别（大小写不敏感，含 SQL 别名）。
+///
+/// 类型名来自 `PgStatement::parameters()`（prepare/describe 的
+/// ParameterDescription 经 sqlx 解析后的 `PgTypeInfo` 名）。
+fn pg_slot_class(slot_type: Option<&sqlx::postgres::PgTypeInfo>) -> PgSlotClass {
+    let Some(type_info) = slot_type else {
+        return PgSlotClass::Other;
+    };
+    let name = type_info.name().to_ascii_uppercase();
+    match name.as_str() {
+        "INT2" | "SMALLINT" | "SMALLSERIAL" => PgSlotClass::Int2,
+        "INT4" | "INTEGER" | "INT" | "SERIAL" => PgSlotClass::Int4,
+        "INT8" | "BIGINT" | "BIGSERIAL" => PgSlotClass::Int8,
+        "FLOAT4" | "REAL" => PgSlotClass::Float4,
+        "FLOAT8" | "DOUBLE PRECISION" | "DOUBLE" => PgSlotClass::Float8,
+        "NUMERIC" | "DECIMAL" => PgSlotClass::Numeric,
+        "BOOL" | "BOOLEAN" => PgSlotClass::Bool,
+        "TEXT" | "VARCHAR" | "CHARACTER VARYING" | "CHAR" | "BPCHAR" | "NAME" | "UNKNOWN" => {
+            PgSlotClass::Text
+        }
+        _ => PgSlotClass::Other,
+    }
+}
+
+/// 把标量值渲染为 PostgreSQL 文本输入（TEXT 族槽位用）。
+///
+/// 修复缺陷 1：裸 `SELECT $1` 被 PG 推断为 TEXT 槽位，`Value::Int` 的
+/// int8 二进制 payload 曾被按 TEXT 解析报 22021；文本编码与 pgjdbc 的
+/// 「未知类型参数走文本协议」语义一致（`getObject` 读回 String）。
+/// 各类型的 Display 形态均为 PG 输入函数接受的标准文本（时间戳空格分隔、
+/// 布尔 true/false、NaN/inf 均被 float8in 接受）。
+fn pg_text_payload(value: &Value) -> String {
+    match value {
+        Value::Int(v) => v.to_string(),
+        Value::Float(v) => v.to_string(),
+        Value::Bool(v) => v.to_string(),
+        Value::Decimal(v) => v.to_string(),
+        Value::Date(v) => v.to_string(),
+        Value::Time(v) => v.to_string(),
+        Value::Timestamp(v) => v.to_string(),
+        Value::String(v) => v.clone(),
+        // 二进制值进 TEXT 槽位是病态用法（pgjdbc 的 setObject(byte[]) 同样
+        // 只能按文本尽力而为）；非法 UTF-8 按替换字符处理并如实进入服务端。
+        Value::Bytes(v) => String::from_utf8_lossy(v).into_owned(),
+        // Null 在槽位编码分支已前置处理，不会到达这里。
+        Value::Null => String::new(),
+    }
+}
+
+/// 槽位内值不可编码的诚实错误（对应 text 协议下服务端输入函数会拒绝的
+/// 22P02/22P07 类语义，这里在客户端如实报错而不是损坏位模式）。
+fn postgresql_slot_encode_error(index: usize, value: &Value, slot: &str) -> RdbcError {
+    RdbcError::DriverError(format!(
+        "parameter {index} value {value:?} is not encodable for PostgreSQL {slot} slot"
+    ))
+}
+
+/// 把参数值规约为整数槽位（int2/int4/int8）可编码的 i64。
+///
+/// JDBC 对照：数值/字符串/布尔参数进整数列时由服务端输入函数或 assignment
+/// cast 完成转换与范围检查；binary 协议无服务端转换，客户端等价转换并
+/// 在不可转换时诚实报错。`Value::Float` 的 `as` 转换饱和截断，对应服务端
+/// 截断语义；Null 已在槽位编码前置分支处理。
+fn postgresql_int_slot_value(value: &Value, index: usize, slot: &str) -> Result<i64, RdbcError> {
+    match value {
+        Value::Int(v) => Ok(*v),
+        Value::Float(v) => Ok(*v as i64),
+        Value::Bool(v) => Ok(i64::from(*v)),
+        Value::Decimal(v) => v
+            .to_string()
+            .parse::<i64>()
+            .map_err(|_| postgresql_slot_encode_error(index, value, slot)),
+        Value::String(v) => v
+            .trim()
+            .parse::<i64>()
+            .map_err(|_| postgresql_slot_encode_error(index, value, slot)),
+        _ => Err(postgresql_slot_encode_error(index, value, slot)),
+    }
+}
+
+/// 把参数值规约为浮点槽位（float4/float8）可编码的 f64。
+///
+/// NaN/无穷大的文本形态（"NaN"/"inf"）与 PG float8in 接受的输入一致；
+/// `Value::Float` 直接透传不损失精度。
+fn postgresql_float_slot_value(value: &Value, index: usize, slot: &str) -> Result<f64, RdbcError> {
+    match value {
+        Value::Float(v) => Ok(*v),
+        Value::Int(v) => Ok(*v as f64),
+        Value::Bool(v) => Ok(f64::from(u8::from(*v))),
+        Value::Decimal(v) => v
+            .to_string()
+            .parse::<f64>()
+            .map_err(|_| postgresql_slot_encode_error(index, value, slot)),
+        Value::String(v) => v
+            .trim()
+            .parse::<f64>()
+            .map_err(|_| postgresql_slot_encode_error(index, value, slot)),
+        _ => Err(postgresql_slot_encode_error(index, value, slot)),
+    }
+}
+
+/// 把参数值规约为 NUMERIC 槽位可编码的 BigDecimal。
+///
+/// NaN/无穷大没有有限十进制表示，NUMERIC 槽位诚实报错而不是静默丢弃精度。
+fn postgresql_numeric_slot_value(value: &Value, index: usize) -> Result<BigDecimal, RdbcError> {
+    let slot = "NUMERIC";
+    match value {
+        Value::Decimal(v) => Ok(v.clone()),
+        Value::Int(v) => Ok(BigDecimal::from(*v)),
+        Value::Float(v) => {
+            BigDecimal::from_f64(*v).ok_or_else(|| postgresql_slot_encode_error(index, value, slot))
+        }
+        Value::Bool(v) => Ok(BigDecimal::from(i64::from(*v))),
+        Value::String(v) => v
+            .trim()
+            .parse::<BigDecimal>()
+            .map_err(|_| postgresql_slot_encode_error(index, value, slot)),
+        _ => Err(postgresql_slot_encode_error(index, value, slot)),
+    }
+}
+
+/// 把参数值规约为 BOOL 槽位可编码的布尔。
+///
+/// 文本接受集与 PG boolin 一致（true/false/t/f/yes/no/on/off/1/0，
+/// 大小写不敏感）；JDBC 对照：setObject 进布尔列由服务端类型转换完成，
+/// binary 协议下客户端等价转换。
+fn postgresql_bool_slot_value(value: &Value, index: usize) -> Result<bool, RdbcError> {
+    let slot = "BOOL";
+    match value {
+        Value::Bool(v) => Ok(*v),
+        Value::Int(v) => Ok(*v != 0),
+        Value::Float(v) => Ok(*v != 0.0),
+        Value::Decimal(v) => Ok(!v.is_zero()),
+        Value::String(v) => match v.trim().to_ascii_lowercase().as_str() {
+            "true" | "t" | "yes" | "on" | "1" => Ok(true),
+            "false" | "f" | "no" | "off" | "0" => Ok(false),
+            _ => Err(postgresql_slot_encode_error(index, value, slot)),
+        },
+        _ => Err(postgresql_slot_encode_error(index, value, slot)),
     }
 }

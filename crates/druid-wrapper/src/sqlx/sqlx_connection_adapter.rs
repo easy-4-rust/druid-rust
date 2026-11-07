@@ -4,7 +4,7 @@ use super::sqlx_connection_actor::SqlxConnectionActor;
 use super::sqlx_prepared_statement::SqlxPreparedStatement;
 use crate::standard_adapter_executor::AdapterUpdateResult;
 use crate::task4_runtime_trace::RuntimeTraceEmitter;
-use bigdecimal::{BigDecimal, FromPrimitive};
+use bigdecimal::{BigDecimal, FromPrimitive, Zero};
 use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use druid_rdbc::error::RdbcError;
 use druid_rdbc::metadata::{ColumnDescriptor, ColumnNullability, ResultSetColumnType};

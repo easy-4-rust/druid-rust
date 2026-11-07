@@ -407,7 +407,7 @@ impl SqlxConnectionAdapter {
                         )
                     })
                     .collect();
-                let rows = Self::bind_postgresql_prepared_values(&statement, params)
+                let rows = Self::bind_postgresql_prepared_values(&statement, params)?
                     .fetch_all(connection)
                     .await
                     .map_err(Self::driver_error)?;
@@ -578,7 +578,7 @@ impl SqlxConnectionAdapter {
                     })
                     .collect();
                 let rows =
-                    Self::bind_postgresql_prepared_values(&statement, params).fetch(connection);
+                    Self::bind_postgresql_prepared_values(&statement, params)?.fetch(connection);
                 let rows = futures::StreamExt::map(rows, |row| {
                     row.map_err(Self::driver_error)
                         .and_then(Self::decode_postgresql_row)
@@ -714,7 +714,32 @@ impl SqlxConnectionAdapter {
                 })
             }
             SqlxConnectionBackend::PostgreSql(connection) => {
-                let result = Self::bind_postgresql_values(sql, params)
+                // PG 带参更新走与查询一致的「prepare + 槽位感知绑定」路径。
+                //
+                // 9.3 缺陷 2 的变体取证：sqlx 的持久 statement cache 只按
+                // SQL 文本缓存服务端推断的参数槽位类型；未准备的值类型编码
+                // （i64 → int8）与缓存槽位（如 INTEGER 列推断的 int4）在
+                // binary Bind 中不匹配，报 22P03。统一走槽位感知编码后，
+                // 编码始终对齐缓存中的槽位类型（含裸参数推断出的 TEXT）。
+                //
+                // 无参更新（DDL/SET 等控制命令）保持 sqlx 无参分支的 simple
+                // query 协议，行为与既有回归基线一致。
+                if params.is_empty() {
+                    let result = Self::bind_postgresql_values(sql, params)
+                        .execute(connection)
+                        .await
+                        .map_err(Self::driver_error)?;
+                    return Ok(AdapterUpdateResult {
+                        rows_affected: result.rows_affected(),
+                        last_insert_id: None,
+                        row_count: None,
+                    });
+                }
+                let statement = (&mut *connection)
+                    .prepare(sql)
+                    .await
+                    .map_err(Self::driver_error)?;
+                let result = Self::bind_postgresql_prepared_values(&statement, params)?
                     .execute(connection)
                     .await
                     .map_err(Self::driver_error)?;
