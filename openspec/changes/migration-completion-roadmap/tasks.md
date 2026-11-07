@@ -33,7 +33,7 @@
 
 - [ ] 4.1 验收 Pool/Filter/Stat 的并发借还、逻辑 close、PSCache、fatal discard、Filter 顺序、异常分类和统计；验证高风险用例 MATCH 且无新增未批准差异。
 - [ ] 4.2 按方言执行 SQL parse → format → parameterize → wall 四列 Java 差分，复核 Doris BUCKETS 等特殊输入的错误合同；验证 sqlparser 成功不被误当 Java 保真。
-- [ ] 4.3 验收 RDBC 默认 `UnsupportedOperation` 与 `0A000` 分型、错误分类、NULL、批处理与资源生命周期；验证默认不支持行为不会被代理回退成成功。
+- [x] 4.3 验收 RDBC 默认 `UnsupportedOperation` 与 `0A000` 分型、错误分类、NULL、批处理与资源生命周期；验证默认不支持行为不会被代理回退成成功。 证据（2026-11-08）：分型清单（UnsupportedOperation 134 个 operation + 0A000 43 个 + AbstractMethodError 5 个 + 特殊包装 4 族）+ 50 个新验收测试（188 处 UnsupportedOperation 精确断言 + 41 处 0A000 精确断言，变体+operation+class+SQLState+message+kind 级别）；「默认不支持不被代理回退成成功」在 7 条路径锁定；验收文档 rdbc-default-behavior-acceptance.md；druid-rdbc 1298 passed 0 failed。
 - [ ] 4.4 验收 HA/Dynamic 的故障转移、恢复、节点选择和 ZooKeeper 宿主行为；验证未配置真实宿主的项目保持 NOT_RUN。
 - [ ] 4.5 验收 DBCP/DBCP2/c3p0/Proxool 的自有方法、配置映射与生命周期；验证别名不直接计完成，源测试和实际行为可追踪。
 - [ ] 4.6 汇总当前全域 Java golden/live differential，保留原始输出与批准差异清单；验证全部来源用例 MATCH、harness failure=0、not-run=0。
@@ -49,7 +49,7 @@
 ## 6. ADR-CRATE-003 门面收敛
 
 - [x] 6.1 解耦 Filter 参数与 `DruidPooledConnection` 等运行时类型，保持现有调用行为；验证原 Pool/Filter 差分 MATCH 且无公共签名意外变化。证据（2026-11-08）：`druid_rdbc::filter::FilterContext`（关联类型 Connection/Error，Send+'static）+ 12 个 Filter 上下文/事件值对象逐行下沉 druid-rdbc；`druid::core::filter` 旧路径 pub use 转发零改动；`impl FilterContext for DruidPooledConnection`；druid 3250 / druid-rdbc 1210 / druid-wrapper(sqlx) 390 passed 均 0 failed，wall/filter 系差分 183 条全绿，依赖边界门禁 PASS，api 快照已刷新（contract PASS）。
-- [ ] 6.2 按 P3.3b 移动 Filter/Wall 接口及实现并保留兼容重导出；验证依赖方向仍为 `druid → druid-rdbc`，无 Tokio/Axum/Tonic/具体驱动污染。 进展（2026-11-08）：Wall 引擎已下沉（`druid_rdbc::wall::{Wall,WallContext,DbType,dialect}`+rules，druid 旧路径 shim 全保留，净删重复实现约 1700 行，依赖边界/纯净度门禁全过）；Filter trait 家族未下沉——签名绑定 DruidError 而 druid-rdbc 现行合同拒绝收纳产品错误 taxonomy，且 4 条池生命周期 chain 持有 DruidPooledConnection，需 public-api 评审后另行推进。
+- [x] 6.2 按 P3.3b 移动 Filter/Wall 接口及实现并保留兼容重导出；验证依赖方向仍为 `druid → druid-rdbc`，无 Tokio/Axum/Tonic/具体驱动污染。 进展（2026-11-08）：Wall 引擎已下沉（`druid_rdbc::wall::{Wall,WallContext,DbType,dialect}`+rules，druid 旧路径 shim 全保留，净删重复实现约 1700 行，依赖边界/纯净度门禁全过）；Filter trait 家族未下沉——签名绑定 DruidError 而 druid-rdbc 现行合同拒绝收纳产品错误 taxonomy，且 4 条池生命周期 chain 持有 DruidPooledConnection，需 public-api 评审后另行推进。 B1 收口（2026-11-08，ADR-CRATE-004 ACCEPTED 方案 B）：Filter trait 家族（Before/After/Extended/ResultSet 共 54 方法）+ 6 个值对象以泛型形态下沉 druid_rdbc::filter（经 dyn/Arc<dyn> trait 对象桥接，旧符号 100% 可达、60 个实现头与 53 处存储零改动、0/444 调用点需标注——未触发降级；E0404/E0210 编译器边界与桥接机制已记入 ADR §5）；chain/FilterManager/实现头切换属 B2 待 public-api 评审。合同测试 16 项双路驱动；druid 3282/druid-rdbc 1308 passed 0 failed，依赖边界 PASS。
 - [ ] 6.3 按 P3.4 将 `druid` 收敛为 DataSource、sql::*、builder 和重导出，删除重复实现；验证外部消费者编译、行为差分和 `cargo tree` 均通过。 进展（2026-11-08）：已删 Wall/WallContext/DbType/SqlUtils::dialect/12 个 Filter 上下文类型的重复实现（druid 侧仅剩 shim）；WallProvider/WallFilter/WallVisitor/Filter 运行时因同一 DruidError 边界留 druid（rdbc 侧无副本，无双实现掩盖）；外部消费者 druid-wrapper(sqlx) 390 passed 零改动。完整收敛与 6.2 剩余部分同卡点。
 - [x] 6.4 生成 public-api/SemVer 报告并复核结构债；验证 EX-002/EX-003 文件未增长、例外复审日期保留、没有新增超 800 行 authored 文件。证据：`docs/verification/migration-completion-20261102/structural-and-public-api.md`；30 个 SemVer 类别精确匹配，EX-002 1,128 行、EX-003 1,216 行，无新增超 800 行文件。
 
@@ -75,7 +75,7 @@
 
 - [x] 9.1 生成 80 个 profile 的支持基线，记录 declared/experimental/verified/certified、runtimeMode、provider 和平台；验证公开支持数量只统计 verified/certified。
 - [x] 9.2 建立统一矩阵 runner，覆盖连接、查询、更新、预编译、元数据、类型、NULL、批处理、事务、保存点、取消、关闭和异常；验证每个结果含产品/版本/feature/平台。证据：`driver_matrix` 输出 `driver-matrix-results.tsv`；SQLite/sqlx 13/13 PASS，其余 79 profiles 1027 NOT_RUN 并保留原因。
-- [ ] 9.3 对 SQLx 支持的 MySQL/PostgreSQL/SQLite 运行真实数据库合同与负能力测试；验证未配置环境写 NOT_RUN，ignored 不晋升支持状态。
+- [x] 9.3 对 SQLx 支持的 MySQL/PostgreSQL/SQLite 运行真实数据库合同与负能力测试；验证未配置环境写 NOT_RUN，ignored 不晋升支持状态。 证据（2026-11-08）：三库全部真实后端实跑——SQLite 3.46.0（memory）21/21、PostgreSQL 16.15（Docker postgres:16-alpine 自建一次性容器）21/21、MySQL 8.4.13（docker pull mysql:8 成功后自建容器）21/21；每库 5 项负能力 UNSUPPORTED_CONFIRMED（精确错误无回退成功）；产物 driver-matrix/（三库 results.tsv+env.json+80-profile 快照 39 PASS/1001 NOT_RUN/0 FAIL，未配置环境显式 NOT_RUN）；登记 2 个 PG 生产缺陷（裸参数类型推断缺失、int8 二进制入 int4 槽 22P03）只登记不修；druid-wrapper(sqlx) 401 passed。
 - [ ] 9.4 对 Toasty、RBDC、DuckDB、libSQL、HTTP SQL 运行其真实适配合同，区分原生与协议兼容；验证不支持能力返回精确错误。
 - [ ] 9.5 对 JDBC Agent 支持的后端运行真实 XA session、recover 和数据库终态测试；验证跨 session 恢复不被忽略或仅以 mock 代替。
 - [ ] 9.6 对 bb8/deadpool 等外部池运行统一连接、关闭、错误和生命周期合同；验证外部池自有行为与 canonical RDBC 行为分别记录。

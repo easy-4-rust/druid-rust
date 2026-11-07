@@ -306,6 +306,48 @@ pub fn druid_rdbc::data_source::write_data_source_diagnostic(core::option::Optio
 pub type druid_rdbc::data_source::PooledConnectionSource = alloc::sync::Arc<tokio::sync::mutex::Mutex<alloc::boxed::Box<dyn druid_rdbc::data_source::PooledConnection>>>
 pub type druid_rdbc::data_source::RdbcLogWriter = alloc::sync::Arc<parking_lot::mutex::Mutex<alloc::boxed::Box<(dyn core::io::write::Write + core::marker::Send)>>>
 pub type druid_rdbc::data_source::StatementSource = alloc::sync::Arc<tokio::sync::mutex::Mutex<alloc::boxed::Box<dyn druid_rdbc::statement::PreparedStatement>>>
+pub mod druid_rdbc::dispatch
+#[non_exhaustive] pub enum druid_rdbc::dispatch::DispatchError
+pub druid_rdbc::dispatch::DispatchError::ConnectFailed
+pub druid_rdbc::dispatch::DispatchError::ConnectFailed::kind: druid_rdbc::dispatch::DriverKind
+pub druid_rdbc::dispatch::DispatchError::ConnectFailed::source: alloc::boxed::Box<druid_rdbc::RdbcError>
+pub druid_rdbc::dispatch::DispatchError::KindNotRegistered
+pub druid_rdbc::dispatch::DispatchError::KindNotRegistered::kind: druid_rdbc::dispatch::DriverKind
+pub druid_rdbc::dispatch::DispatchError::OperationFailed
+pub druid_rdbc::dispatch::DispatchError::OperationFailed::kind: druid_rdbc::dispatch::DriverKind
+pub druid_rdbc::dispatch::DispatchError::OperationFailed::operation: &'static str
+pub druid_rdbc::dispatch::DispatchError::OperationFailed::source: alloc::boxed::Box<druid_rdbc::RdbcError>
+impl druid_rdbc::dispatch::DispatchError
+pub const fn druid_rdbc::dispatch::DispatchError::kind(&self) -> druid_rdbc::dispatch::DriverKind
+pub const fn druid_rdbc::dispatch::DispatchError::source_error(&self) -> core::option::Option<&druid_rdbc::RdbcError>
+impl core::error::Error for druid_rdbc::dispatch::DispatchError
+pub fn druid_rdbc::dispatch::DispatchError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Display for druid_rdbc::dispatch::DispatchError
+pub fn druid_rdbc::dispatch::DispatchError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+#[non_exhaustive] pub enum druid_rdbc::dispatch::DriverKind
+pub druid_rdbc::dispatch::DriverKind::JdbcAgent
+pub druid_rdbc::dispatch::DriverKind::Sqlx
+pub druid_rdbc::dispatch::DriverKind::Toasty
+impl druid_rdbc::dispatch::DriverKind
+pub const fn druid_rdbc::dispatch::DriverKind::built_in_families() -> &'static [druid_rdbc::dispatch::DriverKind]
+pub const fn druid_rdbc::dispatch::DriverKind::provider_id(self) -> &'static str
+impl core::fmt::Display for druid_rdbc::dispatch::DriverKind
+pub fn druid_rdbc::dispatch::DriverKind::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct druid_rdbc::dispatch::StaticDispatchTable
+impl druid_rdbc::dispatch::StaticDispatchTable
+pub async fn druid_rdbc::dispatch::StaticDispatchTable::connect(&self, druid_rdbc::dispatch::DriverKind, &str, &druid_rdbc::driver::ConnectionProperties) -> core::result::Result<alloc::boxed::Box<dyn druid_rdbc::connection::Connection>, druid_rdbc::dispatch::DispatchError>
+pub fn druid_rdbc::dispatch::StaticDispatchTable::driver(&self, &druid_rdbc::dispatch::DriverKind) -> core::option::Option<alloc::sync::Arc<dyn druid_rdbc::dispatch::StaticDispatchDriver>>
+pub fn druid_rdbc::dispatch::StaticDispatchTable::is_empty(&self) -> bool
+pub fn druid_rdbc::dispatch::StaticDispatchTable::len(&self) -> usize
+pub const fn druid_rdbc::dispatch::StaticDispatchTable::new() -> Self
+pub fn druid_rdbc::dispatch::StaticDispatchTable::register(&mut self, alloc::sync::Arc<dyn druid_rdbc::dispatch::StaticDispatchDriver>)
+pub fn druid_rdbc::dispatch::StaticDispatchTable::registered_kinds(&self) -> alloc::vec::Vec<druid_rdbc::dispatch::DriverKind>
+impl core::fmt::Debug for druid_rdbc::dispatch::StaticDispatchTable
+pub fn druid_rdbc::dispatch::StaticDispatchTable::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub trait druid_rdbc::dispatch::StaticDispatchDriver: core::marker::Send + core::marker::Sync + 'static
+pub fn druid_rdbc::dispatch::StaticDispatchDriver::connect<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 str, &'life2 druid_rdbc::driver::ConnectionProperties) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<alloc::boxed::Box<dyn druid_rdbc::connection::Connection>, druid_rdbc::RdbcError>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::dispatch::StaticDispatchDriver::kind(&self) -> druid_rdbc::dispatch::DriverKind
+pub fn druid_rdbc::dispatch::StaticDispatchDriver::name(&self) -> &str
 pub mod druid_rdbc::driver
 pub struct druid_rdbc::driver::DriverExtensionDescriptor
 impl druid_rdbc::driver::DriverExtensionDescriptor
@@ -1703,6 +1745,35 @@ pub trait druid_rdbc::extensions::XmlResult: core::fmt::Debug + core::marker::Se
 pub trait druid_rdbc::extensions::XmlSource: core::fmt::Debug + core::marker::Send + core::marker::Sync
 pub type druid_rdbc::extensions::RowSetParameterResolver = alloc::sync::Arc<(dyn core::ops::function::Fn(core::option::Option<&str>, &str) -> core::result::Result<druid_rdbc::statement::ParameterIndex, druid_rdbc::RdbcError> + core::marker::Send + core::marker::Sync)>
 pub mod druid_rdbc::filter
+pub mod druid_rdbc::filter::after_filter
+pub trait druid_rdbc::filter::after_filter::AfterFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::after_filter::AfterFilter::after<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ExecContext<'life2>, &'life3 core::result::Result<druid_rdbc::extensions::ExecResult, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::after_filter::AfterFilter::after_batch<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::BatchExecContext<'life2>, &'life3 core::result::Result<alloc::vec::Vec<i32>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where <C as druid_rdbc::filter::filter_context::FilterContext>::Error: core::clone::Clone, Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::after_filter::AfterFilter::after_connection_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEvent, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::after_filter::AfterFilter::after_connection_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEventContext<'life2>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::after_filter::AfterFilter::name(&self) -> &str
+pub mod druid_rdbc::filter::before_filter
+pub trait druid_rdbc::filter::before_filter::BeforeFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::before<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 mut druid_rdbc::filter::context::ExecContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::before_batch<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 mut druid_rdbc::filter::context::BatchExecContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::before_batch_error<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::BatchExecContext<'life2>, &'life3 <C as druid_rdbc::filter::filter_context::FilterContext>::Error) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::before_execute_error<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ExecContext<'life2>, &'life3 <C as druid_rdbc::filter::filter_context::FilterContext>::Error) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::config_from_properties(&self, &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::config_from_system_properties(&self, &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::destroy<'life0, 'async_trait>(&'life0 self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::init<'life0, 'async_trait>(&'life0 self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::name(&self) -> &str
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_connection_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_connection_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEventContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_result_set_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ResultSetEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_statement_close_context(&self, &druid_rdbc::filter::context::StatementEventContext<'_>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_statement_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::on_statement_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementEventContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::prepare_statement_sql(&self, &str) -> core::result::Result<alloc::string::String, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::standard_connection_get_meta_data_after<'life0, 'life1, 'async_trait>(&'life0 self, u64, &'life1 core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::standard_connection_get_meta_data_before<'life0, 'async_trait>(&'life0 self, u64) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::standard_statement_property_read(&self, &druid_rdbc::filter::context::StatementPropertyEvent) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::before_filter::BeforeFilter::statement_add_batch_sql(&self, &str) -> core::result::Result<alloc::string::String, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
 pub mod druid_rdbc::filter::context
 pub enum druid_rdbc::filter::context::BatchExecKind
 pub druid_rdbc::filter::context::BatchExecKind::PreparedStatement
@@ -1814,10 +1885,140 @@ pub struct druid_rdbc::filter::context::StatementEventContext<'a>
 pub druid_rdbc::filter::context::StatementEventContext::connection_id: u64
 pub druid_rdbc::filter::context::StatementEventContext::event: &'a druid_rdbc::filter::context::StatementEvent
 pub druid_rdbc::filter::context::StatementEventContext::statement_id: u64
+pub mod druid_rdbc::filter::extended_filter
+pub trait druid_rdbc::filter::extended_filter::ExtendedFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::extended_filter::ExtendedFilter::config_from_properties<'life0, 'life1, 'async_trait>(&'life0 mut self, &'life1 std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::extended_filter::ExtendedFilter::is_wrapper_for(&self, &str) -> bool
+pub fn druid_rdbc::filter::extended_filter::ExtendedFilter::on_clob_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ClobEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::extended_filter::ExtendedFilter::on_datasource_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::DataSourceEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::extended_filter::ExtendedFilter::on_statement_property_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementPropertyEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
 pub mod druid_rdbc::filter::filter_context
 pub trait druid_rdbc::filter::filter_context::FilterContext: core::marker::Send + 'static
 pub type druid_rdbc::filter::filter_context::FilterContext::Connection
-pub type druid_rdbc::filter::filter_context::FilterContext::Error
+pub type druid_rdbc::filter::filter_context::FilterContext::Error: core::marker::Send + core::marker::Sync
+pub mod druid_rdbc::filter::result_set_filter
+pub trait druid_rdbc::filter::result_set_filter::ResultSetFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::result_set_open_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_clear_warnings(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_close_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_close_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_get_warnings(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::error::SqlWarning>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::error::SqlWarning>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_input_stream(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, druid_rdbc::result_set::ResultSetStreamKind, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::extensions::InputStreamHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::extensions::InputStreamHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_meta_data_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_meta_data_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_metadata(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_navigation<'a, 'async_trait>(&'a self, &'a druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ResultSetNavigation, core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'a)>>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'a: 'async_trait
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_next_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_next_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_object(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::filter::result_set_object_read::ResultSetObjectRead<'_>, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_property(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation<'_>, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_read(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::result_set::ResultSetRead, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_reader(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, bool, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::extensions::ReaderHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::extensions::ReaderHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_resource(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::result_set::ResultSetRead, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_row_operation(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation, &mut dyn core::ops::function::FnMut() -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_statement(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<alloc::boxed::Box<dyn druid_rdbc::statement::Statement>>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<alloc::boxed::Box<dyn druid_rdbc::statement::Statement>>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_value_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ColumnIndex, &mut core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_value_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ColumnIndex) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_was_null_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::result_set_filter::ResultSetFilter::standard_result_set_was_null_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub mod druid_rdbc::filter::result_set_filter_context
+pub struct druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext
+impl druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::add_read_bytes_length(&self, usize)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::add_read_string_length(&self, &str)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::close_count(&self) -> u64
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::connection_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::elapsed(&self) -> core::option::Option<core::time::Duration>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::fetch_row_count(&self) -> i32
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_close_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_open_input_stream_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_open_reader_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::new() -> Self
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::open_input_stream_count(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::open_reader_count(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::read_bytes_length(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::read_string_length(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::record_fetch_row_count(&self, i32)
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::result_set_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::set_construct_time(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::set_tenant_columns(&self, alloc::vec::Vec<usize>)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::sql(&self) -> core::option::Option<&str>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::statement_execute_elapsed(&self) -> core::option::Option<core::time::Duration>
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::statement_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::tenant_columns(&self) -> alloc::vec::Vec<usize>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::with_identity_sql_and_execute_elapsed(u64, u64, u64, core::option::Option<alloc::string::String>, core::option::Option<core::time::Duration>) -> Self
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::with_sql_and_execute_elapsed(core::option::Option<alloc::string::String>, core::option::Option<core::time::Duration>) -> Self
+impl core::default::Default for druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::default() -> Self
+pub mod druid_rdbc::filter::result_set_object_read
+#[non_exhaustive] pub enum druid_rdbc::filter::result_set_object_read::ResultSetObjectRead<'a>
+pub druid_rdbc::filter::result_set_object_read::ResultSetObjectRead::Ordinary
+pub druid_rdbc::filter::result_set_object_read::ResultSetObjectRead::TypeMap(core::option::Option<&'a druid_rdbc::types::RdbcTypeMap>)
+pub druid_rdbc::filter::result_set_object_read::ResultSetObjectRead::Typed(&'a druid_rdbc::types::RdbcTargetType)
+pub mod druid_rdbc::filter::result_set_property_operation
+pub enum druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation<'a>
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::Concurrency
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::CursorName
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::FetchDirection
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::FetchSize
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::FindColumn(&'a str)
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::Holdability
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::IsAfterLast
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::IsBeforeFirst
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::IsClosed
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::IsFirst
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::IsLast
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::ResultSetType
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::Row
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::RowDeleted
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::RowInserted
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::RowUpdated
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::SetFetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::SetFetchSize(i32)
+pub druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation::WasNull
+pub mod druid_rdbc::filter::result_set_property_value
+pub enum druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Boolean(bool)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Column(druid_rdbc::result_set::ColumnIndex)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Concurrency(druid_rdbc::statement::ResultSetConcurrency)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::FetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Holdability(druid_rdbc::statement::ResultSetHoldability)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Integer(i32)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::ResultSetType(druid_rdbc::statement::ResultSetType)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::String(core::option::Option<alloc::string::String>)
+pub druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::Unit
+impl druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_boolean(self) -> core::result::Result<bool, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_column(self) -> core::result::Result<druid_rdbc::result_set::ColumnIndex, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_concurrency(self) -> core::result::Result<druid_rdbc::statement::ResultSetConcurrency, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_direction(self) -> core::result::Result<druid_rdbc::statement::FetchDirection, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_holdability(self) -> core::result::Result<druid_rdbc::statement::ResultSetHoldability, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_integer(self) -> core::result::Result<i32, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_result_set_type(self) -> core::result::Result<druid_rdbc::statement::ResultSetType, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_string(self) -> core::result::Result<core::option::Option<alloc::string::String>, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_unit(self) -> core::result::Result<(), druid_rdbc::RdbcError>
+pub mod druid_rdbc::filter::result_set_row_operation
+pub enum druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::CancelRowUpdates
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::DeleteRow
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::InsertRow
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::MoveToCurrentRow
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::MoveToInsertRow
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::RefreshRow
+pub druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation::UpdateRow
+pub mod druid_rdbc::filter::statement_mutation
+pub enum druid_rdbc::filter::statement_mutation::StatementMutation
+pub druid_rdbc::filter::statement_mutation::StatementMutation::Cancel
+pub druid_rdbc::filter::statement_mutation::StatementMutation::CloseOnCompletion
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetCursorName(alloc::string::String)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetCursorNameNullable(core::option::Option<alloc::string::String>)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetEscapeProcessing(bool)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetFetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetFetchSize(i32)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetMaxFieldSize(i32)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetMaxRows(i64)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetPoolable(bool)
+pub druid_rdbc::filter::statement_mutation::StatementMutation::SetQueryTimeout(i32)
 pub enum druid_rdbc::filter::BatchExecKind
 pub druid_rdbc::filter::BatchExecKind::PreparedStatement
 pub druid_rdbc::filter::BatchExecKind::Statement
@@ -1866,6 +2067,58 @@ pub druid_rdbc::filter::ResultSetEvent::GetInt
 pub druid_rdbc::filter::ResultSetEvent::GetString
 pub druid_rdbc::filter::ResultSetEvent::Last
 pub druid_rdbc::filter::ResultSetEvent::Next
+#[non_exhaustive] pub enum druid_rdbc::filter::ResultSetObjectRead<'a>
+pub druid_rdbc::filter::ResultSetObjectRead::Ordinary
+pub druid_rdbc::filter::ResultSetObjectRead::TypeMap(core::option::Option<&'a druid_rdbc::types::RdbcTypeMap>)
+pub druid_rdbc::filter::ResultSetObjectRead::Typed(&'a druid_rdbc::types::RdbcTargetType)
+pub enum druid_rdbc::filter::ResultSetPropertyOperation<'a>
+pub druid_rdbc::filter::ResultSetPropertyOperation::Concurrency
+pub druid_rdbc::filter::ResultSetPropertyOperation::CursorName
+pub druid_rdbc::filter::ResultSetPropertyOperation::FetchDirection
+pub druid_rdbc::filter::ResultSetPropertyOperation::FetchSize
+pub druid_rdbc::filter::ResultSetPropertyOperation::FindColumn(&'a str)
+pub druid_rdbc::filter::ResultSetPropertyOperation::Holdability
+pub druid_rdbc::filter::ResultSetPropertyOperation::IsAfterLast
+pub druid_rdbc::filter::ResultSetPropertyOperation::IsBeforeFirst
+pub druid_rdbc::filter::ResultSetPropertyOperation::IsClosed
+pub druid_rdbc::filter::ResultSetPropertyOperation::IsFirst
+pub druid_rdbc::filter::ResultSetPropertyOperation::IsLast
+pub druid_rdbc::filter::ResultSetPropertyOperation::ResultSetType
+pub druid_rdbc::filter::ResultSetPropertyOperation::Row
+pub druid_rdbc::filter::ResultSetPropertyOperation::RowDeleted
+pub druid_rdbc::filter::ResultSetPropertyOperation::RowInserted
+pub druid_rdbc::filter::ResultSetPropertyOperation::RowUpdated
+pub druid_rdbc::filter::ResultSetPropertyOperation::SetFetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::ResultSetPropertyOperation::SetFetchSize(i32)
+pub druid_rdbc::filter::ResultSetPropertyOperation::WasNull
+pub enum druid_rdbc::filter::ResultSetPropertyValue
+pub druid_rdbc::filter::ResultSetPropertyValue::Boolean(bool)
+pub druid_rdbc::filter::ResultSetPropertyValue::Column(druid_rdbc::result_set::ColumnIndex)
+pub druid_rdbc::filter::ResultSetPropertyValue::Concurrency(druid_rdbc::statement::ResultSetConcurrency)
+pub druid_rdbc::filter::ResultSetPropertyValue::FetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::ResultSetPropertyValue::Holdability(druid_rdbc::statement::ResultSetHoldability)
+pub druid_rdbc::filter::ResultSetPropertyValue::Integer(i32)
+pub druid_rdbc::filter::ResultSetPropertyValue::ResultSetType(druid_rdbc::statement::ResultSetType)
+pub druid_rdbc::filter::ResultSetPropertyValue::String(core::option::Option<alloc::string::String>)
+pub druid_rdbc::filter::ResultSetPropertyValue::Unit
+impl druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_boolean(self) -> core::result::Result<bool, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_column(self) -> core::result::Result<druid_rdbc::result_set::ColumnIndex, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_concurrency(self) -> core::result::Result<druid_rdbc::statement::ResultSetConcurrency, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_direction(self) -> core::result::Result<druid_rdbc::statement::FetchDirection, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_holdability(self) -> core::result::Result<druid_rdbc::statement::ResultSetHoldability, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_integer(self) -> core::result::Result<i32, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_result_set_type(self) -> core::result::Result<druid_rdbc::statement::ResultSetType, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_string(self) -> core::result::Result<core::option::Option<alloc::string::String>, druid_rdbc::RdbcError>
+pub fn druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue::into_unit(self) -> core::result::Result<(), druid_rdbc::RdbcError>
+pub enum druid_rdbc::filter::ResultSetRowOperation
+pub druid_rdbc::filter::ResultSetRowOperation::CancelRowUpdates
+pub druid_rdbc::filter::ResultSetRowOperation::DeleteRow
+pub druid_rdbc::filter::ResultSetRowOperation::InsertRow
+pub druid_rdbc::filter::ResultSetRowOperation::MoveToCurrentRow
+pub druid_rdbc::filter::ResultSetRowOperation::MoveToInsertRow
+pub druid_rdbc::filter::ResultSetRowOperation::RefreshRow
+pub druid_rdbc::filter::ResultSetRowOperation::UpdateRow
 pub enum druid_rdbc::filter::StatementEvent
 pub druid_rdbc::filter::StatementEvent::Close
 pub druid_rdbc::filter::StatementEvent::CreateStatement
@@ -1875,6 +2128,18 @@ pub druid_rdbc::filter::StatementEvent::ExecuteQuery(alloc::string::String)
 pub druid_rdbc::filter::StatementEvent::ExecuteUpdate(alloc::string::String)
 pub druid_rdbc::filter::StatementEvent::PrepareCall(alloc::string::String)
 pub druid_rdbc::filter::StatementEvent::PrepareStatement(alloc::string::String)
+pub enum druid_rdbc::filter::StatementMutation
+pub druid_rdbc::filter::StatementMutation::Cancel
+pub druid_rdbc::filter::StatementMutation::CloseOnCompletion
+pub druid_rdbc::filter::StatementMutation::SetCursorName(alloc::string::String)
+pub druid_rdbc::filter::StatementMutation::SetCursorNameNullable(core::option::Option<alloc::string::String>)
+pub druid_rdbc::filter::StatementMutation::SetEscapeProcessing(bool)
+pub druid_rdbc::filter::StatementMutation::SetFetchDirection(druid_rdbc::statement::FetchDirection)
+pub druid_rdbc::filter::StatementMutation::SetFetchSize(i32)
+pub druid_rdbc::filter::StatementMutation::SetMaxFieldSize(i32)
+pub druid_rdbc::filter::StatementMutation::SetMaxRows(i64)
+pub druid_rdbc::filter::StatementMutation::SetPoolable(bool)
+pub druid_rdbc::filter::StatementMutation::SetQueryTimeout(i32)
 pub enum druid_rdbc::filter::StatementPropertyEvent
 pub druid_rdbc::filter::StatementPropertyEvent::AddBatch(alloc::string::String)
 pub druid_rdbc::filter::StatementPropertyEvent::ClearWarnings
@@ -1924,13 +2189,98 @@ pub druid_rdbc::filter::ExecContext::prepared_parameters: core::option::Option<&
 pub druid_rdbc::filter::ExecContext::sql: alloc::string::String
 pub druid_rdbc::filter::ExecContext::start: std::time::Instant
 pub druid_rdbc::filter::ExecContext::statement_id: core::option::Option<u64>
+pub struct druid_rdbc::filter::ResultSetFilterContext
+impl druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::add_read_bytes_length(&self, usize)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::add_read_string_length(&self, &str)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::close_count(&self) -> u64
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::connection_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::elapsed(&self) -> core::option::Option<core::time::Duration>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::fetch_row_count(&self) -> i32
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_close_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_open_input_stream_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::increment_open_reader_count(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::new() -> Self
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::open_input_stream_count(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::open_reader_count(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::read_bytes_length(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::read_string_length(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::record_fetch_row_count(&self, i32)
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::result_set_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::set_construct_time(&self)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::set_tenant_columns(&self, alloc::vec::Vec<usize>)
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::sql(&self) -> core::option::Option<&str>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::statement_execute_elapsed(&self) -> core::option::Option<core::time::Duration>
+pub const fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::statement_id(&self) -> u64
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::tenant_columns(&self) -> alloc::vec::Vec<usize>
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::with_identity_sql_and_execute_elapsed(u64, u64, u64, core::option::Option<alloc::string::String>, core::option::Option<core::time::Duration>) -> Self
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::with_sql_and_execute_elapsed(core::option::Option<alloc::string::String>, core::option::Option<core::time::Duration>) -> Self
+impl core::default::Default for druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext
+pub fn druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext::default() -> Self
 pub struct druid_rdbc::filter::StatementEventContext<'a>
 pub druid_rdbc::filter::StatementEventContext::connection_id: u64
 pub druid_rdbc::filter::StatementEventContext::event: &'a druid_rdbc::filter::context::StatementEvent
 pub druid_rdbc::filter::StatementEventContext::statement_id: u64
+pub trait druid_rdbc::filter::AfterFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::AfterFilter::after<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ExecContext<'life2>, &'life3 core::result::Result<druid_rdbc::extensions::ExecResult, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::AfterFilter::after_batch<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::BatchExecContext<'life2>, &'life3 core::result::Result<alloc::vec::Vec<i32>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where <C as druid_rdbc::filter::filter_context::FilterContext>::Error: core::clone::Clone, Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::AfterFilter::after_connection_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEvent, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::AfterFilter::after_connection_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEventContext<'life2>, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::AfterFilter::name(&self) -> &str
+pub trait druid_rdbc::filter::BeforeFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::BeforeFilter::before<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 mut druid_rdbc::filter::context::ExecContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::before_batch<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 mut druid_rdbc::filter::context::BatchExecContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::before_batch_error<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::BatchExecContext<'life2>, &'life3 <C as druid_rdbc::filter::filter_context::FilterContext>::Error) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::before_execute_error<'life0, 'life1, 'life2, 'life3, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ExecContext<'life2>, &'life3 <C as druid_rdbc::filter::filter_context::FilterContext>::Error) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait, 'life3: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::config_from_properties(&self, &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::BeforeFilter::config_from_system_properties(&self, &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::BeforeFilter::destroy<'life0, 'async_trait>(&'life0 self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::init<'life0, 'async_trait>(&'life0 self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::name(&self) -> &str
+pub fn druid_rdbc::filter::BeforeFilter::on_connection_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::on_connection_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ConnectionEventContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::on_result_set_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ResultSetEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::on_statement_close_context(&self, &druid_rdbc::filter::context::StatementEventContext<'_>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::BeforeFilter::on_statement_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::on_statement_event_context<'life0, 'life1, 'life2, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementEventContext<'life2>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait, 'life2: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::prepare_statement_sql(&self, &str) -> core::result::Result<alloc::string::String, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::BeforeFilter::standard_connection_get_meta_data_after<'life0, 'life1, 'async_trait>(&'life0 self, u64, &'life1 core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::standard_connection_get_meta_data_before<'life0, 'async_trait>(&'life0 self, u64) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::filter::BeforeFilter::standard_statement_property_read(&self, &druid_rdbc::filter::context::StatementPropertyEvent) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::BeforeFilter::statement_add_batch_sql(&self, &str) -> core::result::Result<alloc::string::String, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub trait druid_rdbc::filter::ExtendedFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::ExtendedFilter::config_from_properties<'life0, 'life1, 'async_trait>(&'life0 mut self, &'life1 std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::ExtendedFilter::is_wrapper_for(&self, &str) -> bool
+pub fn druid_rdbc::filter::ExtendedFilter::on_clob_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::ClobEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::ExtendedFilter::on_datasource_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::DataSourceEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
+pub fn druid_rdbc::filter::ExtendedFilter::on_statement_property_event<'life0, 'life1, 'async_trait>(&'life0 self, &'life1 druid_rdbc::filter::context::StatementPropertyEvent) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait, 'life1: 'async_trait
 pub trait druid_rdbc::filter::FilterContext: core::marker::Send + 'static
 pub type druid_rdbc::filter::FilterContext::Connection
-pub type druid_rdbc::filter::FilterContext::Error
+pub type druid_rdbc::filter::FilterContext::Error: core::marker::Send + core::marker::Sync
+pub trait druid_rdbc::filter::ResultSetFilter<C: druid_rdbc::filter::filter_context::FilterContext>: core::marker::Send + core::marker::Sync
+pub fn druid_rdbc::filter::ResultSetFilter::result_set_open_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_clear_warnings(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_close_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_close_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_get_warnings(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::error::SqlWarning>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::error::SqlWarning>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_input_stream(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, druid_rdbc::result_set::ResultSetStreamKind, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::extensions::InputStreamHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::extensions::InputStreamHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_meta_data_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_meta_data_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_metadata(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<alloc::sync::Arc<dyn druid_rdbc::metadata::ResultSetMetaData>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_navigation<'a, 'async_trait>(&'a self, &'a druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ResultSetNavigation, core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'a)>>) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'a: 'async_trait
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_next_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_next_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_object(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::filter::result_set_object_read::ResultSetObjectRead<'_>, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_property(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::filter::result_set_property_operation::ResultSetPropertyOperation<'_>, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::filter::result_set_property_value::ResultSetPropertyValue, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_read(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::result_set::ResultSetRead, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_reader(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, bool, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<druid_rdbc::extensions::ReaderHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<druid_rdbc::extensions::ReaderHandle>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_resource(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, core::option::Option<druid_rdbc::result_set::ColumnIndex>, core::option::Option<&str>, &druid_rdbc::result_set::ResultSetRead, &mut dyn core::ops::function::FnMut() -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<druid_rdbc::types::RdbcObject, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_row_operation(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::filter::result_set_row_operation::ResultSetRowOperation, &mut dyn core::ops::function::FnMut() -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_statement(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut dyn core::ops::function::FnMut() -> core::result::Result<core::option::Option<alloc::boxed::Box<dyn druid_rdbc::statement::Statement>>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<core::option::Option<alloc::boxed::Box<dyn druid_rdbc::statement::Statement>>, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_value_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ColumnIndex, &mut core::result::Result<druid_rdbc::types::Value, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_value_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, druid_rdbc::result_set::ColumnIndex) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_was_null_after(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext, &mut core::result::Result<bool, <C as druid_rdbc::filter::filter_context::FilterContext>::Error>) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
+pub fn druid_rdbc::filter::ResultSetFilter::standard_result_set_was_null_before(&self, &druid_rdbc::filter::result_set_filter_context::ResultSetFilterContext) -> core::result::Result<(), <C as druid_rdbc::filter::filter_context::FilterContext>::Error>
 pub mod druid_rdbc::governance
 pub mod druid_rdbc::governance::hashing
 pub fn druid_rdbc::governance::hashing::fingerprint(&str) -> u64
@@ -5953,6 +6303,7 @@ pub fn druid_rdbc::wrapper::WrapperExt::unwrap_ref<T: core::any::Any>(&self) -> 
 impl<T> druid_rdbc::wrapper::WrapperExt for T where T: druid_rdbc::wrapper::Wrapper + ?core::marker::Sized
 pub fn T::is_wrapper_for_type<T: core::any::Any>(&self) -> bool where Self: core::any::Any + core::marker::Sized
 pub fn T::unwrap_ref<T: core::any::Any>(&self) -> core::result::Result<&T, druid_rdbc::RdbcError> where Self: core::any::Any + core::marker::Sized
+pub macro druid_rdbc::dispatch!
 pub macro druid_rdbc::impl_standard_wrapper!
 #[non_exhaustive] pub enum druid_rdbc::RdbcError
 pub druid_rdbc::RdbcError::AcquireTimeout
