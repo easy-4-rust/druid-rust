@@ -1,10 +1,7 @@
 use super::DbType;
 use crate::core::DruidError;
 use sqlparser::ast::Statement;
-use sqlparser::dialect::{
-    BigQueryDialect, ClickHouseDialect, Dialect, GenericDialect, HiveDialect, MsSqlDialect,
-    MySqlDialect, PostgreSqlDialect, RedshiftSqlDialect, SQLiteDialect, SnowflakeDialect,
-};
+use sqlparser::dialect::Dialect;
 use sqlparser::parser::Parser;
 
 /// SQL 输出格式选项。
@@ -131,30 +128,11 @@ impl SqlUtils {
     }
 
     /// 返回数据库类型对应的 sqlparser 方言。
+    ///
+    /// ADR-CRATE-003 P3.3b：唯一实现下沉 `druid-rdbc::wall::dialect`，
+    /// 本方法保留兼容委托，行为与原实现逐分支一致。
     #[must_use]
     pub fn dialect(db_type: DbType) -> Box<dyn Dialect> {
-        match db_type {
-            DbType::MySql
-            | DbType::MariaDb
-            | DbType::OceanBase
-            | DbType::Drds
-            | DbType::TiDb
-            | DbType::GoldenDb
-            | DbType::PolarDbX
-            | DbType::AdbMySql => Box::new(MySqlDialect {}),
-            DbType::PostgreSql
-            | DbType::Edb
-            | DbType::Greenplum
-            | DbType::GaussDb
-            | DbType::Hologres => Box::new(PostgreSqlDialect {}),
-            DbType::SqlServer | DbType::Jtds | DbType::Synapse => Box::new(MsSqlDialect {}),
-            DbType::SQLite => Box::new(SQLiteDialect {}),
-            DbType::ClickHouse => Box::new(ClickHouseDialect {}),
-            DbType::BigQuery => Box::new(BigQueryDialect {}),
-            DbType::Snowflake => Box::new(SnowflakeDialect {}),
-            DbType::Redshift => Box::new(RedshiftSqlDialect {}),
-            DbType::Hive => Box::new(HiveDialect {}),
-            _ => Box::new(GenericDialect {}),
-        }
+        druid_rdbc::wall::dialect(db_type)
     }
 }

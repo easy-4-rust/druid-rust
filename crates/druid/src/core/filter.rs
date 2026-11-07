@@ -3,122 +3,26 @@
 use super::{
     ClobFilterChain, ConnectionCloseFilterChain, ConnectionOpenFilterChain, ConnectionOpenResult,
     DataSourceGetConnectionFilterChain, DataSourceReleaseConnectionFilterChain, DruidError,
-    DruidPooledConnection, ExecResult, PreparedInputParameter, RdbcClob, RdbcInputStream,
-    RdbcOutputStream, RdbcReader, RdbcString, RdbcWriter, RegisteredLob, SqlWarning,
-    StandardConnectionLobFilterChain, StandardConnectionMetaDataFilterChain,
-    StandardConnectionWarningFilterChain, StandardStatementWarningFilterChain, Value,
+    DruidPooledConnection, ExecResult, RdbcClob, RdbcInputStream, RdbcOutputStream, RdbcReader,
+    RdbcString, RdbcWriter, RegisteredLob, SqlWarning, StandardConnectionLobFilterChain,
+    StandardConnectionMetaDataFilterChain, StandardConnectionWarningFilterChain,
+    StandardStatementWarningFilterChain,
 };
 use druid_rdbc::resource::{Blob, Clob, NClob};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub mod config;
 pub mod encoding;
 pub mod mysql8datetime;
 
-/// SQL execution context passed through the Druid filter chain.
-#[derive(Debug)]
-pub struct ExecContext<'a> {
-    pub connection_id: u64,
-    pub statement_id: Option<u64>,
-    pub sql: String,
-    pub params: &'a [Value],
-    pub prepared_parameters: Option<&'a [PreparedInputParameter]>,
-    pub data_source: &'a str,
-    pub start: Instant,
-    pub fingerprint: Option<u64>,
-    pub in_transaction: bool,
-    pub operation: ExecOperation,
-}
-
-/// Batch execution context passed through the Druid filter chain.
-#[derive(Debug)]
-pub struct BatchExecContext<'a> {
-    pub connection_id: u64,
-    pub statement_id: Option<u64>,
-    pub sql: &'a str,
-    pub statements: &'a [String],
-    pub parameter_sets: &'a [Vec<Value>],
-    pub prepared_parameter_sets: Option<&'a [Vec<PreparedInputParameter>]>,
-    pub kind: BatchExecKind,
-    pub data_source: &'a str,
-    pub start: Instant,
-    pub fingerprint: Option<u64>,
-    pub in_transaction: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BatchExecKind {
-    Statement,
-    PreparedStatement,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ExecOperation {
-    Execute,
-    Query,
-    Update,
-    Batch,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ConnectionEvent {
-    Connect,
-    Close,
-    SetAutoCommit(bool),
-    GetAutoCommit,
-    Commit,
-    Rollback,
-    SetReadOnly(bool),
-    GetReadOnly,
-    SetCatalog(String),
-    GetCatalog,
-    SetTransactionIsolation(u8),
-    GetTransactionIsolation,
-    ClearWarnings,
-    SetSchema(String),
-    GetSchema,
-    Abort,
-    IsValid,
-    NativeSQL(String),
-    SetNetworkTimeout(Duration),
-    GetNetworkTimeout,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub struct ConnectionEventContext<'a> {
-    pub connection_id: u64,
-    pub event: &'a ConnectionEvent,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum StatementEvent {
-    CreateStatement,
-    PrepareStatement(String),
-    PrepareCall(String),
-    Execute(String),
-    ExecuteQuery(String),
-    ExecuteUpdate(String),
-    Close,
-    ExecuteBatch,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub struct StatementEventContext<'a> {
-    pub connection_id: u64,
-    pub statement_id: u64,
-    pub event: &'a StatementEvent,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ResultSetEvent {
-    Next,
-    Close,
-    GetString,
-    GetBoolean,
-    GetInt,
-    First,
-    Last,
-}
+// ADR-CRATE-003 P3.3b：Filter 链上下文与事件值对象已下沉
+// `druid-rdbc::filter`（与运行时类型解耦的前置）。此处保留同名 re-export，
+// `druid::core::filter::*` 与 `druid::core::*` 公共路径不变。
+pub use druid_rdbc::filter::{
+    BatchExecContext, BatchExecKind, ClobEvent, ConnectionEvent, ConnectionEventContext,
+    DataSourceEvent, ExecContext, ExecOperation, ResultSetEvent, StatementEvent,
+    StatementEventContext, StatementPropertyEvent,
+};
 
 #[async_trait::async_trait]
 pub trait BeforeFilter: Send + Sync {
@@ -583,50 +487,6 @@ pub trait AfterFilter: Send + Sync {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum StatementPropertyEvent {
-    SetQueryTimeout(i32),
-    GetQueryTimeout,
-    GetUpdateCount,
-    SetMaxRows(i32),
-    GetMaxRows,
-    SetMaxFieldSize(i32),
-    GetMaxFieldSize,
-    SetFetchDirection(i32),
-    GetFetchDirection,
-    SetFetchSize(i32),
-    GetFetchSize,
-    IsPoolable,
-    IsClosed,
-    GetMoreResults,
-    /// 对应 Java: Statement#getResultSet；读取当前游标，不执行 SQL。
-    GetResultSet,
-    GetResultSetConcurrency,
-    GetResultSetType,
-    GetResultSetHoldability,
-    GetGeneratedKeys,
-    ClearWarnings,
-    SetCursorName(String),
-    AddBatch(String),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ClobEvent {
-    Length,
-    GetSubString(i64, i32),
-    SetString(i64, String),
-    Truncate(i64),
-    Free,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum DataSourceEvent {
-    GetConnection,
-    GetConnectionWithAuth(String, String),
-    ReleaseConnection,
-    Log(String),
-}
-
 #[async_trait::async_trait]
 pub trait ExtendedFilter: Send + Sync {
     async fn on_statement_property_event(
@@ -654,4 +514,15 @@ pub trait ExtendedFilter: Send + Sync {
     fn is_wrapper_for(&self, _type_name: &str) -> bool {
         false
     }
+}
+
+/// P3.3b：为池化连接实现内核侧泛型上下文。
+///
+/// 对应 `docs/migration/trait-exception-review-20261023.md` §4 的裁决：
+/// Filter trait 下沉 `druid-rdbc` 时以 `FilterContext` 关联类型引用运行时
+/// 类型，`druid` 侧提供本实现。关联 `Connection = Self` 使池化连接身份
+/// 保持唯一，`Error = DruidError` 保持产品错误 taxonomy 不进入内核。
+impl druid_rdbc::filter::FilterContext for DruidPooledConnection {
+    type Connection = Self;
+    type Error = DruidError;
 }

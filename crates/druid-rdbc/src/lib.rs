@@ -12,6 +12,8 @@ pub mod data_source;
 pub mod driver;
 /// Rust 专用的标准扩展。
 pub mod extensions;
+/// Druid Filter 内核合同（P3.3b：上下文值与泛型上下文 trait）。
+pub mod filter;
 pub mod governance;
 /// JDBC-like metadata 合同。
 pub mod metadata;
@@ -21,6 +23,8 @@ pub mod result_set;
 pub mod statement;
 /// 产品档案连接 URL 解析合同。
 pub mod url;
+/// Wall 防火墙内核（P3.3b：检查引擎、上下文与方言）。
+pub mod wall;
 /// 标准对象运行时识别与解包合同。
 pub mod wrapper;
 
