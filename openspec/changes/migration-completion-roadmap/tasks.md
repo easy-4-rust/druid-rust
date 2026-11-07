@@ -55,11 +55,11 @@
 
 ## 7. 静态驱动分发
 
-- [ ] 7.1 在 `druid-rdbc::dispatch` 定义 `DriverKind` 与分发模型，保持所有驱动实现同一 RDBC 标准；验证外部消费者不需要修改现有导入或调用。
-- [ ] 7.2 实现 `dispatch!` 统一 exec/fetch/metadata 分支，宏只分派不复制执行逻辑；验证不支持操作保留原错误及上下文。
-- [ ] 7.3 为 sqlx、toasty、jdbc-agent 三族接入静态路径并运行与动态路径的同一合同测试；验证参数、NULL、顺序、事务和清理行为一致。
-- [ ] 7.4 验证非内置驱动的动态注册、协商和生命周期仍工作；增加外部扩展测试，证明无需修改枚举或重编译产品。
-- [ ] 7.5 比较动态/静态路径的吞吐和 p50/p95/p99，记录样本、环境与预算；验证性能未达预算时停止推广并保留动态路径。
+- [x] 7.1 在 `druid-rdbc::dispatch` 定义 `DriverKind` 与分发模型，保持所有驱动实现同一 RDBC 标准；验证外部消费者不需要修改现有导入或调用。 证据（2026-11-08）：druid_rdbc::dispatch（DriverKind #[non_exhaustive]/StaticDispatchDriver/StaticDispatchTable/DispatchError typed source）；dispatch_driver_kind_contract_test 5 passed 含动态 DriverRegistry 协商路径不变断言；外部消费者零改动。
+- [x] 7.2 实现 `dispatch!` 统一 exec/fetch/metadata 分支，宏只分派不复制执行逻辑；验证不支持操作保留原错误及上下文。 证据（2026-11-08）：dispatch! 四形式（connect/exec/fetch/metadata）显式 match 三族+wildcard；宏只分派、执行序列唯一（dispatch_operation）；dispatch_macro_branch_test 7 passed 含原错误 feature_not_supported(0A000) 完整保留断言；metadata 形式按资源生命周期语义不自动关闭（连接交还调用方）。
+- [x] 7.3 为 sqlx、toasty、jdbc-agent 三族接入静态路径并运行与动态路径的同一合同测试；验证参数、NULL、顺序、事务和清理行为一致。 证据（2026-11-08）：三族静态接线在 druid-wrapper::dispatch（复用动态路径同一工厂，零逻辑复制）；dispatch_shared_contract_test 同一断言函数双路径运行（参数/NULL/顺序/事务/清理）sqlx+toasty 全绿；jdbc-agent 段由主会话带 agent jar+h2-2.1.214+JDK17 实跑 4 passed（智能体环境缺 jar 时为 env 门控 NOT_RUN）。
+- [x] 7.4 验证非内置驱动的动态注册、协商和生命周期仍工作；增加外部扩展测试，证明无需修改枚举或重编译产品。 证据（2026-11-08）：dispatch_external_extension_test 4 passed——公开 API 定义 VendorDriver 注册进 DriverRegistry，协商/生命周期/first_accepted_driver 语义不变；静态表内容不含 vendor 键；外部驱动无需改枚举或重编译（测试即下游消费者产物）。
+- [x] 7.5 比较动态/静态路径的吞吐和 p50/p95/p99，记录样本、环境与预算；验证性能未达预算时停止推广并保留动态路径。 证据（2026-11-08）：criterion bench + 分位数 example（5000 样本、release、单线程 runtime、真实 sqlite::memory:）；端到端 p99 static/dynamic-resolve=0.983（噪声内无退化信号）、纯分发开销静态低约 20 倍（600ns vs ~28ns p50）；仓库无已批准数值预算→按规格维持原型不推广、保留动态路径（TSV 样本存 D:/cargo-target/druid-rust/dispatch-dynamic-vs-static-percentiles.tsv）。
 
 ## 8. Durable 2PC 协调器
 
@@ -68,8 +68,8 @@
 - [x] 8.3 实现协调器 prepare/commit/rollback 的持久化边界，外部副作用前记录必要决策；验证 prepare 后决策前崩溃不会误报终态。 证据（2026-11-08）：`DurableTwoPhaseCoordinator`——决策先落盘再发送（探针 stub 在收到 commit 瞬间独立连接读盘断言）；prepare 后决策前崩溃→重开为 Prepared+Undecided→plan_recovery=ManualAdjudication；`durable_two_phase_coordinator_test` 前 5 项。
 - [x] 8.4 实现恢复重放与幂等键，跳过已完成外部效果；验证同一日志重复 replay 不产生重复提交、回滚或不可逆命令。 证据（2026-11-08）：recover 严格按 8.1 plan_recovery 执行，已 Committed/Aborted 分支幂等跳过，`RecoveryOutcome.external_effects` 逐轮记录；3 轮重复 replay 零重复效果、无决策时零探测；`durable_two_phase_coordinator_test` 后 8 项。
 - [x] 8.5 实现逐参与者 prepared/committed/aborted/unknown/Mixed 结果及只读核验/批准裁决；验证网络错误不视为未提交，Mixed 请求再次 commit 被拒绝。 证据（2026-11-08）：逐参与者五态独立持久化；网络错误→Unknown≠未提交；Mixed 时 commit/rollback/prepare 全拒并携带 TransactionDiagnostics（commit_retry_allowed=false）；verify 纯只读、adjudicate 批准裁决无外部命令；`durable_two_phase_participant_outcome_test` 8 passed。
-- [ ] 8.6 在 SQLite/PostgreSQL 上执行 prepare 前、prepare 后、决策前、部分 commit、恢复中和重复恢复的故障注入；验证真实终态、清理和无重复副作用。
-- [ ] 8.7 编写 XA 与 durable coordinator 的边界文档及外部调用示例；验证仅 XA 资源合同不再被描述为 durable 2PC，文档示例由公开 API 编译测试覆盖。
+- [x] 8.6 在 SQLite/PostgreSQL 上执行 prepare 前、prepare 后、决策前、部分 commit、恢复中和重复恢复的故障注入；验证真实终态、清理和无重复副作用。 证据（2026-11-08）：SQLite 六故障点矩阵 9 tests（含 2 个真子进程 kill exit 0xC0000409）+ PG 16.15（Docker postgres:16-alpine、PREPARE TRANSACTION 真分支）六窗口实跑 14s 全过、容器零残留、缺 Docker 时诚实 NOT_RUN 门控；恢复中窗口含跨进程 kill 前后效果恰好一次断言；主会话复跑 PG 矩阵确认可复现。
+- [x] 8.7 编写 XA 与 durable coordinator 的边界文档及外部调用示例；验证仅 XA 资源合同不再被描述为 durable 2PC，文档示例由公开 API 编译测试覆盖。 证据（2026-11-08）：docs/migration/xa-vs-durable-2pc-boundary.md（7 节含 mermaid、9 行能力对照、3 组误述纠正）+ 5 个仅公开 API 的示例编译运行测试；全仓 grep 确认无「XA=durable 2PC」残留误述（仅修 two-phase-recovery-model.md 一处过时状态行）。
 
 ## 9. 真实驱动证据矩阵
 

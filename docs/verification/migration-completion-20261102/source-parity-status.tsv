@@ -91,8 +91,8 @@ src\test\java\com\alibaba\druid\bvt\bug\Issue1935.java#test_for_issue	MISSING	NO
 src\test\java\com\alibaba\druid\bvt\bug\Issue1994.java#test_for_issue	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\Issue2002.java#test_for_issue	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\Issue2015.java#test_for_issue	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\bug\Issue2049.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\bug\Issue2876.java#test_0	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\bug\Issue2049.java#test_0	ADAPTED	MATCH	crates/druid/tests/source_parity_issue2049_test.rs::issue2049_test_0	cargo test -p druid --test source_parity_issue2049_test (1 passed; 0 failed); Java casts the comma-join FROM to SQLJoinTableSource and asserts left alias a / right alias b; Rust sqlparser AST holds both comma-separated table factors with the same aliases in the same order.
+src\test\java\com\alibaba\druid\bvt\bug\Issue2876.java#test_0	ADAPTED	MATCH	crates/druid/tests/source_parity_issue2876_test.rs::issue2876_test_0	cargo test -p druid --test source_parity_issue2876_test (1 passed; 0 failed); Java casts the LEFT JOIN FROM to SQLJoinTableSource and asserts left alias a / right alias b; Rust sqlparser AST keeps base relation alias a with one join whose relation alias is b.
 src\test\java\com\alibaba\druid\bvt\bug\Issue3929.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\Issue3952.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\Issue4067.java#test_for_issue	MISSING	NOT_RUN		
@@ -301,18 +301,18 @@ src\test\java\com\alibaba\druid\bvt\filter\log\LogFilterTest5.java#test_select	M
 src\test\java\com\alibaba\druid\bvt\filter\log\Slf4jLogFilterTest.java#test_slf4j	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\BigSqlTest.java#test_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\BigSqlTest.java#test_true2	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseAndTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseAndTest.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseInvertTest.java#test_false	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseAndTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_and_test.rs::bitwise_and_test_false	cargo test -p druid --test source_parity_bitwise_and_test (2 passed; 0 failed); Java asserts conditionOpBitwiseAllow=false rejects the same SQL; Rust WallUtils::is_validate_my_sql_with_config(condition_op_bitwise_allow=false) returns false.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseAndTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_and_test.rs::bitwise_and_test_true	cargo test -p druid --test source_parity_bitwise_and_test (2 passed; 0 failed); Java asserts default MySqlWallProvider accepts "SELECT * from t where (id = 1) & 2"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseInvertTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_invert_test.rs::bitwise_invert_test_false	cargo test -p druid --test source_parity_bitwise_invert_test (1 passed; 0 failed); Java asserts conditionOpBitwiseAllow=false rejects "SELECT * from t where ~2"; Rust WallUtils::is_validate_my_sql_with_config(condition_op_bitwise_allow=false) returns false.
 src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseInvertTest.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseOrTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseOrTest.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseXorTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseXorTest.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BooleanXorTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\BooleanXorTest.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\ConstantArithmeticCheckTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\ConstantArithmeticCheckTest.java#test_true	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseOrTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_or_test.rs::bitwise_or_test_false	cargo test -p druid --test source_parity_bitwise_or_test (2 passed; 0 failed); Java asserts conditionOpBitwiseAllow=false rejects the same SQL; Rust WallUtils::is_validate_my_sql_with_config(condition_op_bitwise_allow=false) returns false.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseOrTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_or_test.rs::bitwise_or_test_true	cargo test -p druid --test source_parity_bitwise_or_test (2 passed; 0 failed); Java asserts default config accepts "SELECT * from t where (id = 1) | 2"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseXorTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_xor_test.rs::bitwise_xor_test_false	cargo test -p druid --test source_parity_bitwise_xor_test (2 passed; 0 failed); Java asserts conditionOpBitwiseAllow=false rejects the same SQL; Rust WallUtils::is_validate_my_sql_with_config(condition_op_bitwise_allow=false) returns false.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BitwiseXorTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_bitwise_xor_test.rs::bitwise_xor_test_true	cargo test -p druid --test source_parity_bitwise_xor_test (2 passed; 0 failed); Java asserts default config accepts "SELECT * from t where (id = 1) ^ (1=1)"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
+src\test\java\com\alibaba\druid\bvt\filter\wall\BooleanXorTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_boolean_xor_test.rs::boolean_xor_test_false	cargo test -p druid --test source_parity_boolean_xor_test (2 passed; 0 failed); Java asserts default config rejects "SELECT * from t where id = 1 XOR id = 2"; Rust WallUtils::is_validate_my_sql returns false (condition_op_xor_allow defaults to false like Java).
+src\test\java\com\alibaba\druid\bvt\filter\wall\BooleanXorTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_boolean_xor_test.rs::boolean_xor_test_true	cargo test -p druid --test source_parity_boolean_xor_test (2 passed; 0 failed); Java asserts conditionOpXorAllow=true accepts the same SQL; Rust WallUtils::is_validate_my_sql_with_config(condition_op_xor_allow=true) returns true.
+src\test\java\com\alibaba\druid\bvt\filter\wall\ConstantArithmeticCheckTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_constant_arithmetic_check_test.rs::constant_arithmetic_check_test_false	cargo test -p druid --test source_parity_constant_arithmetic_check_test (2 passed; 0 failed); Java asserts constArithmeticAllow=false rejects the same SQL (double space kept verbatim); Rust WallUtils::is_validate_my_sql_with_config(const_arithmetic_allow=false) returns false.
+src\test\java\com\alibaba\druid\bvt\filter\wall\ConstantArithmeticCheckTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_constant_arithmetic_check_test.rs::constant_arithmetic_check_test_true	cargo test -p druid --test source_parity_constant_arithmetic_check_test (2 passed; 0 failed); Java asserts default config accepts "SELECT * from t where 3 - 1"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\CountTest.java#test_isTrue	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\DoPrivilegedTest.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\DoPrivilegedTest.java#test_0_0	MISSING	NOT_RUN		
@@ -321,11 +321,11 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\IdentEqualsTest.java#testMySql	M
 src\test\java\com\alibaba\druid\bvt\filter\wall\IdentEqualsTest.java#testORACLE	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\IdentEqualsTest1.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\IdentEqualsTest1.java#testORACLE	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\IntersectTest.java#test_false	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\IntersectTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_intersect_test.rs::intersect_test_false	cargo test -p druid --test source_parity_intersect_test (1 passed; 0 failed); Java asserts minusAllow=false rejects Oracle "SELECT * FROM A MINUS SELECT * FROM B"; Rust WallUtils::is_validate_oracle_with_config(minus_allow=false) returns false.
 src\test\java\com\alibaba\druid\bvt\filter\wall\IntersectTest.java#test_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\LikeTest.java#test_isTrue	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\MinusTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\MinusTest.java#test_true	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\MinusTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_minus_test.rs::minus_test_false	cargo test -p druid --test source_parity_minus_test (2 passed; 0 failed); Java asserts intersectAllow=false rejects Oracle "SELECT * FROM A Intersect SELECT * FROM B"; Rust WallUtils::is_validate_oracle_with_config(intersect_allow=false) returns false.
+src\test\java\com\alibaba\druid\bvt\filter\wall\MinusTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_minus_test.rs::minus_test_true	cargo test -p druid --test source_parity_minus_test (2 passed; 0 failed); Java asserts default Oracle provider accepts the Intersect query; Rust WallUtils::is_validate_oracle returns true on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest.java#testORACLE	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest1.java#testMySql	MISSING	NOT_RUN		
@@ -335,13 +335,13 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest2.java#test
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest3.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest4.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\MustParameterizedTest4.java#testORACLE	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\PGDenyFunctionTest.java#test_false	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\PGDenyFunctionTest.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_pg_deny_function_test.rs::pg_deny_function_test_false	cargo test -p druid --test source_parity_pg_deny_function_test (1 passed; 0 failed); Java asserts default PG wall rejects UNION subquery with current_catalog(); Rust WallUtils::is_validate_postgres returns false on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\PGDenyFunctionTest.java#test_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\PGWallTest.java#test_false	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\StrictSyntaxCheckTest.java#test_syntax	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\StrictSyntaxCheckTest.java#test_syntax_1	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\StrictSyntaxCheckTest.java#test_syntax_1	MIRRORED	MATCH	crates/druid/tests/source_parity_strict_syntax_check_test.rs::strict_syntax_check_test_syntax_1	cargo test -p druid --test source_parity_strict_syntax_check_test (1 passed; 0 failed); Java asserts strictSyntaxCheck=false accepts "SELECT SELECT"; Rust WallUtils::is_validate_my_sql_with_config(strict_syntax_check=false) returns true.
 src\test\java\com\alibaba\druid\bvt\filter\wall\TAEWallTest.java#test_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\TAEWallTest.java#test_true	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\TAEWallTest.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_tae_wall_test.rs::tae_wall_test_true	cargo test -p druid --test source_parity_tae_wall_test (1 passed; 0 failed); Java asserts default config accepts "select * from t where 1=1 AND status = 1"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\TenantDeleteTest.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\TenantInsertTest.java#testMySql3	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\TenantInsertTest.java#testMySql4	MISSING	NOT_RUN		
@@ -458,7 +458,7 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest3.java#testMy
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest3.java#testORACLE	MERGED_APPROVED	MATCH	crates/druid/tests/wall_allow_flags_test.rs::wall_select_where_always_false_chr_condition_matches_java	cargo test -p druid --test wall_allow_flags_test (15 passed); the Rust target asserts the same MySQL/Oracle select-WHERE outcome with the Java SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest4.java#testORACLE	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest5.java#testORACLE	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest6.java#test_check_false	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest6.java#test_check_false	MIRRORED	MATCH	crates/druid/tests/source_parity_wall_select_where_test6_test.rs::wall_select_where_test6_test_check_false	cargo test -p druid --test source_parity_wall_select_where_test6_test (1 passed; 0 failed); Java asserts selectWhereAlwayTrueCheck=false with conditionAndAlwayTrueAllow=true and commentAllow=true accepts both "or 1 = 1" WHERE variants (trailing -- and # comments); Rust returns true for both verbatim SQL strings.
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallSelectWhereTest6.java#test_check_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallStatTestWhereAlwaysTrue.java#testDB2Server	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallStatTestWhereAlwaysTrue.java#testMySql	MISSING	NOT_RUN		
@@ -541,7 +541,7 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateTest4.java#testORACLE	
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateWhereTest.java#testMySql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateWhereTest.java#testORACLE	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateWhereTest1.java#test_check_false	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateWhereTest1.java#test_check_true	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\WallUpdateWhereTest1.java#test_check_true	MIRRORED	MATCH	crates/druid/tests/source_parity_wall_update_where_test1_test.rs::wall_update_where_test1_test_check_true	cargo test -p druid --test source_parity_wall_update_where_test1_test (1 passed; 0 failed); Java asserts updateWhereAlwayTrueCheck=true rejects the OR 69=69 UPDATE with both trailing -- and # comments; Rust returns false for both verbatim SQL strings.
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallVisitorUtilsLargeOrTest.java#test_largeOr	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallVisitorUtilsTest.java#test_chr	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\WallVisitorUtilsTest.java#test_isTrue	MISSING	NOT_RUN		
@@ -558,7 +558,7 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallPermitVariantTest
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallPermitVariantTest.java#test_not_allow	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest.java#testWall	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest1.java#test_stuff	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest10.java#test_true	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest10.java#test_true	MIRRORED	MATCH	crates/druid/tests/source_parity_mysql_wall_test10_test.rs::mysql_wall_test10_test_true	cargo test -p druid --test source_parity_mysql_wall_test10_test (1 passed; 0 failed); Java asserts default MySqlWallProvider accepts the RIGHT JOIN USING query with backtick identifiers; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest100.java#test_false	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest101.java#test_false	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest102.java#test_false	MISSING	NOT_RUN		
@@ -633,9 +633,9 @@ src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest23.java#test_
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest23.java#test_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest24.java#test_false	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest24.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_false	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_false	MIRRORED	MATCH	crates/druid/tests/source_parity_mysql_wall_test25_test.rs::mysql_wall_test25_test_false	cargo test -p druid --test source_parity_mysql_wall_test25_test (2 passed; 0 failed); Java asserts updateWhereNoneCheck=true rejects the WHERE-less UPDATE; Rust WallUtils::is_validate_my_sql_with_config(update_must_have_where=true) returns false.
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_true	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_true_1	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_true_1	MIRRORED	MATCH	crates/druid/tests/source_parity_mysql_wall_test25_test.rs::mysql_wall_test25_test_true_1	cargo test -p druid --test source_parity_mysql_wall_test25_test (2 passed; 0 failed); Java asserts default config accepts the WHERE-less UPDATE "update test.dml_health_check set id=?"; Rust WallUtils::is_validate_my_sql returns true on the verbatim SQL.
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest25.java#test_true_2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest26.java#test_true	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\wall\mysql\MySqlWallTest27.java#test_false	MISSING	NOT_RUN		
@@ -1772,7 +1772,7 @@ src\test\java\com\alibaba\druid\bvt\sql\EqualTest_unary.java#test_exits	MISSING	
 src\test\java\com\alibaba\druid\bvt\sql\EqualTest_unary_mysql.java#test_exits	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\ExportParameterInTest.java#test_exportParameter	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\ExportParameterShardingTest.java#test_exportParameter	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\FirstCommentTest.java#test_first_commnet	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\FirstCommentTest.java#test_first_commnet	MIRRORED	MATCH	crates/druid/tests/source_parity_first_comment_test.rs::first_comment_test_test_first_commnet	cargo test -p druid --test source_parity_first_comment_test (1 passed; 0 failed); Java MySqlLexer with keepComments captures "/*test sql*/" as first comment; Rust Lexer::with_db_type(MySql)+set_keep_comments(true) exposes the same marker-inclusive comment via comments().
 src\test\java\com\alibaba\druid\bvt\sql\GetParentTest.java#test	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\GroupingSetsTest.java#test_groupingSets	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\HashTest_0.java#test_issue	MISSING	NOT_RUN		
@@ -6916,7 +6916,7 @@ src\test\java\com\alibaba\druid\sql\parser\SqlserverAlterTest.java#testAlter1	MI
 src\test\java\com\alibaba\druid\sql\parser\SqlserverAlterTest.java#testAlter2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\SqlserverAlterTest.java#testAlter3	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\SqlserverAlterTest.java#testAlter4	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\SqlserverGroupByTest.java#testGroupBy	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\sql\parser\SqlserverGroupByTest.java#testGroupBy	ADAPTED	MATCH	crates/druid/tests/source_parity_sqlserver_group_by_test.rs::sqlserver_group_by_test_group_by	cargo test -p druid --test source_parity_sqlserver_group_by_test (1 passed; 0 failed); target existed since the third batch but the manifest row was not wired; Java contract is parse-as-SELECT + render without exception, preserved verbatim.
 src\test\java\com\alibaba\druid\sql\performance\TestSelectPerformance.java#test_simple	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\repository\SchemaRepositoryTest.java#testFindFunction	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\stat\AtomicMemoryTest.java#test_0	MISSING	NOT_RUN		
@@ -6944,7 +6944,7 @@ src\test\java\com\alibaba\druid\test\RaspberryPiMySqlTest.java#test_mysql	MISSIN
 src\test\java\com\alibaba\druid\test\util\OracleUtilsTest.java#test_oracle	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\test\wall\MySqlResourceWallTest.java#test_false	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\test\wall\MySqlResourceWallTest.java#test_lock_table	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\test\wall\PGWallTest.java#testDoublePrecision	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\test\wall\PGWallTest.java#testDoublePrecision	MIRRORED	MATCH	crates/druid/tests/source_parity_pg_wall_test_test.rs::pg_wall_test_test_double_precision	cargo test -p druid --test source_parity_pg_wall_test_test (1 passed; 0 failed); Java asserts PGWallProvider.check on the DOUBLE PRECISION CREATE TABLE returns no violations; Rust WallProvider(set_db_type(PostgreSql)).check_valid returns true.
 src\test\java\com\alibaba\druid\test\wall\ResourceTest.java#test_xx	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\ConcurrentLruCacheTest.java#testComputeIfAbsent	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\ConcurrentLruCacheTest.java#testConcurrentLruCache	MISSING	NOT_RUN		
