@@ -2,7 +2,9 @@
 
 use super::standard_result_set_filter_chain::StandardResultSetFilterChain;
 use super::standard_result_set_open_context::StandardResultSetOpenContext;
-use super::{DruidError, ResultSetFilterContext, ResultSetObjectRead, Value};
+use super::{
+    DruidError, DruidPooledConnection, ResultSetFilterContext, ResultSetObjectRead, Value,
+};
 use druid_rdbc::metadata::ResultSetMetaData;
 use druid_rdbc::result_set::{ColumnIndex, ResultSetRead, ResultSetUpdate};
 use druid_rdbc::types::RdbcObject;
@@ -336,5 +338,456 @@ pub trait ResultSetFilter: Send + Sync {
         let mut result = chain.result_set_was_null();
         self.standard_result_set_was_null_after(chain.context(), &mut result)?;
         result
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接：把本侧 [`ResultSetFilter`] 的 trait 对象映射
+/// 为内核 `druid_rdbc::filter::ResultSetFilter<DruidPooledConnection>` 实例。
+///
+/// 对应 Java: Filter 的 `resultSet_*` 方法族（内核侧投影合同）。兼容机制与
+/// [`super::filter::BeforeFilter`] 桥接一致（trait 别名不稳定报 E0404；
+/// `impl<T> 内核 trait for T` 报 E0210），故以 `dyn ResultSetFilter` 与运行
+/// 时存储形态 `Arc<dyn ResultSetFilter>` 两个无类型参数的本地类型直接实现。
+/// 签名完全可由内核类型表达（上下文/操作值对象已随 B1 下沉内核）的成员
+/// 逐个转发；签名仍引用产品运行时结果集调用链
+/// （`StandardResultSetFilterChain`）与代理打开上下文
+/// （`StandardResultSetOpenContext`）的 around 钩子与
+/// `standard_result_set_open_after_with_proxy` 留驻本侧完整合同，待 B2
+/// 以调用链合同下沉后收敛。本侧符号、实现头与调用点零改动。
+#[allow(private_interfaces)]
+#[async_trait::async_trait]
+impl druid_rdbc::filter::ResultSetFilter<DruidPooledConnection> for dyn ResultSetFilter {
+    fn standard_result_set_get_warnings(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::error::SqlWarning>, DruidError>,
+    ) -> Result<Option<druid_rdbc::error::SqlWarning>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_get_warnings(self, context, next)
+    }
+
+    fn standard_result_set_clear_warnings(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_clear_warnings(self, context, next)
+    }
+
+    fn standard_result_set_row_operation(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        operation: druid_rdbc::filter::ResultSetRowOperation,
+        next: &mut dyn FnMut() -> Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_row_operation(self, context, operation, next)
+    }
+
+    fn standard_result_set_resource(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetRead,
+        next: &mut dyn FnMut() -> Result<RdbcObject, DruidError>,
+    ) -> Result<RdbcObject, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_resource(
+            self, context, column, label, request, next,
+        )
+    }
+
+    fn standard_result_set_input_stream(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        kind: druid_rdbc::result_set::ResultSetStreamKind,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::resource::RdbcInputStream>, DruidError>,
+    ) -> Result<Option<druid_rdbc::resource::RdbcInputStream>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_input_stream(
+            self, context, column, label, kind, next,
+        )
+    }
+
+    fn standard_result_set_reader(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        national: bool,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::resource::RdbcReader>, DruidError>,
+    ) -> Result<Option<druid_rdbc::resource::RdbcReader>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_reader(
+            self, context, column, label, national, next,
+        )
+    }
+
+    async fn standard_result_set_navigation<'a>(
+        &'a self,
+        context: &'a druid_rdbc::filter::ResultSetFilterContext,
+        navigation: druid_rdbc::result_set::ResultSetNavigation,
+        next: std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<bool, DruidError>> + Send + 'a>,
+        >,
+    ) -> Result<bool, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_navigation(self, context, navigation, next).await
+    }
+
+    fn standard_result_set_property(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        request: druid_rdbc::filter::ResultSetPropertyOperation<'_>,
+        next: &mut dyn FnMut() -> Result<druid_rdbc::filter::ResultSetPropertyValue, DruidError>,
+    ) -> Result<druid_rdbc::filter::ResultSetPropertyValue, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_property(self, context, request, next)
+    }
+
+    fn standard_result_set_metadata(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<Arc<dyn ResultSetMetaData>, DruidError>,
+    ) -> Result<Arc<dyn ResultSetMetaData>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_metadata(self, context, next)
+    }
+
+    fn standard_result_set_statement(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<
+            Option<Box<dyn druid_rdbc::statement::Statement>>,
+            DruidError,
+        >,
+    ) -> Result<Option<Box<dyn druid_rdbc::statement::Statement>>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_statement(self, context, next)
+    }
+
+    fn standard_result_set_object(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetObjectRead<'_>,
+        next: &mut dyn FnMut() -> Result<RdbcObject, DruidError>,
+    ) -> Result<RdbcObject, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_object(
+            self, context, column, label, request, next,
+        )
+    }
+
+    fn standard_result_set_read(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetRead,
+        next: &mut dyn FnMut() -> Result<Value, DruidError>,
+    ) -> Result<Value, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_read(self, context, column, label, request, next)
+    }
+
+    fn result_set_open_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::result_set_open_after(self, context)
+    }
+
+    fn standard_result_set_next_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_next_before(self, context)
+    }
+
+    fn standard_result_set_next_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &Result<bool, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_next_after(self, context, result)
+    }
+
+    fn standard_result_set_close_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_close_before(self, context)
+    }
+
+    fn standard_result_set_close_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_close_after(self, context, result)
+    }
+
+    fn standard_result_set_value_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: ColumnIndex,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_value_before(self, context, column)
+    }
+
+    fn standard_result_set_value_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: ColumnIndex,
+        result: &mut Result<Value, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_value_after(self, context, column, result)
+    }
+
+    fn standard_result_set_meta_data_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_meta_data_before(self, context)
+    }
+
+    fn standard_result_set_meta_data_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &mut Result<Arc<dyn ResultSetMetaData>, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_meta_data_after(self, context, result)
+    }
+
+    fn standard_result_set_was_null_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_was_null_before(self, context)
+    }
+
+    fn standard_result_set_was_null_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &mut Result<bool, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_was_null_after(self, context, result)
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接（存储形态）：`Arc<dyn ResultSetFilter>` 直接
+/// 实现内核 `ResultSetFilter<DruidPooledConnection>`。
+///
+/// 结果集调用链的过滤器存储形态即 `Arc<dyn ResultSetFilter>`；转发委托
+/// `dyn` 桥接，经 dyn 分发抵达各实现者的覆写。
+#[allow(private_interfaces)]
+#[async_trait::async_trait]
+impl druid_rdbc::filter::ResultSetFilter<DruidPooledConnection> for Arc<dyn ResultSetFilter> {
+    fn standard_result_set_get_warnings(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::error::SqlWarning>, DruidError>,
+    ) -> Result<Option<druid_rdbc::error::SqlWarning>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_get_warnings(&**self, context, next)
+    }
+
+    fn standard_result_set_clear_warnings(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_clear_warnings(&**self, context, next)
+    }
+
+    fn standard_result_set_row_operation(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        operation: druid_rdbc::filter::ResultSetRowOperation,
+        next: &mut dyn FnMut() -> Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_row_operation(&**self, context, operation, next)
+    }
+
+    fn standard_result_set_resource(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetRead,
+        next: &mut dyn FnMut() -> Result<RdbcObject, DruidError>,
+    ) -> Result<RdbcObject, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_resource(
+            &**self, context, column, label, request, next,
+        )
+    }
+
+    fn standard_result_set_input_stream(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        kind: druid_rdbc::result_set::ResultSetStreamKind,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::resource::RdbcInputStream>, DruidError>,
+    ) -> Result<Option<druid_rdbc::resource::RdbcInputStream>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_input_stream(
+            &**self, context, column, label, kind, next,
+        )
+    }
+
+    fn standard_result_set_reader(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        national: bool,
+        next: &mut dyn FnMut() -> Result<Option<druid_rdbc::resource::RdbcReader>, DruidError>,
+    ) -> Result<Option<druid_rdbc::resource::RdbcReader>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_reader(
+            &**self, context, column, label, national, next,
+        )
+    }
+
+    async fn standard_result_set_navigation<'a>(
+        &'a self,
+        context: &'a druid_rdbc::filter::ResultSetFilterContext,
+        navigation: druid_rdbc::result_set::ResultSetNavigation,
+        next: std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<bool, DruidError>> + Send + 'a>,
+        >,
+    ) -> Result<bool, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_navigation(&**self, context, navigation, next)
+            .await
+    }
+
+    fn standard_result_set_property(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        request: druid_rdbc::filter::ResultSetPropertyOperation<'_>,
+        next: &mut dyn FnMut() -> Result<druid_rdbc::filter::ResultSetPropertyValue, DruidError>,
+    ) -> Result<druid_rdbc::filter::ResultSetPropertyValue, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_property(&**self, context, request, next)
+    }
+
+    fn standard_result_set_metadata(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<Arc<dyn ResultSetMetaData>, DruidError>,
+    ) -> Result<Arc<dyn ResultSetMetaData>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_metadata(&**self, context, next)
+    }
+
+    fn standard_result_set_statement(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        next: &mut dyn FnMut() -> Result<
+            Option<Box<dyn druid_rdbc::statement::Statement>>,
+            DruidError,
+        >,
+    ) -> Result<Option<Box<dyn druid_rdbc::statement::Statement>>, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_statement(&**self, context, next)
+    }
+
+    fn standard_result_set_object(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetObjectRead<'_>,
+        next: &mut dyn FnMut() -> Result<RdbcObject, DruidError>,
+    ) -> Result<RdbcObject, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_object(
+            &**self, context, column, label, request, next,
+        )
+    }
+
+    fn standard_result_set_read(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: Option<ColumnIndex>,
+        label: Option<&str>,
+        request: &ResultSetRead,
+        next: &mut dyn FnMut() -> Result<Value, DruidError>,
+    ) -> Result<Value, DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_read(
+            &**self, context, column, label, request, next,
+        )
+    }
+
+    fn result_set_open_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::result_set_open_after(&**self, context)
+    }
+
+    fn standard_result_set_next_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_next_before(&**self, context)
+    }
+
+    fn standard_result_set_next_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &Result<bool, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_next_after(&**self, context, result)
+    }
+
+    fn standard_result_set_close_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_close_before(&**self, context)
+    }
+
+    fn standard_result_set_close_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_close_after(&**self, context, result)
+    }
+
+    fn standard_result_set_value_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: ColumnIndex,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_value_before(&**self, context, column)
+    }
+
+    fn standard_result_set_value_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        column: ColumnIndex,
+        result: &mut Result<Value, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_value_after(&**self, context, column, result)
+    }
+
+    fn standard_result_set_meta_data_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_meta_data_before(&**self, context)
+    }
+
+    fn standard_result_set_meta_data_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &mut Result<Arc<dyn ResultSetMetaData>, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_meta_data_after(&**self, context, result)
+    }
+
+    fn standard_result_set_was_null_before(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_was_null_before(&**self, context)
+    }
+
+    fn standard_result_set_was_null_after(
+        &self,
+        context: &druid_rdbc::filter::ResultSetFilterContext,
+        result: &mut Result<bool, DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn ResultSetFilter>::standard_result_set_was_null_after(&**self, context, result)
     }
 }

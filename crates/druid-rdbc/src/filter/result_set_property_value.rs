@@ -1,11 +1,15 @@
-use druid_rdbc::error::RdbcError;
-use druid_rdbc::result_set::ColumnIndex;
-use druid_rdbc::statement::{
-    FetchDirection, ResultSetConcurrency, ResultSetHoldability, ResultSetType,
-};
+use crate::error::RdbcError;
+use crate::result_set::ColumnIndex;
+use crate::statement::{FetchDirection, ResultSetConcurrency, ResultSetHoldability, ResultSetType};
 
 /// 保留标准属性的原类型；Filter 不得以不兼容类型替代返回值。
 /// 对应 Java: java.sql.ResultSet 属性方法的返回类型。
+///
+/// ADR-CRATE-004 方案 B1：由 `druid` 侧
+/// `core/result_set_property_value.rs` 下沉为本内核值对象；
+/// `druid` 侧保留同名模块 re-export，公共路径不变。提取辅助方法随类型
+/// 一并迁移，可见性从 `pub(crate)` 放宽为 `pub`：`druid` 侧结果集代理经
+/// 重导出类型继续按原路径调用，属公共 API 新增而非破坏。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResultSetPropertyValue {
     /// 布尔状态。
@@ -30,7 +34,7 @@ pub enum ResultSetPropertyValue {
 
 impl ResultSetPropertyValue {
     /// 提取Boolean属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_boolean(self) -> Result<bool, RdbcError> {
+    pub fn into_boolean(self) -> Result<bool, RdbcError> {
         match self {
             Self::Boolean(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -39,7 +43,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取Integer属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_integer(self) -> Result<i32, RdbcError> {
+    pub fn into_integer(self) -> Result<i32, RdbcError> {
         match self {
             Self::Integer(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -48,7 +52,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取FetchDirection属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_direction(self) -> Result<FetchDirection, RdbcError> {
+    pub fn into_direction(self) -> Result<FetchDirection, RdbcError> {
         match self {
             Self::FetchDirection(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -57,7 +61,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取ResultSetType属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_result_set_type(self) -> Result<ResultSetType, RdbcError> {
+    pub fn into_result_set_type(self) -> Result<ResultSetType, RdbcError> {
         match self {
             Self::ResultSetType(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -66,7 +70,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取Concurrency属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_concurrency(self) -> Result<ResultSetConcurrency, RdbcError> {
+    pub fn into_concurrency(self) -> Result<ResultSetConcurrency, RdbcError> {
         match self {
             Self::Concurrency(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -75,7 +79,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取Holdability属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_holdability(self) -> Result<ResultSetHoldability, RdbcError> {
+    pub fn into_holdability(self) -> Result<ResultSetHoldability, RdbcError> {
         match self {
             Self::Holdability(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -84,7 +88,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取String属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_string(self) -> Result<Option<String>, RdbcError> {
+    pub fn into_string(self) -> Result<Option<String>, RdbcError> {
         match self {
             Self::String(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -93,7 +97,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取Column属性；无参数，类型不匹配时返回标准参数错误。
-    pub(crate) fn into_column(self) -> Result<ColumnIndex, RdbcError> {
+    pub fn into_column(self) -> Result<ColumnIndex, RdbcError> {
         match self {
             Self::Column(value) => Ok(value),
             _ => Err(RdbcError::InvalidArgument(
@@ -102,7 +106,7 @@ impl ResultSetPropertyValue {
         }
     }
     /// 提取 setter 完成状态；无参数，拒绝不兼容的 Filter 返回类型。
-    pub(crate) fn into_unit(self) -> Result<(), RdbcError> {
+    pub fn into_unit(self) -> Result<(), RdbcError> {
         match self {
             Self::Unit => Ok(()),
             _ => Err(RdbcError::InvalidArgument(

@@ -73,6 +73,13 @@ impl ResultSetFilter for ObjectShortCircuitFilter {
                     )
                 }
             }
+            // ADR-CRATE-004 B1：ResultSetObjectRead 下沉内核并标记
+            // #[non_exhaustive]，跨 crate 匹配需通配臂；既有三种重载身份的
+            // 短路行为保持不变，未知变体按标准合同拒绝。
+            _ => (
+                "result_set_get_object_unsupported_overload".to_owned(),
+                RdbcObject::String("filtered-unsupported-overload".to_owned()),
+            ),
         };
         self.calls.lock().unwrap().push(call);
         if label == Some("fail") {

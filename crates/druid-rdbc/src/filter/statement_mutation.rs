@@ -1,7 +1,11 @@
-use druid_rdbc::statement::FetchDirection;
+use crate::statement::FetchDirection;
 
 /// 标准语句设置与取消的无损参数描述，用于保持过滤器参数和代理状态一致。
 /// 对应 Java: Filter#statement_setMaxRows 等 setter 及 statement_cancel。
+///
+/// ADR-CRATE-004 方案 B1：由 `druid` 侧 `core/statement_mutation.rs` 下沉为本
+/// 内核值对象（与池运行时类型解耦）；`druid` 侧保留同名模块 re-export，
+/// 公共路径不变。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StatementMutation {
     /// 设置最大字段字节数，零表示不限。

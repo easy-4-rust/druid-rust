@@ -9,6 +9,7 @@ use super::{
     StandardStatementWarningFilterChain,
 };
 use druid_rdbc::resource::{Blob, Clob, NClob};
+use std::sync::Arc;
 use std::time::Duration;
 
 pub mod config;
@@ -525,4 +526,426 @@ pub trait ExtendedFilter: Send + Sync {
 impl druid_rdbc::filter::FilterContext for DruidPooledConnection {
     type Connection = Self;
     type Error = DruidError;
+}
+
+/// ADR-CRATE-004 方案 B1 桥接：把本侧 [`BeforeFilter`] 的 trait 对象映射为
+/// 内核 `druid_rdbc::filter::BeforeFilter<DruidPooledConnection>` 实例。
+///
+/// 对应 Java: com.alibaba.druid.filter.Filter（内核侧投影合同）。稳定版 Rust
+/// 有三条编译器边界使 ADR 草案的兼容机制不可用，故以 trait 对象桥接替代：
+///
+/// 1. trait 别名不稳定：`pub type BeforeFilter = 内核 BeforeFilter<...>` 在
+///    impl/dyn trait 位置报 E0404（type aliases cannot be used as traits）；
+/// 2. `impl<T> 内核 trait for T where T: 本侧 trait` 报 E0210（未覆盖类型
+///    参数出现在首个本地类型之前），无法对具体类型做跨 crate 毯式转发；
+/// 3. `impl<'a, T> 内核 trait for &'a T` 同样报 E0210：引用是基本类型构造
+///    器，但不改变孤儿规则的覆盖判定。
+///
+/// trait 对象 `dyn BeforeFilter` 与运行时存储形态 `Arc<dyn BeforeFilter>`
+/// 均为无类型参数的本地类型，孤儿规则允许直接实现。调用链/FilterManager
+/// 持有的过滤器集合因此可零包装地满足内核合同；签名可由内核类型表达的
+/// 方法族逐个转发（`DruidError` 即 `C::Error`），签名仍引用产品运行时调用
+/// 链/值类型（`*FilterChain`、`RegisteredLob`、`ConnectionOpenResult` 等）
+/// 的成员留驻本侧完整合同，待 B2 以调用链合同下沉后收敛。本侧符号、实现
+/// 头与调用点零改动。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::BeforeFilter<DruidPooledConnection> for dyn BeforeFilter {
+    fn name(&self) -> &str {
+        <dyn BeforeFilter>::name(self)
+    }
+
+    fn standard_statement_property_read(
+        &self,
+        event: &StatementPropertyEvent,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_statement_property_read(self, event)
+    }
+
+    async fn before(&self, context: &mut ExecContext<'_>) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before(self, context).await
+    }
+
+    fn prepare_statement_sql(&self, sql: &str) -> Result<String, DruidError> {
+        <dyn BeforeFilter>::prepare_statement_sql(self, sql)
+    }
+
+    fn statement_add_batch_sql(&self, sql: &str) -> Result<String, DruidError> {
+        <dyn BeforeFilter>::statement_add_batch_sql(self, sql)
+    }
+
+    async fn before_execute_error(
+        &self,
+        context: &ExecContext<'_>,
+        error: &DruidError,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_execute_error(self, context, error).await
+    }
+
+    fn config_from_properties(
+        &self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::config_from_properties(self, properties)
+    }
+
+    fn config_from_system_properties(
+        &self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::config_from_system_properties(self, properties)
+    }
+
+    async fn before_batch(&self, context: &mut BatchExecContext<'_>) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_batch(self, context).await
+    }
+
+    async fn before_batch_error(
+        &self,
+        context: &BatchExecContext<'_>,
+        error: &DruidError,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_batch_error(self, context, error).await
+    }
+
+    async fn on_connection_event(&self, event: &ConnectionEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_connection_event(self, event).await
+    }
+
+    async fn on_connection_event_context(
+        &self,
+        context: &ConnectionEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_connection_event_context(self, context).await
+    }
+
+    async fn standard_connection_get_meta_data_before(
+        &self,
+        connection_id: u64,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_connection_get_meta_data_before(self, connection_id).await
+    }
+
+    async fn standard_connection_get_meta_data_after(
+        &self,
+        connection_id: u64,
+        result: &Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_connection_get_meta_data_after(self, connection_id, result)
+            .await
+    }
+
+    async fn on_statement_event(&self, event: &StatementEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_event(self, event).await
+    }
+
+    async fn on_statement_event_context(
+        &self,
+        context: &StatementEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_event_context(self, context).await
+    }
+
+    fn on_statement_close_context(
+        &self,
+        context: &StatementEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_close_context(self, context)
+    }
+
+    async fn on_result_set_event(&self, event: &ResultSetEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_result_set_event(self, event).await
+    }
+
+    async fn init(&self) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::init(self).await
+    }
+
+    async fn destroy(&self) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::destroy(self).await
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接（存储形态）：`Arc<dyn BeforeFilter>` 直接实现
+/// 内核 `BeforeFilter<DruidPooledConnection>`。
+///
+/// 调用链/FilterManager 的过滤器存储形态即 `Arc<dyn BeforeFilter>`；转发
+/// 委托 `dyn` 桥接，经 dyn 分发抵达各实现者的覆写。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::BeforeFilter<DruidPooledConnection> for Arc<dyn BeforeFilter> {
+    fn name(&self) -> &str {
+        <dyn BeforeFilter>::name(&**self)
+    }
+
+    fn standard_statement_property_read(
+        &self,
+        event: &StatementPropertyEvent,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_statement_property_read(&**self, event)
+    }
+
+    async fn before(&self, context: &mut ExecContext<'_>) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before(&**self, context).await
+    }
+
+    fn prepare_statement_sql(&self, sql: &str) -> Result<String, DruidError> {
+        <dyn BeforeFilter>::prepare_statement_sql(&**self, sql)
+    }
+
+    fn statement_add_batch_sql(&self, sql: &str) -> Result<String, DruidError> {
+        <dyn BeforeFilter>::statement_add_batch_sql(&**self, sql)
+    }
+
+    async fn before_execute_error(
+        &self,
+        context: &ExecContext<'_>,
+        error: &DruidError,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_execute_error(&**self, context, error).await
+    }
+
+    fn config_from_properties(
+        &self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::config_from_properties(&**self, properties)
+    }
+
+    fn config_from_system_properties(
+        &self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::config_from_system_properties(&**self, properties)
+    }
+
+    async fn before_batch(&self, context: &mut BatchExecContext<'_>) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_batch(&**self, context).await
+    }
+
+    async fn before_batch_error(
+        &self,
+        context: &BatchExecContext<'_>,
+        error: &DruidError,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::before_batch_error(&**self, context, error).await
+    }
+
+    async fn on_connection_event(&self, event: &ConnectionEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_connection_event(&**self, event).await
+    }
+
+    async fn on_connection_event_context(
+        &self,
+        context: &ConnectionEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_connection_event_context(&**self, context).await
+    }
+
+    async fn standard_connection_get_meta_data_before(
+        &self,
+        connection_id: u64,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_connection_get_meta_data_before(&**self, connection_id).await
+    }
+
+    async fn standard_connection_get_meta_data_after(
+        &self,
+        connection_id: u64,
+        result: &Result<(), DruidError>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::standard_connection_get_meta_data_after(&**self, connection_id, result)
+            .await
+    }
+
+    async fn on_statement_event(&self, event: &StatementEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_event(&**self, event).await
+    }
+
+    async fn on_statement_event_context(
+        &self,
+        context: &StatementEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_event_context(&**self, context).await
+    }
+
+    fn on_statement_close_context(
+        &self,
+        context: &StatementEventContext<'_>,
+    ) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_statement_close_context(&**self, context)
+    }
+
+    async fn on_result_set_event(&self, event: &ResultSetEvent) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::on_result_set_event(&**self, event).await
+    }
+
+    async fn init(&self) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::init(&**self).await
+    }
+
+    async fn destroy(&self) -> Result<(), DruidError> {
+        <dyn BeforeFilter>::destroy(&**self).await
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接：把本侧 [`AfterFilter`] 的 trait 对象映射为
+/// 内核 `druid_rdbc::filter::AfterFilter<DruidPooledConnection>` 实例。
+///
+/// 四个成员签名均可由内核类型表达，完整转发；边界与 [`BeforeFilter`]
+/// 桥接相同（E0404/E0210），`after_batch` 内核默认需 `C::Error: Clone`，
+/// `DruidError` 满足。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::AfterFilter<DruidPooledConnection> for dyn AfterFilter {
+    fn name(&self) -> &str {
+        <dyn AfterFilter>::name(self)
+    }
+
+    async fn after(
+        &self,
+        context: &ExecContext<'_>,
+        result: &Result<ExecResult, DruidError>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after(self, context, result, elapsed).await
+    }
+
+    async fn after_batch(
+        &self,
+        context: &BatchExecContext<'_>,
+        result: &Result<Vec<i32>, DruidError>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_batch(self, context, result, elapsed).await
+    }
+
+    async fn after_connection_event(
+        &self,
+        event: &ConnectionEvent,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_connection_event(self, event, elapsed).await
+    }
+
+    async fn after_connection_event_context(
+        &self,
+        context: &ConnectionEventContext<'_>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_connection_event_context(self, context, elapsed).await
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接（存储形态）：`Arc<dyn AfterFilter>` 直接实现
+/// 内核 `AfterFilter<DruidPooledConnection>`。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::AfterFilter<DruidPooledConnection> for Arc<dyn AfterFilter> {
+    fn name(&self) -> &str {
+        <dyn AfterFilter>::name(&**self)
+    }
+
+    async fn after(
+        &self,
+        context: &ExecContext<'_>,
+        result: &Result<ExecResult, DruidError>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after(&**self, context, result, elapsed).await
+    }
+
+    async fn after_batch(
+        &self,
+        context: &BatchExecContext<'_>,
+        result: &Result<Vec<i32>, DruidError>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_batch(&**self, context, result, elapsed).await
+    }
+
+    async fn after_connection_event(
+        &self,
+        event: &ConnectionEvent,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_connection_event(&**self, event, elapsed).await
+    }
+
+    async fn after_connection_event_context(
+        &self,
+        context: &ConnectionEventContext<'_>,
+        elapsed: Duration,
+    ) -> Result<(), DruidError> {
+        <dyn AfterFilter>::after_connection_event_context(&**self, context, elapsed).await
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接：把本侧 [`ExtendedFilter`] 的 trait 对象映射
+/// 为内核 `druid_rdbc::filter::ExtendedFilter<DruidPooledConnection>` 实例。
+///
+/// 五个成员签名均可由内核类型表达，完整转发；边界与 [`BeforeFilter`]
+/// 桥接相同（E0404/E0210）。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::ExtendedFilter<DruidPooledConnection> for dyn ExtendedFilter {
+    async fn on_statement_property_event(
+        &self,
+        event: &StatementPropertyEvent,
+    ) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_statement_property_event(self, event).await
+    }
+
+    async fn on_clob_event(&self, event: &ClobEvent) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_clob_event(self, event).await
+    }
+
+    async fn on_datasource_event(&self, event: &DataSourceEvent) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_datasource_event(self, event).await
+    }
+
+    async fn config_from_properties(
+        &mut self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::config_from_properties(self, properties).await
+    }
+
+    fn is_wrapper_for(&self, type_name: &str) -> bool {
+        <dyn ExtendedFilter>::is_wrapper_for(self, type_name)
+    }
+}
+
+/// ADR-CRATE-004 方案 B1 桥接（存储形态）：`Arc<dyn ExtendedFilter>` 直接
+/// 实现内核 `ExtendedFilter<DruidPooledConnection>`。
+#[async_trait::async_trait]
+impl druid_rdbc::filter::ExtendedFilter<DruidPooledConnection> for Arc<dyn ExtendedFilter> {
+    async fn on_statement_property_event(
+        &self,
+        event: &StatementPropertyEvent,
+    ) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_statement_property_event(&**self, event).await
+    }
+
+    async fn on_clob_event(&self, event: &ClobEvent) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_clob_event(&**self, event).await
+    }
+
+    async fn on_datasource_event(&self, event: &DataSourceEvent) -> Result<(), DruidError> {
+        <dyn ExtendedFilter>::on_datasource_event(&**self, event).await
+    }
+
+    async fn config_from_properties(
+        &mut self,
+        properties: &std::collections::HashMap<String, String>,
+    ) -> Result<(), DruidError> {
+        // Arc 无 DerefMut：可变配置装载要求独占访问，经 Arc::get_mut 取得
+        // 内部过滤器的可变借用；共享中的 Arc 不允许装载（新增失败路径仅
+        // 存在于内核桥接面，不改变任何既有产品路径的行为）。
+        match std::sync::Arc::get_mut(self) {
+            Some(inner) => <dyn ExtendedFilter>::config_from_properties(inner, properties).await,
+            None => Err(DruidError::InvalidArgument(
+                "cannot configure a shared Arc<dyn ExtendedFilter>".to_owned(),
+            )),
+        }
+    }
+
+    fn is_wrapper_for(&self, type_name: &str) -> bool {
+        <dyn ExtendedFilter>::is_wrapper_for(&**self, type_name)
+    }
 }

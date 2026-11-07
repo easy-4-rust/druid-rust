@@ -1,7 +1,11 @@
-use druid_rdbc::statement::FetchDirection;
+use crate::statement::FetchDirection;
 
 /// 原 ResultSet 属性调用描述符，保留 setter 参数与原列名。
 /// 对应 Java: java.sql.ResultSet 的属性及 findColumn 方法。
+///
+/// ADR-CRATE-004 方案 B1：由 `druid` 侧
+/// `core/result_set_property_operation.rs` 下沉为本内核值对象；
+/// `druid` 侧保留同名模块 re-export，公共路径不变。
 #[derive(Debug, Clone, Copy)]
 pub enum ResultSetPropertyOperation<'a> {
     /// 是否为 SQL NULL。

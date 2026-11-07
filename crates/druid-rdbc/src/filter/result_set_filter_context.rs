@@ -2,6 +2,10 @@
 //!
 //! 对应 Java 平台对象：
 //! `com.alibaba.druid.proxy.rdbc.ResultSetProxyImpl` 中由 Filter 使用的状态。
+//!
+//! ADR-CRATE-004 方案 B1：由 `druid` 侧 `core/result_set_filter_context.rs`
+//! 下沉为本内核值对象（与池运行时类型解耦）；`druid` 侧保留同名模块
+//! re-export，公共路径不变。
 
 use parking_lot::RwLock;
 use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};

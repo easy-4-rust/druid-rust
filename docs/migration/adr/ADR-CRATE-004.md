@@ -1,6 +1,6 @@
 # ADR-CRATE-004：Filter trait 家族下沉与 DruidError 归属裁决
 
-- 状态：**PROPOSED（待用户批准）**
+- 状态：**ACCEPTED（2026-11-08 用户批准：方案 B，分两期；B1 先行零破坏，>10% 调用点需显式泛型标注则降级方案 C；B2 进入前必须过 public-api/SemVer 评审）**
 - 日期：2026-11-08
 - 关联：[ADR-CRATE-003](ADR-CRATE-003.md)（分层内核）、[trait-exception-review-20261023](../trait-exception-review-20261023.md) §4 P3.3b、`migration-completion-roadmap` 任务 6.2/6.3
 
@@ -53,7 +53,24 @@ ADR-CRATE-003 的 P3.3b 要求把 Filter/Wall **接口**下沉 `druid-rdbc`（�
 - ADR 批准后：`migration-completion-roadmap` 6.2/6.3 的剩余范围按裁决结果改写任务描述（避免"永久挂账"）。
 - B1/B2/C 任一实施路径的完成判据：外部消费者（druid-wrapper、druid-bench）零改动编译；wall/filter 系差分全绿；public-api 快照评审通过；`verify_*_dependency_boundary` 全 PASS。
 
-## 5. 待用户裁决
+## 5. B1 实施记录（2026-11-08，已交付）
 
-1. 选 A / B / C？（建议 B）
-2. 若选 B：B2 是否立即排期，还是 B1 收口后按 public-api 评审节奏再定？
+方案 B 第一期已落地。实施中发现 ADR 草案的三条稳定版 Rust 编译器边界（均有可复现探针）：
+
+1. **E0404**：`pub type` 别名不能出现在 impl/dyn trait 位置（trait 别名 feature 未稳定）——草案的别名转发机制物理不可行；
+2. **E0210**：druid 侧为内核 trait 写跨 crate 毯式实现（`impl<T> KernelTrait<DruidPooledConnection> for T where T: LocalTrait`）被孤儿规则拒绝；
+3. **E0210**（引用形态）：`impl<'a,T> ... for &'a T` 同样被拒（引用的 fundamental 性不改变覆盖判定）。
+
+**实际采用的等效机制：trait 对象桥接**——`dyn KernelTrait` 与 `Arc<dyn KernelTrait>`（正是 chain/FilterManager 的运行时存储形态）作为无类型参数的本地类型直接实现内核实例（孤儿规则允许）。效果：旧符号 100% 原样可达（60 个 `impl XxxFilter for` 实现头零改动、53 处 `Arc<dyn>` 存储与全部调用点零改动）；内核消费者经全限定调用驱动产品过滤器集合。合同测试（druid-rdbc 10 项 + druid 6 项）证明覆写与默认降级链逐点一致。
+
+**调用点影响量化**：已交付设计 0/444 ≈ 0%（不触发降级）；ADR 字面口径（60 个实现头切换为内核实例）为 53%/15.5% > 10%，该步骤按裁决条件移交 B2。
+
+**B2 议题（进入前必须 public-api/SemVer 评审）**：
+1. chain 装配合同（chain ops trait）下沉 29 个留驻方法与池生命周期四钩子；
+2. druid 60 个实现头是否切换为内核实例（量化 53%/15.5%，或维持 trait 对象桥接为终态）；
+3. 方法级 `C::Error: Clone` 上界是否上提至 `FilterContext::Error`。
+
+## 6. 裁决结果
+
+- 2026-11-08 用户批准：**方案 B**，分两期；B1 先行零破坏，>10% 调用点需显式泛型标注则降级方案 C；B2 进入前必须过 public-api/SemVer 评审。
+- B1 已按上节实施记录交付（trait 对象桥接为等效落地形式）。

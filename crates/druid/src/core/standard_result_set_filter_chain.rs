@@ -105,6 +105,9 @@ impl<'a> StandardResultSetFilterChain<'a> {
                 )
             })
         };
+        // ADR-CRATE-004 B1：ResultSetObjectRead 下沉内核并标记 #[non_exhaustive]，
+        // 跨 crate 匹配需通配臂；内核新增变体时按既有合同拒绝未知重载形态，
+        // 既有六种重载的行为保持不变。
         let result = match (label, request) {
             (None, ResultSetObjectRead::Ordinary) => self.standard.object(index()?),
             (Some(label), ResultSetObjectRead::Ordinary) => self.standard.object_by_label(label),
@@ -118,6 +121,9 @@ impl<'a> StandardResultSetFilterChain<'a> {
             (Some(label), ResultSetObjectRead::Typed(target)) => {
                 self.standard.object_as_by_label(label, target)
             }
+            _ => Err(druid_rdbc::error::RdbcError::InvalidArgument(
+                "unsupported object read overload".to_owned(),
+            )),
         };
         result.map_err(DruidError::from)
     }

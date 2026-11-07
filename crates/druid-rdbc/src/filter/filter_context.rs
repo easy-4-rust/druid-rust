@@ -26,5 +26,10 @@ pub trait FilterContext: Send + 'static {
     ///
     /// druid 侧为 `DruidError`；按 `druid-rdbc` 错误合同的既有裁决，产品
     /// 错误 taxonomy 不复制进内核，只经此关联类型引用。
-    type Error;
+    ///
+    /// ADR-CRATE-004 方案 B1：泛型化 Filter trait 家族的异步成员经
+    /// `async_trait` 装箱为 `Send` future，`&C::Error` 随执行跨越 `.await`，
+    /// 故要求 `Send + Sync`（池化连接上下文本体仍不要求 `Sync`，见 trait
+    /// 级上界说明）。
+    type Error: Send + Sync;
 }

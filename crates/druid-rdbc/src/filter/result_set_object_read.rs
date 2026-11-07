@@ -1,5 +1,8 @@
 //! 完整对象读取参数，保留 getObject 重载的真实身份。
-use druid_rdbc::types::{RdbcTargetType, RdbcTypeMap};
+//!
+//! ADR-CRATE-004 方案 B1：由 `druid` 侧 `core/result_set_object_read.rs`
+//! 下沉为本内核值对象；`druid` 侧保留同名模块 re-export，公共路径不变。
+use crate::types::{RdbcTargetType, RdbcTypeMap};
 
 /// 保留普通、可空映射和指定目标类型的重载身份。
 /// 对应 Java: java.sql.ResultSet#getObject 的普通、Map 和 Class 重载。

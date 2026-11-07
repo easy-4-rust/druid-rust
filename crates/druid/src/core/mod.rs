@@ -121,13 +121,15 @@ mod resource_state;
 pub mod result_set_column_meta;
 pub mod result_set_column_type;
 pub mod result_set_filter;
-pub mod result_set_filter_context;
+// ADR-CRATE-004 方案 B1：纯值对象下沉 `druid-rdbc::filter`（与运行时类型解
+// 藕的前置）。此处保留同名模块 re-export，`druid::core::*` 公共路径不变。
+pub use druid_rdbc::filter::result_set_filter_context;
+pub use druid_rdbc::filter::result_set_object_read;
+pub use druid_rdbc::filter::result_set_property_operation;
+pub use druid_rdbc::filter::result_set_property_value;
 pub mod result_set_meta_data;
 mod result_set_meta_data_proxy;
 pub mod result_set_nullability;
-pub mod result_set_object_read;
-mod result_set_property_operation;
-mod result_set_property_value;
 pub mod result_set_update;
 pub mod row;
 pub mod savepoint;
@@ -151,7 +153,7 @@ mod standard_statement_mutation_filter_chain;
 mod standard_statement_warning_filter_chain;
 pub mod statement_event_listener;
 pub mod statement_execute_type;
-mod statement_mutation;
+pub use druid_rdbc::filter::statement_mutation;
 mod statement_state_delegates;
 pub mod statement_type;
 pub mod sybase_exception_sorter;
@@ -193,6 +195,7 @@ pub use druid_rdbc::error::{
     RdbcError, SqlException, SqlExceptionCause, SqlExceptionKind, SqlWarning,
 };
 pub use druid_rdbc::extensions::{CharacterReader, CharacterWriter, XmlResult, XmlSource};
+pub use druid_rdbc::filter::result_set_row_operation;
 pub use druid_rdbc::metadata::{
     DatabaseMetaData, ResultSetColumnMeta, ResultSetColumnType, ResultSetMetaData,
     ResultSetMetaDataSnapshot, ResultSetNullability, RowIdLifetime,
@@ -282,21 +285,20 @@ pub use result_set_filter::ResultSetFilter;
 pub use result_set_filter_context::ResultSetFilterContext;
 pub use result_set_object_read::ResultSetObjectRead;
 pub use result_set_property_operation::ResultSetPropertyOperation;
+pub use result_set_property_value::ResultSetPropertyValue;
+pub use result_set_row_operation::ResultSetRowOperation;
 pub use standard_callable_was_null_filter_chain::StandardCallableWasNullFilterChain;
 pub use standard_connection_lob_filter_chain::StandardConnectionLobFilterChain;
 pub use standard_connection_meta_data_filter_chain::StandardConnectionMetaDataFilterChain;
 pub use standard_connection_warning_filter_chain::StandardConnectionWarningFilterChain;
+pub(crate) use standard_result_set_filter_chain::StandardResultSetFilterChain;
+pub(crate) use standard_result_set_open_context::StandardResultSetOpenContext;
 pub use standard_statement_clear_batch_filter_chain::StandardStatementClearBatchFilterChain;
 pub use standard_statement_mutation_filter_chain::StandardStatementMutationFilterChain;
 pub use standard_statement_warning_filter_chain::StandardStatementWarningFilterChain;
-pub use statement_mutation::StatementMutation;
-mod result_set_row_operation;
-pub use result_set_property_value::ResultSetPropertyValue;
-pub use result_set_row_operation::ResultSetRowOperation;
-pub(crate) use standard_result_set_filter_chain::StandardResultSetFilterChain;
-pub(crate) use standard_result_set_open_context::StandardResultSetOpenContext;
 pub use statement_event_listener::StatementEventListener;
 pub use statement_execute_type::StatementExecuteType;
+pub use statement_mutation::StatementMutation;
 pub use statement_type::StatementType;
 pub use sybase_exception_sorter::SybaseExceptionSorter;
 pub use transaction_info::TransactionInfo;
