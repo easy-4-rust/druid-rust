@@ -1,7 +1,7 @@
 # Durable 2PC 协调日志与恢复模型（8.1）
 
-日期：2026-11-02
-状态：**模型冻结；持久化与故障注入未实现（8.2–8.7 仍开放）**
+日期：2026-11-02（8.6/8.7 补充于 2026-11-07）
+状态：**模型冻结；持久化实现（8.2–8.5）、六窗口故障注入矩阵（8.6）与 XA 边界文档（8.7）均已落地。** XA 资源合同与本模型的边界见 `docs/migration/xa-vs-durable-2pc-boundary.md`。
 
 本文件冻结 durable two-phase commit 协调器的事务状态、参与者状态、日志键与恢复决策顺序。实现入口在 `druid_rdbc::governance::two_phase`，对应测试 `crates/druid-test/tests/two_phase_recovery_model_test.rs`。这是 Rust 扩展；Java Druid 只有 XA 分支操作，不能把 XA `recover` 当作本模型已持久化。
 
