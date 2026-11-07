@@ -210,6 +210,16 @@ required-features = ["toasty"]
 name = "toasty_connection_adapter_test"
 required-features = ["toasty-sqlite"]
 
+# 7.3：三族静态路径与动态路径共用同一合同（jdbc-agent 段文件级 feature 门控）。
+[[test]]
+name = "dispatch_shared_contract_test"
+required-features = ["sqlx", "toasty-sqlite"]
+
+# 7.4：外部扩展动态注册、协商与生命周期（静态表不影响非内置驱动）。
+[[test]]
+name = "dispatch_external_extension_test"
+required-features = ["driver-catalog", "sqlx"]
+
 [dependencies]
 async-trait.workspace = true
 base64.workspace = true

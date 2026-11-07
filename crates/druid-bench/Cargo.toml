@@ -12,7 +12,7 @@ workspace = true
 
 [dependencies]
 druid         = { version = "0.0.0-design", path = "../druid" }
-druid-wrapper = { version = "0.0.0-design", path = "../druid-wrapper", default-features = false, features = ["sqlite", "sqlx"], optional = true }
+druid-wrapper = { version = "0.0.0-design", path = "../druid-wrapper", default-features = false, features = ["driver-catalog", "sqlite", "sqlx"], optional = true }
 criterion     = { workspace = true }
 tokio         = { workspace = true }
 futures       = { workspace = true }
@@ -49,4 +49,14 @@ required-features = ["wrapper"]
 [[bench]]
 name = "runtime"
 harness = false
+required-features = ["wrapper"]
+
+# 7.5：动态 vs 静态分发路径的吞吐与 p50/p95/p99 对比。
+[[bench]]
+name = "dispatch_dynamic_vs_static"
+harness = false
+required-features = ["wrapper"]
+
+[[example]]
+name = "dispatch_latency_percentiles"
 required-features = ["wrapper"]

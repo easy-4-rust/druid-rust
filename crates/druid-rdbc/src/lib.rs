@@ -8,6 +8,9 @@
 pub mod connection;
 /// JDBC-like 数据源合同。
 pub mod data_source;
+/// 静态驱动分发模型（`DriverKind` + `dispatch!` 宏；只分派不复制执行逻辑，
+/// 三族静态接线在 druid-wrapper，本 crate 不依赖具体驱动）。
+pub mod dispatch;
 /// 驱动、连接工厂与注册表合同。
 pub mod driver;
 /// Rust 专用的标准扩展。

@@ -137,6 +137,9 @@ pub mod c3p0;
 pub mod dbcp;
 /// Apache DBCP 2 兼容对象。
 pub mod dbcp2;
+/// 三族（sqlx / toasty / jdbc-agent）静态分发接线（只复用既有工厂，不复制执行逻辑）。
+#[cfg(any(feature = "sqlx", feature = "toasty", feature = "jdbc-agent"))]
+pub mod dispatch;
 /// 以 canonical RDBC standard 为核心的多数据库驱动目录与解析入口。
 #[cfg(feature = "driver-catalog")]
 pub mod driver;
