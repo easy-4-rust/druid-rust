@@ -88,13 +88,17 @@ pub enum JdbcType {
 }
 
 impl JdbcType {
-    /// 按标准类型编号查找 SQL 类型。对应 Java: `JDBCType#valueOf(int)`。
+    /// 返回全部标准 SQL 类型常量；顺序与 JDK 8 枚举的声明顺序一致。
     ///
-    /// 参数 `type_number` 为 `Types` 中的编号；返回对应枚举，未知编号返回
-    /// `RdbcError::InvalidArgument`，映射 Java 的 `IllegalArgumentException`。
-    pub fn value_of(type_number: i32) -> Result<Self, RdbcError> {
-        // 与 Java 遍历枚举值的查找语义一致，复用同一供应方编号映射。
-        let standard_types = [
+    /// 对应 Java: java.sql.JDBCType#values()；JDK 8 的声明顺序为 BIT、TINYINT、
+    /// SMALLINT、INTEGER、BIGINT、FLOAT、REAL、DOUBLE、NUMERIC、DECIMAL、CHAR、VARCHAR、
+    /// LONGVARCHAR、DATE、TIME、TIMESTAMP、BINARY、VARBINARY、LONGVARBINARY、NULL、OTHER、
+    /// JAVA_OBJECT、DISTINCT、STRUCT、ARRAY、BLOB、CLOB、REF、DATALINK、BOOLEAN、ROWID、
+    /// NCHAR、NVARCHAR、LONGNVARCHAR、NCLOB、SQLXML、REF_CURSOR、TIME_WITH_TIMEZONE、
+    /// TIMESTAMP_WITH_TIMEZONE。
+    #[must_use]
+    pub const fn values() -> &'static [Self] {
+        &[
             Self::Bit,
             Self::TinyInt,
             Self::SmallInt,
@@ -134,11 +138,32 @@ impl JdbcType {
             Self::RefCursor,
             Self::TimeWithTimezone,
             Self::TimestampWithTimezone,
-        ];
-        standard_types
-            .into_iter()
+        ]
+    }
+
+    /// 按标准类型编号查找 SQL 类型。对应 Java: `JDBCType#valueOf(int)`。
+    ///
+    /// 参数 `type_number` 为 `Types` 中的编号；返回对应枚举，未知编号返回
+    /// `RdbcError::InvalidArgument`，映射 Java 的 `IllegalArgumentException`。
+    pub fn value_of(type_number: i32) -> Result<Self, RdbcError> {
+        // 与 Java 遍历枚举值的查找语义一致，复用同一供应方编号映射。
+        Self::values()
+            .iter()
+            .copied()
             .find(|value| value.vendor_type_number() == type_number)
             .ok_or_else(|| RdbcError::InvalidArgument(format!("未知 JDBC 类型编号：{type_number}")))
+    }
+
+    /// 按标准类型名称查找 SQL 类型。对应 Java: `JDBCType#valueOf(java.lang.String)`。
+    ///
+    /// 参数 `name` 为 JDK 8 枚举常量名，例如 `VARCHAR`；名称大小写敏感，未知名返回
+    /// `RdbcError::InvalidArgument`，映射 Java 的 `IllegalArgumentException`。
+    pub fn value_of_name(name: &str) -> Result<Self, RdbcError> {
+        Self::values()
+            .iter()
+            .copied()
+            .find(|value| value.name() == name)
+            .ok_or_else(|| RdbcError::InvalidArgument(format!("未知 JDBC 类型名称：{name}")))
     }
 }
 

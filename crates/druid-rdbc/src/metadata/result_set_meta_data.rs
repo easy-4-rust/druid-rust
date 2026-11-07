@@ -55,6 +55,30 @@ impl RowIdLifetime {
             Self::Forever => "ROWID_VALID_FOREVER",
         }
     }
+
+    /// 返回全部 RowId 生命周期常量；顺序与 JDK 8 枚举的声明顺序一致。
+    ///
+    /// 对应 Java: java.sql.RowIdLifetime#values()；JDK 8 的声明顺序为
+    /// ROWID_UNSUPPORTED、ROWID_VALID_OTHER、ROWID_VALID_SESSION、
+    /// ROWID_VALID_TRANSACTION、ROWID_VALID_FOREVER。
+    #[must_use]
+    pub const fn values() -> &'static [Self] {
+        &[
+            Self::Unsupported,
+            Self::ValidOther,
+            Self::Session,
+            Self::Transaction,
+            Self::Forever,
+        ]
+    }
+
+    /// 按 Java 枚举常量名解析 RowId 生命周期；名称大小写敏感，未知名返回
+    /// `RdbcError::InvalidArgument`，映射 Java 的 `IllegalArgumentException`。
+    ///
+    /// 对应 Java: java.sql.RowIdLifetime#valueOf(java.lang.String)。
+    pub fn value_of_name(name: &str) -> Result<Self, RdbcError> {
+        <Self as TryFrom<&str>>::try_from(name)
+    }
 }
 
 impl TryFrom<&str> for RowIdLifetime {

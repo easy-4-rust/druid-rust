@@ -254,6 +254,24 @@ impl std::fmt::Debug for ExecutionResult {
 /// 实现不得借用创建它的 connection；query 返回唯一 owned [`ResultSet`]。
 #[async_trait::async_trait]
 pub trait Statement: Wrapper + Send + 'static {
+    /// 返回创建本语句的连接。
+    ///
+    /// 对应 Java: java.sql.Statement#getConnection。Java 语义要求返回创建该
+    /// 语句的 `Connection`；Rust 侧默认实现报告精确的 unsupported operation，
+    /// 因为默认实现无法知道语句的创建来源。
+    ///
+    /// 默认实现返回 `RdbcError::UnsupportedOperation`，operation 固定为
+    /// `"statement_get_connection"`，与
+    /// `ResultSet::get_statement` 的 `result_set_get_statement` 约定一致。
+    /// [`crate::statement::PreparedStatement`] 与
+    /// [`crate::statement::CallableStatement`] 继承本方法，
+    /// 与 Java 的继承语义一致。
+    fn get_connection(&self) -> Result<Box<dyn crate::connection::Connection>, RdbcError> {
+        Err(RdbcError::UnsupportedOperation {
+            operation: "statement_get_connection",
+        })
+    }
+
     /// 返回创建 statement 时的 typed options。
     fn options(&self) -> Result<StatementOptions, RdbcError> {
         Err(RdbcError::UnsupportedOperation {
