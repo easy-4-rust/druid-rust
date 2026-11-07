@@ -48,9 +48,9 @@
 
 ## 6. ADR-CRATE-003 门面收敛
 
-- [ ] 6.1 解耦 Filter 参数与 `DruidPooledConnection` 等运行时类型，保持现有调用行为；验证原 Pool/Filter 差分 MATCH 且无公共签名意外变化。
-- [ ] 6.2 按 P3.3b 移动 Filter/Wall 接口及实现并保留兼容重导出；验证依赖方向仍为 `druid → druid-rdbc`，无 Tokio/Axum/Tonic/具体驱动污染。
-- [ ] 6.3 按 P3.4 将 `druid` 收敛为 DataSource、sql::*、builder 和重导出，删除重复实现；验证外部消费者编译、行为差分和 `cargo tree` 均通过。
+- [x] 6.1 解耦 Filter 参数与 `DruidPooledConnection` 等运行时类型，保持现有调用行为；验证原 Pool/Filter 差分 MATCH 且无公共签名意外变化。证据（2026-11-08）：`druid_rdbc::filter::FilterContext`（关联类型 Connection/Error，Send+'static）+ 12 个 Filter 上下文/事件值对象逐行下沉 druid-rdbc；`druid::core::filter` 旧路径 pub use 转发零改动；`impl FilterContext for DruidPooledConnection`；druid 3250 / druid-rdbc 1210 / druid-wrapper(sqlx) 390 passed 均 0 failed，wall/filter 系差分 183 条全绿，依赖边界门禁 PASS，api 快照已刷新（contract PASS）。
+- [ ] 6.2 按 P3.3b 移动 Filter/Wall 接口及实现并保留兼容重导出；验证依赖方向仍为 `druid → druid-rdbc`，无 Tokio/Axum/Tonic/具体驱动污染。 进展（2026-11-08）：Wall 引擎已下沉（`druid_rdbc::wall::{Wall,WallContext,DbType,dialect}`+rules，druid 旧路径 shim 全保留，净删重复实现约 1700 行，依赖边界/纯净度门禁全过）；Filter trait 家族未下沉——签名绑定 DruidError 而 druid-rdbc 现行合同拒绝收纳产品错误 taxonomy，且 4 条池生命周期 chain 持有 DruidPooledConnection，需 public-api 评审后另行推进。
+- [ ] 6.3 按 P3.4 将 `druid` 收敛为 DataSource、sql::*、builder 和重导出，删除重复实现；验证外部消费者编译、行为差分和 `cargo tree` 均通过。 进展（2026-11-08）：已删 Wall/WallContext/DbType/SqlUtils::dialect/12 个 Filter 上下文类型的重复实现（druid 侧仅剩 shim）；WallProvider/WallFilter/WallVisitor/Filter 运行时因同一 DruidError 边界留 druid（rdbc 侧无副本，无双实现掩盖）；外部消费者 druid-wrapper(sqlx) 390 passed 零改动。完整收敛与 6.2 剩余部分同卡点。
 - [x] 6.4 生成 public-api/SemVer 报告并复核结构债；验证 EX-002/EX-003 文件未增长、例外复审日期保留、没有新增超 800 行 authored 文件。证据：`docs/verification/migration-completion-20261102/structural-and-public-api.md`；30 个 SemVer 类别精确匹配，EX-002 1,128 行、EX-003 1,216 行，无新增超 800 行文件。
 
 ## 7. 静态驱动分发
@@ -64,10 +64,10 @@
 ## 8. Durable 2PC 协调器
 
 - [x] 8.1 冻结事务/参与者状态、`2pc:tx:{id}` 日志模型、决策顺序、unknown/Mixed 和恢复矩阵；验证 Mixed 明确禁止再次 commit 探测。证据：`druid_rdbc::governance::two_phase` 模型 + `two_phase_recovery_model_test` 8 passed + `docs/migration/two-phase-recovery-model.md`；`RecoveryAction::allows_commit_retry` 仅对已落盘 commit 的幂等重放为真。
-- [ ] 8.2 实现 SQLite 持久化日志与 WAL/同步语义，保存 schema version、投票、决策和完成结果；验证重启后日志可读且决策顺序不可重排。
-- [ ] 8.3 实现协调器 prepare/commit/rollback 的持久化边界，外部副作用前记录必要决策；验证 prepare 后决策前崩溃不会误报终态。
-- [ ] 8.4 实现恢复重放与幂等键，跳过已完成外部效果；验证同一日志重复 replay 不产生重复提交、回滚或不可逆命令。
-- [ ] 8.5 实现逐参与者 prepared/committed/aborted/unknown/Mixed 结果及只读核验/批准裁决；验证网络错误不视为未提交，Mixed 请求再次 commit 被拒绝。
+- [x] 8.2 实现 SQLite 持久化日志与 WAL/同步语义，保存 schema version、投票、决策和完成结果；验证重启后日志可读且决策顺序不可重排。 证据（2026-11-08）：`SqliteTwoPhaseLogStore`（WAL+FULL synchronous、schema version、`2pc:tx:{id}` 键、BEGIN IMMEDIATE 内单调 seq 分配、Decision 只追加一次、终态后禁追加）；`durable_two_phase_sqlite_log_test` 9 passed（重启可读/顺序不可重排/重复决策拒绝等）。
+- [x] 8.3 实现协调器 prepare/commit/rollback 的持久化边界，外部副作用前记录必要决策；验证 prepare 后决策前崩溃不会误报终态。 证据（2026-11-08）：`DurableTwoPhaseCoordinator`——决策先落盘再发送（探针 stub 在收到 commit 瞬间独立连接读盘断言）；prepare 后决策前崩溃→重开为 Prepared+Undecided→plan_recovery=ManualAdjudication；`durable_two_phase_coordinator_test` 前 5 项。
+- [x] 8.4 实现恢复重放与幂等键，跳过已完成外部效果；验证同一日志重复 replay 不产生重复提交、回滚或不可逆命令。 证据（2026-11-08）：recover 严格按 8.1 plan_recovery 执行，已 Committed/Aborted 分支幂等跳过，`RecoveryOutcome.external_effects` 逐轮记录；3 轮重复 replay 零重复效果、无决策时零探测；`durable_two_phase_coordinator_test` 后 8 项。
+- [x] 8.5 实现逐参与者 prepared/committed/aborted/unknown/Mixed 结果及只读核验/批准裁决；验证网络错误不视为未提交，Mixed 请求再次 commit 被拒绝。 证据（2026-11-08）：逐参与者五态独立持久化；网络错误→Unknown≠未提交；Mixed 时 commit/rollback/prepare 全拒并携带 TransactionDiagnostics（commit_retry_allowed=false）；verify 纯只读、adjudicate 批准裁决无外部命令；`durable_two_phase_participant_outcome_test` 8 passed。
 - [ ] 8.6 在 SQLite/PostgreSQL 上执行 prepare 前、prepare 后、决策前、部分 commit、恢复中和重复恢复的故障注入；验证真实终态、清理和无重复副作用。
 - [ ] 8.7 编写 XA 与 durable coordinator 的边界文档及外部调用示例；验证仅 XA 资源合同不再被描述为 durable 2PC，文档示例由公开 API 编译测试覆盖。
 

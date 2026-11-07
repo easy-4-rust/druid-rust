@@ -21,11 +21,11 @@
   "assets": 822,
   "cases": 6978,
   "dispositions": {
-    "ADAPTED": 71,
+    "ADAPTED": 81,
     "BLOCKED": 2200,
     "MERGED_APPROVED": 53,
-    "MIRRORED": 60,
-    "MISSING": 4594
+    "MIRRORED": 61,
+    "MISSING": 4583
   },
   "java_baseline": "fa8dc9912637a2f729eef9f55356621fec18d40e",
   "manifest": "docs/migration/source-test-parity.json",
@@ -34,8 +34,8 @@
   "status_table": "docs/verification/migration-completion-20261102/source-parity-status.tsv",
   "statuses": {
     "APPROVED_DIFFERENCE": 13,
-    "MATCH": 150,
-    "MISMATCH": 21,
-    "NOT_RUN": 6794
+    "MATCH": 160,
+    "MISMATCH": 22,
+    "NOT_RUN": 6783
   }
 }

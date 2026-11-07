@@ -1702,6 +1702,235 @@ pub fn druid_rdbc::extensions::RowSetWriter::write_data<'life0, 'life1, 'async_t
 pub trait druid_rdbc::extensions::XmlResult: core::fmt::Debug + core::marker::Send + core::marker::Sync
 pub trait druid_rdbc::extensions::XmlSource: core::fmt::Debug + core::marker::Send + core::marker::Sync
 pub type druid_rdbc::extensions::RowSetParameterResolver = alloc::sync::Arc<(dyn core::ops::function::Fn(core::option::Option<&str>, &str) -> core::result::Result<druid_rdbc::statement::ParameterIndex, druid_rdbc::RdbcError> + core::marker::Send + core::marker::Sync)>
+pub mod druid_rdbc::filter
+pub mod druid_rdbc::filter::context
+pub enum druid_rdbc::filter::context::BatchExecKind
+pub druid_rdbc::filter::context::BatchExecKind::PreparedStatement
+pub druid_rdbc::filter::context::BatchExecKind::Statement
+pub enum druid_rdbc::filter::context::ClobEvent
+pub druid_rdbc::filter::context::ClobEvent::Free
+pub druid_rdbc::filter::context::ClobEvent::GetSubString(i64, i32)
+pub druid_rdbc::filter::context::ClobEvent::Length
+pub druid_rdbc::filter::context::ClobEvent::SetString(i64, alloc::string::String)
+pub druid_rdbc::filter::context::ClobEvent::Truncate(i64)
+pub enum druid_rdbc::filter::context::ConnectionEvent
+pub druid_rdbc::filter::context::ConnectionEvent::Abort
+pub druid_rdbc::filter::context::ConnectionEvent::ClearWarnings
+pub druid_rdbc::filter::context::ConnectionEvent::Close
+pub druid_rdbc::filter::context::ConnectionEvent::Commit
+pub druid_rdbc::filter::context::ConnectionEvent::Connect
+pub druid_rdbc::filter::context::ConnectionEvent::GetAutoCommit
+pub druid_rdbc::filter::context::ConnectionEvent::GetCatalog
+pub druid_rdbc::filter::context::ConnectionEvent::GetNetworkTimeout
+pub druid_rdbc::filter::context::ConnectionEvent::GetReadOnly
+pub druid_rdbc::filter::context::ConnectionEvent::GetSchema
+pub druid_rdbc::filter::context::ConnectionEvent::GetTransactionIsolation
+pub druid_rdbc::filter::context::ConnectionEvent::IsValid
+pub druid_rdbc::filter::context::ConnectionEvent::NativeSQL(alloc::string::String)
+pub druid_rdbc::filter::context::ConnectionEvent::Rollback
+pub druid_rdbc::filter::context::ConnectionEvent::SetAutoCommit(bool)
+pub druid_rdbc::filter::context::ConnectionEvent::SetCatalog(alloc::string::String)
+pub druid_rdbc::filter::context::ConnectionEvent::SetNetworkTimeout(core::time::Duration)
+pub druid_rdbc::filter::context::ConnectionEvent::SetReadOnly(bool)
+pub druid_rdbc::filter::context::ConnectionEvent::SetSchema(alloc::string::String)
+pub druid_rdbc::filter::context::ConnectionEvent::SetTransactionIsolation(u8)
+pub enum druid_rdbc::filter::context::DataSourceEvent
+pub druid_rdbc::filter::context::DataSourceEvent::GetConnection
+pub druid_rdbc::filter::context::DataSourceEvent::GetConnectionWithAuth(alloc::string::String, alloc::string::String)
+pub druid_rdbc::filter::context::DataSourceEvent::Log(alloc::string::String)
+pub druid_rdbc::filter::context::DataSourceEvent::ReleaseConnection
+pub enum druid_rdbc::filter::context::ExecOperation
+pub druid_rdbc::filter::context::ExecOperation::Batch
+pub druid_rdbc::filter::context::ExecOperation::Execute
+pub druid_rdbc::filter::context::ExecOperation::Query
+pub druid_rdbc::filter::context::ExecOperation::Update
+pub enum druid_rdbc::filter::context::ResultSetEvent
+pub druid_rdbc::filter::context::ResultSetEvent::Close
+pub druid_rdbc::filter::context::ResultSetEvent::First
+pub druid_rdbc::filter::context::ResultSetEvent::GetBoolean
+pub druid_rdbc::filter::context::ResultSetEvent::GetInt
+pub druid_rdbc::filter::context::ResultSetEvent::GetString
+pub druid_rdbc::filter::context::ResultSetEvent::Last
+pub druid_rdbc::filter::context::ResultSetEvent::Next
+pub enum druid_rdbc::filter::context::StatementEvent
+pub druid_rdbc::filter::context::StatementEvent::Close
+pub druid_rdbc::filter::context::StatementEvent::CreateStatement
+pub druid_rdbc::filter::context::StatementEvent::Execute(alloc::string::String)
+pub druid_rdbc::filter::context::StatementEvent::ExecuteBatch
+pub druid_rdbc::filter::context::StatementEvent::ExecuteQuery(alloc::string::String)
+pub druid_rdbc::filter::context::StatementEvent::ExecuteUpdate(alloc::string::String)
+pub druid_rdbc::filter::context::StatementEvent::PrepareCall(alloc::string::String)
+pub druid_rdbc::filter::context::StatementEvent::PrepareStatement(alloc::string::String)
+pub enum druid_rdbc::filter::context::StatementPropertyEvent
+pub druid_rdbc::filter::context::StatementPropertyEvent::AddBatch(alloc::string::String)
+pub druid_rdbc::filter::context::StatementPropertyEvent::ClearWarnings
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetFetchDirection
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetFetchSize
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetGeneratedKeys
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetMaxFieldSize
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetMaxRows
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetMoreResults
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetQueryTimeout
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetResultSet
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetResultSetConcurrency
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetResultSetHoldability
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetResultSetType
+pub druid_rdbc::filter::context::StatementPropertyEvent::GetUpdateCount
+pub druid_rdbc::filter::context::StatementPropertyEvent::IsClosed
+pub druid_rdbc::filter::context::StatementPropertyEvent::IsPoolable
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetCursorName(alloc::string::String)
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetFetchDirection(i32)
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetFetchSize(i32)
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetMaxFieldSize(i32)
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetMaxRows(i32)
+pub druid_rdbc::filter::context::StatementPropertyEvent::SetQueryTimeout(i32)
+pub struct druid_rdbc::filter::context::BatchExecContext<'a>
+pub druid_rdbc::filter::context::BatchExecContext::connection_id: u64
+pub druid_rdbc::filter::context::BatchExecContext::data_source: &'a str
+pub druid_rdbc::filter::context::BatchExecContext::fingerprint: core::option::Option<u64>
+pub druid_rdbc::filter::context::BatchExecContext::in_transaction: bool
+pub druid_rdbc::filter::context::BatchExecContext::kind: druid_rdbc::filter::context::BatchExecKind
+pub druid_rdbc::filter::context::BatchExecContext::parameter_sets: &'a [alloc::vec::Vec<druid_rdbc::types::Value>]
+pub druid_rdbc::filter::context::BatchExecContext::prepared_parameter_sets: core::option::Option<&'a [alloc::vec::Vec<druid_rdbc::statement::PreparedInputParameter>]>
+pub druid_rdbc::filter::context::BatchExecContext::sql: &'a str
+pub druid_rdbc::filter::context::BatchExecContext::start: std::time::Instant
+pub druid_rdbc::filter::context::BatchExecContext::statement_id: core::option::Option<u64>
+pub druid_rdbc::filter::context::BatchExecContext::statements: &'a [alloc::string::String]
+pub struct druid_rdbc::filter::context::ConnectionEventContext<'a>
+pub druid_rdbc::filter::context::ConnectionEventContext::connection_id: u64
+pub druid_rdbc::filter::context::ConnectionEventContext::event: &'a druid_rdbc::filter::context::ConnectionEvent
+pub struct druid_rdbc::filter::context::ExecContext<'a>
+pub druid_rdbc::filter::context::ExecContext::connection_id: u64
+pub druid_rdbc::filter::context::ExecContext::data_source: &'a str
+pub druid_rdbc::filter::context::ExecContext::fingerprint: core::option::Option<u64>
+pub druid_rdbc::filter::context::ExecContext::in_transaction: bool
+pub druid_rdbc::filter::context::ExecContext::operation: druid_rdbc::filter::context::ExecOperation
+pub druid_rdbc::filter::context::ExecContext::params: &'a [druid_rdbc::types::Value]
+pub druid_rdbc::filter::context::ExecContext::prepared_parameters: core::option::Option<&'a [druid_rdbc::statement::PreparedInputParameter]>
+pub druid_rdbc::filter::context::ExecContext::sql: alloc::string::String
+pub druid_rdbc::filter::context::ExecContext::start: std::time::Instant
+pub druid_rdbc::filter::context::ExecContext::statement_id: core::option::Option<u64>
+pub struct druid_rdbc::filter::context::StatementEventContext<'a>
+pub druid_rdbc::filter::context::StatementEventContext::connection_id: u64
+pub druid_rdbc::filter::context::StatementEventContext::event: &'a druid_rdbc::filter::context::StatementEvent
+pub druid_rdbc::filter::context::StatementEventContext::statement_id: u64
+pub mod druid_rdbc::filter::filter_context
+pub trait druid_rdbc::filter::filter_context::FilterContext: core::marker::Send + 'static
+pub type druid_rdbc::filter::filter_context::FilterContext::Connection
+pub type druid_rdbc::filter::filter_context::FilterContext::Error
+pub enum druid_rdbc::filter::BatchExecKind
+pub druid_rdbc::filter::BatchExecKind::PreparedStatement
+pub druid_rdbc::filter::BatchExecKind::Statement
+pub enum druid_rdbc::filter::ClobEvent
+pub druid_rdbc::filter::ClobEvent::Free
+pub druid_rdbc::filter::ClobEvent::GetSubString(i64, i32)
+pub druid_rdbc::filter::ClobEvent::Length
+pub druid_rdbc::filter::ClobEvent::SetString(i64, alloc::string::String)
+pub druid_rdbc::filter::ClobEvent::Truncate(i64)
+pub enum druid_rdbc::filter::ConnectionEvent
+pub druid_rdbc::filter::ConnectionEvent::Abort
+pub druid_rdbc::filter::ConnectionEvent::ClearWarnings
+pub druid_rdbc::filter::ConnectionEvent::Close
+pub druid_rdbc::filter::ConnectionEvent::Commit
+pub druid_rdbc::filter::ConnectionEvent::Connect
+pub druid_rdbc::filter::ConnectionEvent::GetAutoCommit
+pub druid_rdbc::filter::ConnectionEvent::GetCatalog
+pub druid_rdbc::filter::ConnectionEvent::GetNetworkTimeout
+pub druid_rdbc::filter::ConnectionEvent::GetReadOnly
+pub druid_rdbc::filter::ConnectionEvent::GetSchema
+pub druid_rdbc::filter::ConnectionEvent::GetTransactionIsolation
+pub druid_rdbc::filter::ConnectionEvent::IsValid
+pub druid_rdbc::filter::ConnectionEvent::NativeSQL(alloc::string::String)
+pub druid_rdbc::filter::ConnectionEvent::Rollback
+pub druid_rdbc::filter::ConnectionEvent::SetAutoCommit(bool)
+pub druid_rdbc::filter::ConnectionEvent::SetCatalog(alloc::string::String)
+pub druid_rdbc::filter::ConnectionEvent::SetNetworkTimeout(core::time::Duration)
+pub druid_rdbc::filter::ConnectionEvent::SetReadOnly(bool)
+pub druid_rdbc::filter::ConnectionEvent::SetSchema(alloc::string::String)
+pub druid_rdbc::filter::ConnectionEvent::SetTransactionIsolation(u8)
+pub enum druid_rdbc::filter::DataSourceEvent
+pub druid_rdbc::filter::DataSourceEvent::GetConnection
+pub druid_rdbc::filter::DataSourceEvent::GetConnectionWithAuth(alloc::string::String, alloc::string::String)
+pub druid_rdbc::filter::DataSourceEvent::Log(alloc::string::String)
+pub druid_rdbc::filter::DataSourceEvent::ReleaseConnection
+pub enum druid_rdbc::filter::ExecOperation
+pub druid_rdbc::filter::ExecOperation::Batch
+pub druid_rdbc::filter::ExecOperation::Execute
+pub druid_rdbc::filter::ExecOperation::Query
+pub druid_rdbc::filter::ExecOperation::Update
+pub enum druid_rdbc::filter::ResultSetEvent
+pub druid_rdbc::filter::ResultSetEvent::Close
+pub druid_rdbc::filter::ResultSetEvent::First
+pub druid_rdbc::filter::ResultSetEvent::GetBoolean
+pub druid_rdbc::filter::ResultSetEvent::GetInt
+pub druid_rdbc::filter::ResultSetEvent::GetString
+pub druid_rdbc::filter::ResultSetEvent::Last
+pub druid_rdbc::filter::ResultSetEvent::Next
+pub enum druid_rdbc::filter::StatementEvent
+pub druid_rdbc::filter::StatementEvent::Close
+pub druid_rdbc::filter::StatementEvent::CreateStatement
+pub druid_rdbc::filter::StatementEvent::Execute(alloc::string::String)
+pub druid_rdbc::filter::StatementEvent::ExecuteBatch
+pub druid_rdbc::filter::StatementEvent::ExecuteQuery(alloc::string::String)
+pub druid_rdbc::filter::StatementEvent::ExecuteUpdate(alloc::string::String)
+pub druid_rdbc::filter::StatementEvent::PrepareCall(alloc::string::String)
+pub druid_rdbc::filter::StatementEvent::PrepareStatement(alloc::string::String)
+pub enum druid_rdbc::filter::StatementPropertyEvent
+pub druid_rdbc::filter::StatementPropertyEvent::AddBatch(alloc::string::String)
+pub druid_rdbc::filter::StatementPropertyEvent::ClearWarnings
+pub druid_rdbc::filter::StatementPropertyEvent::GetFetchDirection
+pub druid_rdbc::filter::StatementPropertyEvent::GetFetchSize
+pub druid_rdbc::filter::StatementPropertyEvent::GetGeneratedKeys
+pub druid_rdbc::filter::StatementPropertyEvent::GetMaxFieldSize
+pub druid_rdbc::filter::StatementPropertyEvent::GetMaxRows
+pub druid_rdbc::filter::StatementPropertyEvent::GetMoreResults
+pub druid_rdbc::filter::StatementPropertyEvent::GetQueryTimeout
+pub druid_rdbc::filter::StatementPropertyEvent::GetResultSet
+pub druid_rdbc::filter::StatementPropertyEvent::GetResultSetConcurrency
+pub druid_rdbc::filter::StatementPropertyEvent::GetResultSetHoldability
+pub druid_rdbc::filter::StatementPropertyEvent::GetResultSetType
+pub druid_rdbc::filter::StatementPropertyEvent::GetUpdateCount
+pub druid_rdbc::filter::StatementPropertyEvent::IsClosed
+pub druid_rdbc::filter::StatementPropertyEvent::IsPoolable
+pub druid_rdbc::filter::StatementPropertyEvent::SetCursorName(alloc::string::String)
+pub druid_rdbc::filter::StatementPropertyEvent::SetFetchDirection(i32)
+pub druid_rdbc::filter::StatementPropertyEvent::SetFetchSize(i32)
+pub druid_rdbc::filter::StatementPropertyEvent::SetMaxFieldSize(i32)
+pub druid_rdbc::filter::StatementPropertyEvent::SetMaxRows(i32)
+pub druid_rdbc::filter::StatementPropertyEvent::SetQueryTimeout(i32)
+pub struct druid_rdbc::filter::BatchExecContext<'a>
+pub druid_rdbc::filter::BatchExecContext::connection_id: u64
+pub druid_rdbc::filter::BatchExecContext::data_source: &'a str
+pub druid_rdbc::filter::BatchExecContext::fingerprint: core::option::Option<u64>
+pub druid_rdbc::filter::BatchExecContext::in_transaction: bool
+pub druid_rdbc::filter::BatchExecContext::kind: druid_rdbc::filter::context::BatchExecKind
+pub druid_rdbc::filter::BatchExecContext::parameter_sets: &'a [alloc::vec::Vec<druid_rdbc::types::Value>]
+pub druid_rdbc::filter::BatchExecContext::prepared_parameter_sets: core::option::Option<&'a [alloc::vec::Vec<druid_rdbc::statement::PreparedInputParameter>]>
+pub druid_rdbc::filter::BatchExecContext::sql: &'a str
+pub druid_rdbc::filter::BatchExecContext::start: std::time::Instant
+pub druid_rdbc::filter::BatchExecContext::statement_id: core::option::Option<u64>
+pub druid_rdbc::filter::BatchExecContext::statements: &'a [alloc::string::String]
+pub struct druid_rdbc::filter::ConnectionEventContext<'a>
+pub druid_rdbc::filter::ConnectionEventContext::connection_id: u64
+pub druid_rdbc::filter::ConnectionEventContext::event: &'a druid_rdbc::filter::context::ConnectionEvent
+pub struct druid_rdbc::filter::ExecContext<'a>
+pub druid_rdbc::filter::ExecContext::connection_id: u64
+pub druid_rdbc::filter::ExecContext::data_source: &'a str
+pub druid_rdbc::filter::ExecContext::fingerprint: core::option::Option<u64>
+pub druid_rdbc::filter::ExecContext::in_transaction: bool
+pub druid_rdbc::filter::ExecContext::operation: druid_rdbc::filter::context::ExecOperation
+pub druid_rdbc::filter::ExecContext::params: &'a [druid_rdbc::types::Value]
+pub druid_rdbc::filter::ExecContext::prepared_parameters: core::option::Option<&'a [druid_rdbc::statement::PreparedInputParameter]>
+pub druid_rdbc::filter::ExecContext::sql: alloc::string::String
+pub druid_rdbc::filter::ExecContext::start: std::time::Instant
+pub druid_rdbc::filter::ExecContext::statement_id: core::option::Option<u64>
+pub struct druid_rdbc::filter::StatementEventContext<'a>
+pub druid_rdbc::filter::StatementEventContext::connection_id: u64
+pub druid_rdbc::filter::StatementEventContext::event: &'a druid_rdbc::filter::context::StatementEvent
+pub druid_rdbc::filter::StatementEventContext::statement_id: u64
+pub trait druid_rdbc::filter::FilterContext: core::marker::Send + 'static
+pub type druid_rdbc::filter::FilterContext::Connection
+pub type druid_rdbc::filter::FilterContext::Error
 pub mod druid_rdbc::governance
 pub mod druid_rdbc::governance::hashing
 pub fn druid_rdbc::governance::hashing::fingerprint(&str) -> u64
@@ -1722,10 +1951,88 @@ impl core::default::Default for druid_rdbc::governance::shrink_policy::ShrinkPol
 pub fn druid_rdbc::governance::shrink_policy::ShrinkPolicy::default() -> Self
 pub fn druid_rdbc::governance::shrink_policy::classify(usize, usize, u64, u64, u64, &druid_rdbc::governance::shrink_policy::ShrinkPolicy) -> druid_rdbc::governance::shrink_policy::ShrinkDecision
 pub mod druid_rdbc::governance::two_phase
+pub enum druid_rdbc::governance::two_phase::CoordinatorError
+pub druid_rdbc::governance::two_phase::CoordinatorError::AlreadyDecided
+pub druid_rdbc::governance::two_phase::CoordinatorError::AlreadyDecided::decision: druid_rdbc::governance::two_phase::GlobalDecision
+pub druid_rdbc::governance::two_phase::CoordinatorError::InvalidAdjudication
+pub druid_rdbc::governance::two_phase::CoordinatorError::InvalidAdjudication::reason: alloc::string::String
+pub druid_rdbc::governance::two_phase::CoordinatorError::Log(druid_rdbc::governance::two_phase::LogStoreError)
+pub druid_rdbc::governance::two_phase::CoordinatorError::MixedCommitForbidden(alloc::boxed::Box<druid_rdbc::governance::two_phase::TransactionDiagnostics>)
+pub druid_rdbc::governance::two_phase::CoordinatorError::NotPrepared
+pub druid_rdbc::governance::two_phase::CoordinatorError::NotPrepared::state: druid_rdbc::governance::two_phase::TransactionState
+pub druid_rdbc::governance::two_phase::CoordinatorError::ParticipantNotConnected
+pub druid_rdbc::governance::two_phase::CoordinatorError::ParticipantNotConnected::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::CoordinatorError::TransactionNotFound
+pub druid_rdbc::governance::two_phase::CoordinatorError::TransactionNotFound::transaction_id: alloc::string::String
+impl core::convert::From<druid_rdbc::governance::two_phase::LogStoreError> for druid_rdbc::governance::two_phase::CoordinatorError
+pub fn druid_rdbc::governance::two_phase::CoordinatorError::from(druid_rdbc::governance::two_phase::LogStoreError) -> Self
+impl core::error::Error for druid_rdbc::governance::two_phase::CoordinatorError
+pub fn druid_rdbc::governance::two_phase::CoordinatorError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Display for druid_rdbc::governance::two_phase::CoordinatorError
+pub fn druid_rdbc::governance::two_phase::CoordinatorError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub enum druid_rdbc::governance::two_phase::ExternalEffect
+pub druid_rdbc::governance::two_phase::ExternalEffect::Commit(alloc::string::String)
+pub druid_rdbc::governance::two_phase::ExternalEffect::Rollback(alloc::string::String)
+pub enum druid_rdbc::governance::two_phase::FoldError
+pub druid_rdbc::governance::two_phase::FoldError::AfterTerminal
+pub druid_rdbc::governance::two_phase::FoldError::CommitWithoutPrepare
+pub druid_rdbc::governance::two_phase::FoldError::ConfirmedStateConflict
+pub druid_rdbc::governance::two_phase::FoldError::ConfirmedStateConflict::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::FoldError::DuplicateBegin
+pub druid_rdbc::governance::two_phase::FoldError::DuplicateDecision
+pub druid_rdbc::governance::two_phase::FoldError::EmptyParticipants
+pub druid_rdbc::governance::two_phase::FoldError::InvalidAdjudicationState
+pub druid_rdbc::governance::two_phase::FoldError::InvalidAdjudicationState::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::FoldError::InvalidAdjudicationState::state: druid_rdbc::governance::two_phase::ParticipantState
+pub druid_rdbc::governance::two_phase::FoldError::InvalidDecision
+pub druid_rdbc::governance::two_phase::FoldError::InvalidOutcomeState
+pub druid_rdbc::governance::two_phase::FoldError::InvalidOutcomeState::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::FoldError::InvalidOutcomeState::state: druid_rdbc::governance::two_phase::ParticipantState
+pub druid_rdbc::governance::two_phase::FoldError::MissingBegin
+pub druid_rdbc::governance::two_phase::FoldError::OutcomeContradictsDecision
+pub druid_rdbc::governance::two_phase::FoldError::OutcomeContradictsDecision::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::FoldError::OutcomeWithoutDecision
+pub druid_rdbc::governance::two_phase::FoldError::UnknownParticipant
+pub druid_rdbc::governance::two_phase::FoldError::UnknownParticipant::name: alloc::string::String
+pub druid_rdbc::governance::two_phase::FoldError::VoteAfterDecision
+impl core::convert::From<druid_rdbc::governance::two_phase::FoldError> for druid_rdbc::governance::two_phase::LogStoreError
+pub fn druid_rdbc::governance::two_phase::LogStoreError::from(druid_rdbc::governance::two_phase::FoldError) -> Self
+impl core::error::Error for druid_rdbc::governance::two_phase::FoldError
+impl core::fmt::Display for druid_rdbc::governance::two_phase::FoldError
+pub fn druid_rdbc::governance::two_phase::FoldError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub enum druid_rdbc::governance::two_phase::GlobalDecision
 pub druid_rdbc::governance::two_phase::GlobalDecision::Commit
 pub druid_rdbc::governance::two_phase::GlobalDecision::Rollback
 pub druid_rdbc::governance::two_phase::GlobalDecision::Undecided
+pub enum druid_rdbc::governance::two_phase::LogStoreError
+pub druid_rdbc::governance::two_phase::LogStoreError::CorruptEvent
+pub druid_rdbc::governance::two_phase::LogStoreError::CorruptEvent::key: alloc::string::String
+pub druid_rdbc::governance::two_phase::LogStoreError::CorruptEvent::reason: alloc::string::String
+pub druid_rdbc::governance::two_phase::LogStoreError::CorruptEvent::seq: u64
+pub druid_rdbc::governance::two_phase::LogStoreError::Fold(druid_rdbc::governance::two_phase::FoldError)
+pub druid_rdbc::governance::two_phase::LogStoreError::InvalidTransactionId
+pub druid_rdbc::governance::two_phase::LogStoreError::InvalidTransactionId::transaction_id: alloc::string::String
+pub druid_rdbc::governance::two_phase::LogStoreError::SchemaVersionMismatch
+pub druid_rdbc::governance::two_phase::LogStoreError::SchemaVersionMismatch::expected: u16
+pub druid_rdbc::governance::two_phase::LogStoreError::SchemaVersionMismatch::found: u16
+pub druid_rdbc::governance::two_phase::LogStoreError::Sqlite(alloc::string::String)
+impl core::convert::From<druid_rdbc::governance::two_phase::FoldError> for druid_rdbc::governance::two_phase::LogStoreError
+pub fn druid_rdbc::governance::two_phase::LogStoreError::from(druid_rdbc::governance::two_phase::FoldError) -> Self
+impl core::convert::From<druid_rdbc::governance::two_phase::LogStoreError> for druid_rdbc::governance::two_phase::CoordinatorError
+pub fn druid_rdbc::governance::two_phase::CoordinatorError::from(druid_rdbc::governance::two_phase::LogStoreError) -> Self
+impl core::convert::From<rusqlite::error::Error> for druid_rdbc::governance::two_phase::LogStoreError
+pub fn druid_rdbc::governance::two_phase::LogStoreError::from(rusqlite::error::Error) -> Self
+impl core::error::Error for druid_rdbc::governance::two_phase::LogStoreError
+pub fn druid_rdbc::governance::two_phase::LogStoreError::source(&self) -> core::option::Option<&(dyn core::error::Error + 'static)>
+impl core::fmt::Display for druid_rdbc::governance::two_phase::LogStoreError
+pub fn druid_rdbc::governance::two_phase::LogStoreError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub enum druid_rdbc::governance::two_phase::ParticipantError
+pub druid_rdbc::governance::two_phase::ParticipantError::Contradicted(alloc::string::String)
+pub druid_rdbc::governance::two_phase::ParticipantError::Network(alloc::string::String)
+pub druid_rdbc::governance::two_phase::ParticipantError::Refused(alloc::string::String)
+impl core::error::Error for druid_rdbc::governance::two_phase::ParticipantError
+impl core::fmt::Display for druid_rdbc::governance::two_phase::ParticipantError
+pub fn druid_rdbc::governance::two_phase::ParticipantError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub enum druid_rdbc::governance::two_phase::ParticipantState
 pub druid_rdbc::governance::two_phase::ParticipantState::Aborted
 pub druid_rdbc::governance::two_phase::ParticipantState::Committed
@@ -1733,6 +2040,10 @@ pub druid_rdbc::governance::two_phase::ParticipantState::Mixed
 pub druid_rdbc::governance::two_phase::ParticipantState::Prepared
 pub druid_rdbc::governance::two_phase::ParticipantState::Unknown
 pub druid_rdbc::governance::two_phase::ParticipantState::Unprepared
+pub enum druid_rdbc::governance::two_phase::PrepareVote
+pub druid_rdbc::governance::two_phase::PrepareVote::No
+pub druid_rdbc::governance::two_phase::PrepareVote::Unknown
+pub druid_rdbc::governance::two_phase::PrepareVote::Yes
 pub enum druid_rdbc::governance::two_phase::RecoveryAction
 pub druid_rdbc::governance::two_phase::RecoveryAction::Complete
 pub druid_rdbc::governance::two_phase::RecoveryAction::ManualAdjudication
@@ -1752,11 +2063,66 @@ pub druid_rdbc::governance::two_phase::TransactionState::Mixed
 pub druid_rdbc::governance::two_phase::TransactionState::Prepared
 pub druid_rdbc::governance::two_phase::TransactionState::Preparing
 pub druid_rdbc::governance::two_phase::TransactionState::Unknown
+pub enum druid_rdbc::governance::two_phase::TwoPhaseEvent
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Adjudication
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Adjudication::participant: alloc::string::String
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Adjudication::state: druid_rdbc::governance::two_phase::ParticipantState
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Begin
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Begin::participants: alloc::vec::Vec<alloc::string::String>
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Decision
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Decision::decision: druid_rdbc::governance::two_phase::GlobalDecision
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Outcome
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Outcome::participant: alloc::string::String
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::Outcome::state: druid_rdbc::governance::two_phase::ParticipantState
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::PrepareVote
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::PrepareVote::participant: alloc::string::String
+pub druid_rdbc::governance::two_phase::TwoPhaseEvent::PrepareVote::vote: druid_rdbc::governance::two_phase::PrepareVote
+pub struct druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S: druid_rdbc::governance::two_phase::TwoPhaseLogStore>
+impl<S: druid_rdbc::governance::two_phase::TwoPhaseLogStore> druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::adjudicate(&mut self, &str, &[(&str, druid_rdbc::governance::two_phase::ParticipantState)]) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::begin(&mut self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::commit(&mut self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::new(S, alloc::vec::Vec<alloc::boxed::Box<dyn druid_rdbc::governance::two_phase::TwoPhaseParticipant>>) -> Self
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::prepare(&mut self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::recover(&mut self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::RecoveryOutcome, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::rollback(&mut self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::CoordinatorError>
+pub fn druid_rdbc::governance::two_phase::DurableTwoPhaseCoordinator<S>::verify(&self, &str) -> core::result::Result<druid_rdbc::governance::two_phase::TransactionDiagnostics, druid_rdbc::governance::two_phase::CoordinatorError>
 pub struct druid_rdbc::governance::two_phase::ParticipantRecord
 pub druid_rdbc::governance::two_phase::ParticipantRecord::name: alloc::string::String
 pub druid_rdbc::governance::two_phase::ParticipantRecord::state: druid_rdbc::governance::two_phase::ParticipantState
 impl druid_rdbc::governance::two_phase::ParticipantRecord
 pub fn druid_rdbc::governance::two_phase::ParticipantRecord::new(impl core::convert::Into<alloc::string::String>, druid_rdbc::governance::two_phase::ParticipantState) -> Self
+pub struct druid_rdbc::governance::two_phase::RecoveryOutcome
+pub druid_rdbc::governance::two_phase::RecoveryOutcome::action: druid_rdbc::governance::two_phase::RecoveryAction
+pub druid_rdbc::governance::two_phase::RecoveryOutcome::external_effects: alloc::vec::Vec<druid_rdbc::governance::two_phase::ExternalEffect>
+pub druid_rdbc::governance::two_phase::RecoveryOutcome::log: druid_rdbc::governance::two_phase::TwoPhaseLog
+pub struct druid_rdbc::governance::two_phase::SequencedEvent
+pub druid_rdbc::governance::two_phase::SequencedEvent::event: druid_rdbc::governance::two_phase::TwoPhaseEvent
+pub druid_rdbc::governance::two_phase::SequencedEvent::seq: u64
+pub struct druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore
+impl druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::journal_mode(&self) -> core::result::Result<alloc::string::String, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::open(impl core::convert::AsRef<std::path::Path>) -> core::result::Result<Self, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::open_in_memory() -> core::result::Result<Self, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::synchronous_mode(&self) -> core::result::Result<u8, druid_rdbc::governance::two_phase::LogStoreError>
+impl druid_rdbc::governance::two_phase::TwoPhaseLogStore for druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::append(&self, &str, &[druid_rdbc::governance::two_phase::TwoPhaseEvent]) -> core::result::Result<(), druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::load(&self, &str) -> core::result::Result<core::option::Option<druid_rdbc::governance::two_phase::TwoPhaseLog>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::load_events(&self, &str) -> core::result::Result<alloc::vec::Vec<druid_rdbc::governance::two_phase::SequencedEvent>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::transaction_ids(&self) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, druid_rdbc::governance::two_phase::LogStoreError>
+pub struct druid_rdbc::governance::two_phase::TransactionDiagnostics
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::commit_retry_allowed: bool
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::decision: druid_rdbc::governance::two_phase::GlobalDecision
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::log_key: alloc::string::String
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::participants: alloc::vec::Vec<druid_rdbc::governance::two_phase::ParticipantRecord>
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::pending_participants: alloc::vec::Vec<alloc::string::String>
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::recovery_action: druid_rdbc::governance::two_phase::RecoveryAction
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::state: druid_rdbc::governance::two_phase::TransactionState
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::terminal: bool
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::transaction_id: alloc::string::String
+pub druid_rdbc::governance::two_phase::TransactionDiagnostics::verification_steps: alloc::vec::Vec<alloc::string::String>
+impl druid_rdbc::governance::two_phase::TransactionDiagnostics
+pub fn druid_rdbc::governance::two_phase::TransactionDiagnostics::from_log(&druid_rdbc::governance::two_phase::TwoPhaseLog) -> Self
 pub struct druid_rdbc::governance::two_phase::TwoPhaseLog
 pub druid_rdbc::governance::two_phase::TwoPhaseLog::decision: druid_rdbc::governance::two_phase::GlobalDecision
 pub druid_rdbc::governance::two_phase::TwoPhaseLog::participants: alloc::vec::Vec<druid_rdbc::governance::two_phase::ParticipantRecord>
@@ -1768,6 +2134,22 @@ pub fn druid_rdbc::governance::two_phase::TwoPhaseLog::log_key(&self) -> alloc::
 pub fn druid_rdbc::governance::two_phase::TwoPhaseLog::new(impl core::convert::Into<alloc::string::String>, alloc::vec::Vec<druid_rdbc::governance::two_phase::ParticipantRecord>) -> Self
 pub fn druid_rdbc::governance::two_phase::TwoPhaseLog::participant_states(&self) -> impl core::iter::traits::iterator::Iterator<Item = &druid_rdbc::governance::two_phase::ParticipantRecord>
 pub const druid_rdbc::governance::two_phase::TWO_PHASE_LOG_SCHEMA_VERSION: u16
+pub trait druid_rdbc::governance::two_phase::TwoPhaseLogStore
+pub fn druid_rdbc::governance::two_phase::TwoPhaseLogStore::append(&self, &str, &[druid_rdbc::governance::two_phase::TwoPhaseEvent]) -> core::result::Result<(), druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::TwoPhaseLogStore::load(&self, &str) -> core::result::Result<core::option::Option<druid_rdbc::governance::two_phase::TwoPhaseLog>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::TwoPhaseLogStore::load_events(&self, &str) -> core::result::Result<alloc::vec::Vec<druid_rdbc::governance::two_phase::SequencedEvent>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::TwoPhaseLogStore::transaction_ids(&self) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, druid_rdbc::governance::two_phase::LogStoreError>
+impl druid_rdbc::governance::two_phase::TwoPhaseLogStore for druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::append(&self, &str, &[druid_rdbc::governance::two_phase::TwoPhaseEvent]) -> core::result::Result<(), druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::load(&self, &str) -> core::result::Result<core::option::Option<druid_rdbc::governance::two_phase::TwoPhaseLog>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::load_events(&self, &str) -> core::result::Result<alloc::vec::Vec<druid_rdbc::governance::two_phase::SequencedEvent>, druid_rdbc::governance::two_phase::LogStoreError>
+pub fn druid_rdbc::governance::two_phase::SqliteTwoPhaseLogStore::transaction_ids(&self) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, druid_rdbc::governance::two_phase::LogStoreError>
+pub trait druid_rdbc::governance::two_phase::TwoPhaseParticipant
+pub fn druid_rdbc::governance::two_phase::TwoPhaseParticipant::commit(&mut self) -> core::result::Result<(), druid_rdbc::governance::two_phase::ParticipantError>
+pub fn druid_rdbc::governance::two_phase::TwoPhaseParticipant::name(&self) -> &str
+pub fn druid_rdbc::governance::two_phase::TwoPhaseParticipant::prepare(&mut self) -> core::result::Result<druid_rdbc::governance::two_phase::PrepareVote, druid_rdbc::governance::two_phase::ParticipantError>
+pub fn druid_rdbc::governance::two_phase::TwoPhaseParticipant::rollback(&mut self) -> core::result::Result<(), druid_rdbc::governance::two_phase::ParticipantError>
+pub fn druid_rdbc::governance::two_phase::fold_events(&str, &[druid_rdbc::governance::two_phase::TwoPhaseEvent]) -> core::result::Result<druid_rdbc::governance::two_phase::TwoPhaseLog, druid_rdbc::governance::two_phase::FoldError>
 pub fn druid_rdbc::governance::two_phase::plan_recovery(&druid_rdbc::governance::two_phase::TwoPhaseLog) -> druid_rdbc::governance::two_phase::RecoveryAction
 pub mod druid_rdbc::governance::wall
 pub mod druid_rdbc::governance::wall::check_result
@@ -5237,6 +5619,265 @@ pub fn druid_rdbc::url::RdbcConnectionUrl::property(&self, &str) -> core::option
 pub fn druid_rdbc::url::RdbcConnectionUrl::redacted(&self) -> alloc::string::String
 impl core::fmt::Debug for druid_rdbc::url::RdbcConnectionUrl
 pub fn druid_rdbc::url::RdbcConnectionUrl::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub mod druid_rdbc::wall
+pub mod druid_rdbc::wall::check
+pub struct druid_rdbc::wall::check::Wall
+impl druid_rdbc::wall::check::Wall
+pub fn druid_rdbc::wall::check::Wall::check(&self, &str) -> core::result::Result<(), alloc::vec::Vec<druid_rdbc::governance::wall::violation::WallViolation>>
+pub fn druid_rdbc::wall::check::Wall::check_parsed(&self, &str, &[sqlparser::ast::Statement]) -> (alloc::vec::Vec<druid_rdbc::governance::wall::violation::WallViolation>, core::option::Option<alloc::vec::Vec<druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem>>)
+pub fn druid_rdbc::wall::check::Wall::config(&self) -> &druid_rdbc::governance::wall::wall_config::WallConfig
+pub fn druid_rdbc::wall::check::Wall::db_type(&self) -> druid_rdbc::wall::db_type::DbType
+pub fn druid_rdbc::wall::check::Wall::new(druid_rdbc::governance::wall::wall_config::WallConfig) -> Self
+pub fn druid_rdbc::wall::check::Wall::set_db_type(&self, druid_rdbc::wall::db_type::DbType)
+pub fn druid_rdbc::wall::check::Wall::with_db_type(druid_rdbc::governance::wall::wall_config::WallConfig, druid_rdbc::wall::db_type::DbType) -> Self
+pub mod druid_rdbc::wall::db_type
+pub enum druid_rdbc::wall::db_type::DbType
+pub druid_rdbc::wall::db_type::DbType::AdbMySql
+pub druid_rdbc::wall::db_type::DbType::Ads
+pub druid_rdbc::wall::db_type::DbType::AliOracle
+pub druid_rdbc::wall::db_type::DbType::AntSpark
+pub druid_rdbc::wall::db_type::DbType::As400
+pub druid_rdbc::wall::db_type::DbType::Athena
+pub druid_rdbc::wall::db_type::DbType::BigQuery
+pub druid_rdbc::wall::db_type::DbType::Blink
+pub druid_rdbc::wall::db_type::DbType::ClickHouse
+pub druid_rdbc::wall::db_type::DbType::Cloudscape
+pub druid_rdbc::wall::db_type::DbType::Databricks
+pub druid_rdbc::wall::db_type::DbType::Db2
+pub druid_rdbc::wall::db_type::DbType::Derby
+pub druid_rdbc::wall::db_type::DbType::Dm
+pub druid_rdbc::wall::db_type::DbType::Doris
+pub druid_rdbc::wall::db_type::DbType::Drds
+pub druid_rdbc::wall::db_type::DbType::Edb
+pub druid_rdbc::wall::db_type::DbType::Edbc
+pub druid_rdbc::wall::db_type::DbType::ElasticSearch
+pub druid_rdbc::wall::db_type::DbType::FirebirdSql
+pub druid_rdbc::wall::db_type::DbType::GaussDb
+pub druid_rdbc::wall::db_type::DbType::Gbase
+pub druid_rdbc::wall::db_type::DbType::GoldenDb
+pub druid_rdbc::wall::db_type::DbType::Greenplum
+pub druid_rdbc::wall::db_type::DbType::H2
+pub druid_rdbc::wall::db_type::DbType::Hbase
+pub druid_rdbc::wall::db_type::DbType::HighGo
+pub druid_rdbc::wall::db_type::DbType::Hive
+pub druid_rdbc::wall::db_type::DbType::Hologres
+pub druid_rdbc::wall::db_type::DbType::Hsql
+pub druid_rdbc::wall::db_type::DbType::Impala
+pub druid_rdbc::wall::db_type::DbType::Informix
+pub druid_rdbc::wall::db_type::DbType::Ingres
+pub druid_rdbc::wall::db_type::DbType::Interbase
+pub druid_rdbc::wall::db_type::DbType::JTurbo
+pub druid_rdbc::wall::db_type::DbType::JsqlConnect
+pub druid_rdbc::wall::db_type::DbType::Jtds
+pub druid_rdbc::wall::db_type::DbType::Kdb
+pub druid_rdbc::wall::db_type::DbType::Kingbase
+pub druid_rdbc::wall::db_type::DbType::Kylin
+pub druid_rdbc::wall::db_type::DbType::Lealone
+pub druid_rdbc::wall::db_type::DbType::MariaDb
+pub druid_rdbc::wall::db_type::DbType::Mimer
+pub druid_rdbc::wall::db_type::DbType::Mock
+pub druid_rdbc::wall::db_type::DbType::MySql
+pub druid_rdbc::wall::db_type::DbType::OceanBase
+pub druid_rdbc::wall::db_type::DbType::OceanBaseOracle
+pub druid_rdbc::wall::db_type::DbType::Odps
+pub druid_rdbc::wall::db_type::DbType::Oracle
+pub druid_rdbc::wall::db_type::DbType::Oscar
+pub druid_rdbc::wall::db_type::DbType::Other
+pub druid_rdbc::wall::db_type::DbType::Phoenix
+pub druid_rdbc::wall::db_type::DbType::Pointbase
+pub druid_rdbc::wall::db_type::DbType::PolarDb
+pub druid_rdbc::wall::db_type::DbType::PolarDb2
+pub druid_rdbc::wall::db_type::DbType::PolarDbX
+pub druid_rdbc::wall::db_type::DbType::PostgreSql
+pub druid_rdbc::wall::db_type::DbType::Presto
+pub druid_rdbc::wall::db_type::DbType::Redshift
+pub druid_rdbc::wall::db_type::DbType::SQLite
+pub druid_rdbc::wall::db_type::DbType::SapDb
+pub druid_rdbc::wall::db_type::DbType::Snowflake
+pub druid_rdbc::wall::db_type::DbType::Spark
+pub druid_rdbc::wall::db_type::DbType::SqlServer
+pub druid_rdbc::wall::db_type::DbType::StarRocks
+pub druid_rdbc::wall::db_type::DbType::SunDb
+pub druid_rdbc::wall::db_type::DbType::SuperSql
+pub druid_rdbc::wall::db_type::DbType::Sybase
+pub druid_rdbc::wall::db_type::DbType::Synapse
+pub druid_rdbc::wall::db_type::DbType::TaosData
+pub druid_rdbc::wall::db_type::DbType::Teradata
+pub druid_rdbc::wall::db_type::DbType::TiDb
+pub druid_rdbc::wall::db_type::DbType::TimesTen
+pub druid_rdbc::wall::db_type::DbType::Trino
+pub druid_rdbc::wall::db_type::DbType::TyDb
+pub druid_rdbc::wall::db_type::DbType::Xugu
+impl druid_rdbc::wall::db_type::DbType
+pub const fn druid_rdbc::wall::db_type::DbType::as_str(self) -> &'static str
+pub fn druid_rdbc::wall::db_type::DbType::equals_name(self, &str) -> bool
+pub fn druid_rdbc::wall::db_type::DbType::hash_code_64(self) -> u64
+pub const fn druid_rdbc::wall::db_type::DbType::is_postgresql_style(self) -> bool
+pub const fn druid_rdbc::wall::db_type::DbType::mask(self) -> u64
+pub fn druid_rdbc::wall::db_type::DbType::mask_of(impl core::iter::traits::collect::IntoIterator<Item = Self>) -> u64
+pub fn druid_rdbc::wall::db_type::DbType::of(&str) -> core::option::Option<Self>
+impl core::fmt::Display for druid_rdbc::wall::db_type::DbType
+pub fn druid_rdbc::wall::db_type::DbType::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub mod druid_rdbc::wall::dialect
+pub fn druid_rdbc::wall::dialect::dialect(druid_rdbc::wall::db_type::DbType) -> alloc::boxed::Box<dyn sqlparser::dialect::Dialect>
+pub mod druid_rdbc::wall::wall_context
+pub struct druid_rdbc::wall::wall_context::WallContext
+impl druid_rdbc::wall::wall_context::WallContext
+pub fn druid_rdbc::wall::wall_context::WallContext::clear_context()
+pub const fn druid_rdbc::wall::wall_context::WallContext::comment_count(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::create(druid_rdbc::wall::db_type::DbType) -> alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>
+pub fn druid_rdbc::wall::wall_context::WallContext::create_if_not_exists(druid_rdbc::wall::db_type::DbType) -> alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>
+pub fn druid_rdbc::wall::wall_context::WallContext::current() -> core::option::Option<alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>>
+pub const fn druid_rdbc::wall::wall_context::WallContext::db_type(&self) -> druid_rdbc::wall::db_type::DbType
+pub const fn druid_rdbc::wall::wall_context::WallContext::delete_none_condition_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::function_stats(&self) -> core::option::Option<&std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_function_stat::WallSqlFunctionStat>>
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_comment_count(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_delete_none_condition_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_function_invoke(&mut self, &str)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_like_number_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_union_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_update_none_condition_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_warnings(&mut self)
+pub const fn druid_rdbc::wall::wall_context::WallContext::like_number_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::new(druid_rdbc::wall::db_type::DbType) -> Self
+pub fn druid_rdbc::wall::wall_context::WallContext::replace_sql_stats(&mut self, std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>, std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_function_stat::WallSqlFunctionStat>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_context(core::option::Option<alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_sql_stat(&mut self, core::option::Option<alloc::sync::Arc<druid_rdbc::governance::wall::sql_stat::WallSqlStat>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_wall_update_check_items(&mut self, core::option::Option<alloc::vec::Vec<druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::sql_stat(&self) -> core::option::Option<&alloc::sync::Arc<druid_rdbc::governance::wall::sql_stat::WallSqlStat>>
+pub fn druid_rdbc::wall::wall_context::WallContext::table_stat(&mut self, &str) -> core::option::Option<&mut druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>
+pub fn druid_rdbc::wall::wall_context::WallContext::table_stats(&self) -> core::option::Option<&std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>>
+pub const fn druid_rdbc::wall::wall_context::WallContext::union_warnings(&self) -> u32
+pub const fn druid_rdbc::wall::wall_context::WallContext::update_none_condition_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::wall_update_check_items(&self) -> core::option::Option<&[druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem]>
+pub const fn druid_rdbc::wall::wall_context::WallContext::warnings(&self) -> u32
+pub enum druid_rdbc::wall::DbType
+pub druid_rdbc::wall::DbType::AdbMySql
+pub druid_rdbc::wall::DbType::Ads
+pub druid_rdbc::wall::DbType::AliOracle
+pub druid_rdbc::wall::DbType::AntSpark
+pub druid_rdbc::wall::DbType::As400
+pub druid_rdbc::wall::DbType::Athena
+pub druid_rdbc::wall::DbType::BigQuery
+pub druid_rdbc::wall::DbType::Blink
+pub druid_rdbc::wall::DbType::ClickHouse
+pub druid_rdbc::wall::DbType::Cloudscape
+pub druid_rdbc::wall::DbType::Databricks
+pub druid_rdbc::wall::DbType::Db2
+pub druid_rdbc::wall::DbType::Derby
+pub druid_rdbc::wall::DbType::Dm
+pub druid_rdbc::wall::DbType::Doris
+pub druid_rdbc::wall::DbType::Drds
+pub druid_rdbc::wall::DbType::Edb
+pub druid_rdbc::wall::DbType::Edbc
+pub druid_rdbc::wall::DbType::ElasticSearch
+pub druid_rdbc::wall::DbType::FirebirdSql
+pub druid_rdbc::wall::DbType::GaussDb
+pub druid_rdbc::wall::DbType::Gbase
+pub druid_rdbc::wall::DbType::GoldenDb
+pub druid_rdbc::wall::DbType::Greenplum
+pub druid_rdbc::wall::DbType::H2
+pub druid_rdbc::wall::DbType::Hbase
+pub druid_rdbc::wall::DbType::HighGo
+pub druid_rdbc::wall::DbType::Hive
+pub druid_rdbc::wall::DbType::Hologres
+pub druid_rdbc::wall::DbType::Hsql
+pub druid_rdbc::wall::DbType::Impala
+pub druid_rdbc::wall::DbType::Informix
+pub druid_rdbc::wall::DbType::Ingres
+pub druid_rdbc::wall::DbType::Interbase
+pub druid_rdbc::wall::DbType::JTurbo
+pub druid_rdbc::wall::DbType::JsqlConnect
+pub druid_rdbc::wall::DbType::Jtds
+pub druid_rdbc::wall::DbType::Kdb
+pub druid_rdbc::wall::DbType::Kingbase
+pub druid_rdbc::wall::DbType::Kylin
+pub druid_rdbc::wall::DbType::Lealone
+pub druid_rdbc::wall::DbType::MariaDb
+pub druid_rdbc::wall::DbType::Mimer
+pub druid_rdbc::wall::DbType::Mock
+pub druid_rdbc::wall::DbType::MySql
+pub druid_rdbc::wall::DbType::OceanBase
+pub druid_rdbc::wall::DbType::OceanBaseOracle
+pub druid_rdbc::wall::DbType::Odps
+pub druid_rdbc::wall::DbType::Oracle
+pub druid_rdbc::wall::DbType::Oscar
+pub druid_rdbc::wall::DbType::Other
+pub druid_rdbc::wall::DbType::Phoenix
+pub druid_rdbc::wall::DbType::Pointbase
+pub druid_rdbc::wall::DbType::PolarDb
+pub druid_rdbc::wall::DbType::PolarDb2
+pub druid_rdbc::wall::DbType::PolarDbX
+pub druid_rdbc::wall::DbType::PostgreSql
+pub druid_rdbc::wall::DbType::Presto
+pub druid_rdbc::wall::DbType::Redshift
+pub druid_rdbc::wall::DbType::SQLite
+pub druid_rdbc::wall::DbType::SapDb
+pub druid_rdbc::wall::DbType::Snowflake
+pub druid_rdbc::wall::DbType::Spark
+pub druid_rdbc::wall::DbType::SqlServer
+pub druid_rdbc::wall::DbType::StarRocks
+pub druid_rdbc::wall::DbType::SunDb
+pub druid_rdbc::wall::DbType::SuperSql
+pub druid_rdbc::wall::DbType::Sybase
+pub druid_rdbc::wall::DbType::Synapse
+pub druid_rdbc::wall::DbType::TaosData
+pub druid_rdbc::wall::DbType::Teradata
+pub druid_rdbc::wall::DbType::TiDb
+pub druid_rdbc::wall::DbType::TimesTen
+pub druid_rdbc::wall::DbType::Trino
+pub druid_rdbc::wall::DbType::TyDb
+pub druid_rdbc::wall::DbType::Xugu
+impl druid_rdbc::wall::db_type::DbType
+pub const fn druid_rdbc::wall::db_type::DbType::as_str(self) -> &'static str
+pub fn druid_rdbc::wall::db_type::DbType::equals_name(self, &str) -> bool
+pub fn druid_rdbc::wall::db_type::DbType::hash_code_64(self) -> u64
+pub const fn druid_rdbc::wall::db_type::DbType::is_postgresql_style(self) -> bool
+pub const fn druid_rdbc::wall::db_type::DbType::mask(self) -> u64
+pub fn druid_rdbc::wall::db_type::DbType::mask_of(impl core::iter::traits::collect::IntoIterator<Item = Self>) -> u64
+pub fn druid_rdbc::wall::db_type::DbType::of(&str) -> core::option::Option<Self>
+impl core::fmt::Display for druid_rdbc::wall::db_type::DbType
+pub fn druid_rdbc::wall::db_type::DbType::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct druid_rdbc::wall::Wall
+impl druid_rdbc::wall::check::Wall
+pub fn druid_rdbc::wall::check::Wall::check(&self, &str) -> core::result::Result<(), alloc::vec::Vec<druid_rdbc::governance::wall::violation::WallViolation>>
+pub fn druid_rdbc::wall::check::Wall::check_parsed(&self, &str, &[sqlparser::ast::Statement]) -> (alloc::vec::Vec<druid_rdbc::governance::wall::violation::WallViolation>, core::option::Option<alloc::vec::Vec<druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem>>)
+pub fn druid_rdbc::wall::check::Wall::config(&self) -> &druid_rdbc::governance::wall::wall_config::WallConfig
+pub fn druid_rdbc::wall::check::Wall::db_type(&self) -> druid_rdbc::wall::db_type::DbType
+pub fn druid_rdbc::wall::check::Wall::new(druid_rdbc::governance::wall::wall_config::WallConfig) -> Self
+pub fn druid_rdbc::wall::check::Wall::set_db_type(&self, druid_rdbc::wall::db_type::DbType)
+pub fn druid_rdbc::wall::check::Wall::with_db_type(druid_rdbc::governance::wall::wall_config::WallConfig, druid_rdbc::wall::db_type::DbType) -> Self
+pub struct druid_rdbc::wall::WallContext
+impl druid_rdbc::wall::wall_context::WallContext
+pub fn druid_rdbc::wall::wall_context::WallContext::clear_context()
+pub const fn druid_rdbc::wall::wall_context::WallContext::comment_count(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::create(druid_rdbc::wall::db_type::DbType) -> alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>
+pub fn druid_rdbc::wall::wall_context::WallContext::create_if_not_exists(druid_rdbc::wall::db_type::DbType) -> alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>
+pub fn druid_rdbc::wall::wall_context::WallContext::current() -> core::option::Option<alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>>
+pub const fn druid_rdbc::wall::wall_context::WallContext::db_type(&self) -> druid_rdbc::wall::db_type::DbType
+pub const fn druid_rdbc::wall::wall_context::WallContext::delete_none_condition_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::function_stats(&self) -> core::option::Option<&std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_function_stat::WallSqlFunctionStat>>
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_comment_count(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_delete_none_condition_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_function_invoke(&mut self, &str)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_like_number_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_union_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_update_none_condition_warnings(&mut self)
+pub fn druid_rdbc::wall::wall_context::WallContext::increment_warnings(&mut self)
+pub const fn druid_rdbc::wall::wall_context::WallContext::like_number_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::new(druid_rdbc::wall::db_type::DbType) -> Self
+pub fn druid_rdbc::wall::wall_context::WallContext::replace_sql_stats(&mut self, std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>, std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_function_stat::WallSqlFunctionStat>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_context(core::option::Option<alloc::sync::Arc<parking_lot::mutex::Mutex<Self>>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_sql_stat(&mut self, core::option::Option<alloc::sync::Arc<druid_rdbc::governance::wall::sql_stat::WallSqlStat>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::set_wall_update_check_items(&mut self, core::option::Option<alloc::vec::Vec<druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem>>)
+pub fn druid_rdbc::wall::wall_context::WallContext::sql_stat(&self) -> core::option::Option<&alloc::sync::Arc<druid_rdbc::governance::wall::sql_stat::WallSqlStat>>
+pub fn druid_rdbc::wall::wall_context::WallContext::table_stat(&mut self, &str) -> core::option::Option<&mut druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>
+pub fn druid_rdbc::wall::wall_context::WallContext::table_stats(&self) -> core::option::Option<&std::collections::hash::map::HashMap<alloc::string::String, druid_rdbc::governance::wall::sql_table_stat::WallSqlTableStat>>
+pub const fn druid_rdbc::wall::wall_context::WallContext::union_warnings(&self) -> u32
+pub const fn druid_rdbc::wall::wall_context::WallContext::update_none_condition_warnings(&self) -> u32
+pub fn druid_rdbc::wall::wall_context::WallContext::wall_update_check_items(&self) -> core::option::Option<&[druid_rdbc::governance::wall::update_check_item::WallUpdateCheckItem]>
+pub const fn druid_rdbc::wall::wall_context::WallContext::warnings(&self) -> u32
+pub fn druid_rdbc::wall::dialect(druid_rdbc::wall::db_type::DbType) -> alloc::boxed::Box<dyn sqlparser::dialect::Dialect>
 pub mod druid_rdbc::wrapper
 #[non_exhaustive] pub enum druid_rdbc::wrapper::StandardUnwrapped<'a>
 pub druid_rdbc::wrapper::StandardUnwrapped::CallableStatement(&'a dyn druid_rdbc::statement::CallableStatement)

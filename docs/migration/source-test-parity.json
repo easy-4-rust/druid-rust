@@ -995,16 +995,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue1576.java#test_for_issue",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue1576.java#test_for_issue",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_issue1576_test.rs::issue1576_test_for_issue"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_issue1576_test (1 passed; 0 failed); Java 断言 oracle 方言下 \"select * from t whe id = 1\" 的 parseStatement 抛 ParserException；Rust SqlUtils::parse_single_statement(sql, DbType::Oracle) 同输入解析失败（错误类型映射为 DruidError）。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue1645.java#test_for_issue",
@@ -1471,30 +1473,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue_4190.java#test_1",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue_4190.java#test_1",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_issue_4190_test.rs::issue_4190_test_1"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_issue_4190_test (1 passed; 0 failed); Java 断言含土耳其语标识符与 [..] 方括号引用的 SELECT 在 sqlserver 方言下解析结果非空；Rust 同一逐字符 SQL（Ülke/İsim/[Örnek VeriTabanı]/[MÜŞteri Bilgisi]）解析成功。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue_685.java#test_for_issue",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue_685.java#test_for_issue",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_issue_685_test.rs::issue_685_test_for_issue"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_issue_685_test (1 passed; 0 failed); Java 无显式断言，可观察契约是 \"select upper(*) from aa order by now()\" 在 oracle 方言下解析与渲染不抛异常；Rust 同输入解析成功且渲染非空。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\bug\\Issue_697.java#test_for_issue",
@@ -33747,16 +33753,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\derby\\DerbySelectTest.java#test_for_derby",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\derby\\DerbySelectTest.java#test_for_derby",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_derby_select_test.rs::derby_select_test_test_for_derby"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_derby_select_test (1 passed; 0 failed); Java 无显式断言，可观察契约是 \"select * from sys_user offset ? rows fetch next ? rows only\" 在 derby 方言下解析成功；Rust DbType::Derby 同输入解析成功。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\dm\\DM_CreateTableTest.java#test_create_table_as_select",
@@ -92001,16 +92009,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\Fnv64_lower_test.java#test_fnv_lower",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\Fnv64_lower_test.java#test_fnv_lower",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_fnv64_lower_test.rs::fnv64_lower_test_test_fnv_lower"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_fnv64_lower_test (1 passed; 0 failed); Java Utils.fnv_64_lower 委托 FnvHash.fnv1a_64_lower，Rust Keywords::fnv1a_64_lower 为同一 FNV-1a 64 位常数与 ASCII 折小写规则，\"Id\"/\"id\"/\"ID\" 三方哈希相等断言保留。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\HistogramTest.java#test_histo",
@@ -94987,16 +94997,20 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\dialect\\db2\\parser\\DB2StatementParserTest.java#testDelete",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\dialect\\db2\\parser\\DB2StatementParserTest.java#testDelete",
-      "targets": [],
-      "disposition": "MISSING",
+      "targets": [
+        "crates/druid/tests/source_parity_db2_statement_parser_test.rs::db2_statement_parser_test_delete_plain_matches_java",
+        "crates/druid/tests/source_parity_db2_statement_parser_test.rs::db2_statement_parser_test_delete_alias_rendering_divergence"
+      ],
+      "disposition": "ADAPTED",
       "contract_preserved": false,
-      "inputs_preserved": false,
+      "inputs_preserved": true,
       "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MISMATCH",
+      "evidence": "cargo test -p druid --test source_parity_db2_statement_parser_test (2 passed; 0 failed); 用例 1（无别名）归一化后与 Java 期望逐字符相等；用例 2/3（delete from test aaa 表别名）Java druid 渲染别名不加 AS、Rust 渲染为 \"delete from test as aaa\"，归一化后与原句不等。按迁移纪律不改生产渲染与 Java 期望，差异以可执行测试固定并记录为未批准分歧。",
+      "approved_difference": false
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\dialect\\db2\\visitor\\DB2OutputVisitorTest.java#test",
@@ -96351,30 +96365,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\LimitOffsetSQLTest.java#testOscarLimitOffsetSQL",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\LimitOffsetSQLTest.java#testOscarLimitOffsetSQL",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_limit_offset_sql_test.rs::limit_offset_sql_test_oscar_limit_offset_sql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_limit_offset_sql_test (2 passed; 0 failed); Java Oscar 方言（OscarStatementParser）同 LIMIT/OFFSET 归一化断言；Rust DbType::Oscar 映射通用方言后同输入渲染逐字符相等。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\LimitOffsetSQLTest.java#testPGLimitOffsetSQL",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\LimitOffsetSQLTest.java#testPGLimitOffsetSQL",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_limit_offset_sql_test.rs::limit_offset_sql_test_pg_limit_offset_sql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_limit_offset_sql_test (2 passed; 0 failed); Java 断言 PG parseSelect().toString().replace(\"\\n\",\" \") 对 LIMIT 10 OFFSET 20 与 OFFSET 20 LIMIT 10 均归一化为 \"SELECT * FROM table1 LIMIT 10 OFFSET 20\"；Rust 同输入经 SqlUtils::format 渲染后逐字符相等。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\LoadDataSQLParserTest.java#test_load_data",
@@ -96519,16 +96537,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\PGIntervalSQLTest.java#testIntervalSQL",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\PGIntervalSQLTest.java#testIntervalSQL",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_pg_interval_sql_test.rs::pg_interval_sql_test_interval_sql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_pg_interval_sql_test (1 passed; 0 failed); Java 三个 INTERVAL 表达式的 toString 精确断言（timestamp+interval、interval-interval、date_part）在 Rust SqlUtils::format 渲染下逐字符相等；testIntervalSQL_OracleToPg 需要 oracle→pg 跨方言改写器，保持 MISSING。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\PGIntervalSQLTest.java#testIntervalSQL_OracleToPg",
@@ -97199,30 +97219,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLParserRefactorRegressionTest.java#test_error_locality_contains_token_context",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLParserRefactorRegressionTest.java#test_error_locality_contains_token_context",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_parser_refactor_regression_test.rs::sql_parser_refactor_regression_test_error_locality_contains_token_context"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_parser_refactor_regression_test (2 passed; 0 failed); Java 断言 \"select * from t where\" 抛 ParserException 且消息非空；Rust 保留同一断言（错误文案模板因解析引擎不同而不同，\"必须抛错+消息非空\"语义一致）。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLParserRefactorRegressionTest.java#test_round_trip_behavior_equivalence",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLParserRefactorRegressionTest.java#test_round_trip_behavior_equivalence",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_parser_refactor_regression_test.rs::sql_parser_refactor_regression_test_round_trip_behavior_equivalence"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_parser_refactor_regression_test (2 passed; 0 failed); Java 断言 parse→toString→parse→toString 两次输出相等（往返幂等）；Rust SqlUtils::parse_statements/to_sql_string 同输入同断言。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLParserTableAliasRefactorTest.java#testTableAliasCrossJoinReturnsNull",

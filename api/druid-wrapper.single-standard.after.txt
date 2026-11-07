@@ -82,7 +82,7 @@ impl druid_wrapper::driver::DatabaseProfile
 pub fn druid_wrapper::driver::DatabaseProfile::artifact_id(&self) -> &str
 pub fn druid_wrapper::driver::DatabaseProfile::artifact_version(&self) -> core::option::Option<&str>
 pub const fn druid_wrapper::driver::DatabaseProfile::capabilities(&self) -> druid_wrapper::driver::DriverCapabilities
-pub const fn druid_wrapper::driver::DatabaseProfile::db_type(&self) -> druid::sql::db_type::DbType
+pub const fn druid_wrapper::driver::DatabaseProfile::db_type(&self) -> druid_rdbc::wall::db_type::DbType
 pub const fn druid_wrapper::driver::DatabaseProfile::default_port(&self) -> core::option::Option<u16>
 pub const fn druid_wrapper::driver::DatabaseProfile::delivery_phase(&self) -> u8
 pub fn druid_wrapper::driver::DatabaseProfile::display_name(&self) -> &str
