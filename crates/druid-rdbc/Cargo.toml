@@ -15,13 +15,17 @@ bitflags.workspace = true
 bigdecimal.workspace = true
 serde.workspace = true
 xxhash-rust.workspace = true
-sqlparser.workspace = true
+sqlparser = { workspace = true, features = ["visitor"] }
 serde_json.workspace = true
 chrono.workspace = true
 jiff.workspace = true
 tokio = { workspace = true, features = ["sync"] }
 url.workspace = true
 uuid.workspace = true
+# durable 2PC 协调日志的持久化存储（migration-completion-roadmap 8.2）。
+# 版本与 vendor/toasty-driver-sqlite 保持一致（rusqlite 0.32.1 / libsqlite3-sys 0.30.1），
+# bundled 复用同一份 SQLite C 源码，避免工作区出现第二套 libsqlite3-sys 版本。
+rusqlite = { version = "0.32.1", features = ["bundled"] }
 
 [lints]
 workspace = true
