@@ -1,0 +1,22 @@
+profile_id	product_version	feature	platform	capability	status	detail
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	connect	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	query	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	update	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	prepared	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	metadata	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	types	PASS	observed dec=Float(0.12) ts=Timestamp(2026-11-07T12:34:56.123456)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	null	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	batch	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	transaction	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	savepoint	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	cancel	PASS	
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	generated_keys	PASS	keys=[1]
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:generated_keys_column_selection	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	read_only	PASS	boundary: UnsupportedOperation(sqlx_sqlite_read_only_transaction)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:prepare_call	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_prepare_call)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	metadata_tables	PASS	tables listed: 4
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("1"): SQL exception (code=1, state=1): near "THIS": syntax error
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	close	PASS	

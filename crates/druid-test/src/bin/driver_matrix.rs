@@ -73,6 +73,40 @@ fn run() -> Result<(), String> {
                     "{profile_id}\t{version}\t{feature}\t{platform}\t{capability}\t{status}\t{detail}"
                 ));
             }
+        } else if profile_id == "postgresql" || profile_id == "mysql" {
+            // 9.3：SQLx 三库真实矩阵。postgresql/mysql profile 在配置了真实
+            // URL 环境变量时实跑同一套合同；未配置则保持 NOT_RUN（不计通过）。
+            let env_key = match profile_id.as_str() {
+                "postgresql" => "DRUID_SQLX_MATRIX_PG_URL",
+                _ => "DRUID_SQLX_MATRIX_MYSQL_URL",
+            };
+            match env::var(env_key).ok().filter(|url| !url.is_empty()) {
+                Some(url) => {
+                    let config = DatabaseConnectionConfig::new(profile_id.as_str(), &url)
+                        .map_err(|error| error.to_string())?
+                        .user_name("druid_matrix")
+                        .password("druid_matrix_pw");
+                    let resolved = registry
+                        .resolve(&config)
+                        .map_err(|error| error.to_string())?;
+                    for (capability, status, detail) in
+                        runtime.block_on(run_contract(resolved.factory()))
+                    {
+                        *counts.entry(status).or_insert(0_usize) += 1;
+                        rows.push(format!(
+                            "{profile_id}\t{version}\t{feature}\t{platform}\t{capability}\t{status}\t{detail}"
+                        ));
+                    }
+                }
+                None => {
+                    for capability in OPERATIONS {
+                        *counts.entry("NOT_RUN").or_insert(0_usize) += 1;
+                        rows.push(format!(
+                            "{profile_id}\t{version}\t{feature}\t{platform}\t{capability}\tNOT_RUN\t{env_key} not configured (no real runtime evidence)"
+                        ));
+                    }
+                }
+            }
         } else {
             for capability in OPERATIONS {
                 *counts.entry("NOT_RUN").or_insert(0_usize) += 1;
@@ -122,6 +156,13 @@ async fn run_contract(
         async {
             let mut statement = connection
                 .create_statement(StatementOptions::default())
+                .await?;
+            statement
+                .execute_update(
+                    // 9.3：先清理上一轮残留，使探针可对持久库重复运行（三库通用语法）。
+                    "DROP TABLE IF EXISTS matrix_probe",
+                    GeneratedKeys::None,
+                )
                 .await?;
             statement
                 .execute_update(
@@ -237,8 +278,19 @@ async fn run_contract(
         &mut results,
         "savepoint",
         async {
-            let savepoint = connection.set_savepoint().await?;
-            connection.rollback_to(&savepoint).await
+            // 9.3：savepoint 探针必须在事务作用域内执行——PG 只允许事务块内
+            // SAVEPOINT（25P01），MySQL autocommit 的隐式提交会立刻销毁
+            // savepoint；SQLite 的按需隐式事务掩盖了该差异。任何失败路径都
+            // 恢复 autocommit，不把 aborted transaction 泄漏给后续探针。
+            connection.set_auto_commit(false).await?;
+            let attempt = async {
+                let savepoint = connection.set_savepoint().await?;
+                connection.rollback_to(&savepoint).await
+            }
+            .await;
+            let committed = connection.commit().await;
+            let auto_commit = connection.set_auto_commit(true).await;
+            attempt.and(committed).and(auto_commit)
         }
         .await,
     );

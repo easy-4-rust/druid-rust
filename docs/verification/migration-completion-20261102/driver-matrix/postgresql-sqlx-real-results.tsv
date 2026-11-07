@@ -1,0 +1,22 @@
+profile_id	product_version	feature	platform	capability	status	detail
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	connect	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	query	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	update	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	prepared	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	metadata	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	types	PASS	observed dec=Decimal(BigDecimal(sign=Plus, scale=4, digits=[1200])) ts=Timestamp(2026-11-07T12:34:56.123456)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	null	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	batch	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	transaction	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	savepoint	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	cancel	PASS	
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	generated_keys	PASS	boundary: pg simple-INSERT path returns no generated keys (keys=[])
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	neg:generated_keys_column_selection	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	read_only	PASS	session read-only supported
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	neg:prepare_call	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_prepare_call)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	metadata_tables	PASS	boundary: UnsupportedOperation(sqlx_database_metadata_tables_backend)
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("42601"): SQL exception (code=42601, state=42601): syntax error at or near "THIS"
+postgresql	PostgreSQL 16.15	sqlx	windows/x86_64	close	PASS	
