@@ -17,6 +17,12 @@ sqlx-deadpool = ["sqlx", "dep:deadpool"]
 toasty = ["dep:toasty", "dep:toasty-core"]
 toasty-sqlite = ["toasty", "toasty/sqlite", "dep:toasty-driver-sqlite"]
 rbdc = ["dep:rbdc", "dep:rbs"]
+# 9.4 RBDC 真实合同判定为 NOT_RUN（登记见 driver-matrix/rbdc-NOT_RUN.json）：
+# - rbdc-sqlite 全系要求 libsqlite3-sys ^0.36，与 workspace 因 Toasty/SQLx
+#   共存锁定的 libsqlite3-sys 0.30.1（links = "sqlite3"）workspace 级冲突；
+# - rbdc-mysql 4.9.6（已发布最新）按 rbdc ≤4.9.6 的 net API（MaybeTlsStream/
+#   CertificateInput）编写，与 workspace rbdc 4.9.10 不兼容，无法编译；
+#   降级 workspace rbdc 属生产依赖决策，超出本任务边界。
 sqlite = ["toasty-sqlite"]
 postgresql = ["toasty", "toasty/postgresql"]
 mysql = ["toasty", "toasty/mysql"]
@@ -90,6 +96,25 @@ required-features = ["sqlx", "toasty-sqlite"]
 name = "rbdc_connection_adapter_test"
 required-features = ["rbdc"]
 
+# 9.4 五族真实适配合同（9.3 同款子集 + 负能量精确断言；NOT_RUN 纪律同 9.3）。
+[[test]]
+name = "toasty_real_contract_test"
+required-features = ["toasty-sqlite"]
+
+[[test]]
+name = "duckdb_real_contract_test"
+required-features = ["duckdb-native"]
+
+[[test]]
+name = "http_sql_real_contract_test"
+required-features = ["http-sql"]
+
+# libSQL 适配器只支持远程 TLS 服务端（libsql:// → https）；无远程环境时
+# 该测试打印 NOT_RUN 后通过，不写任何结果产物。
+[[test]]
+name = "libsql_real_contract_test"
+required-features = ["libsql-native"]
+
 [[test]]
 name = "sqlx_bb8_pool_test"
 required-features = ["sqlx-bb8"]
@@ -100,6 +125,10 @@ required-features = ["sqlx-deadpool"]
 
 [[test]]
 name = "sqlx_mysql_timestamp_session_contract_test"
+required-features = ["sqlx"]
+
+[[test]]
+name = "sqlx_fault_matrix_contract_test"
 required-features = ["sqlx"]
 
 [[test]]
@@ -257,6 +286,9 @@ uuid = { workspace = true, optional = true }
 [dev-dependencies]
 static_assertions = "1.1.0"
 tokio.workspace = true
+# 9.4 判定：RBDC 驱动族真实合同 NOT_RUN——rbdc-sqlite 因 libsqlite3-sys
+# links 冲突、rbdc-mysql 与 workspace rbdc 4.9.10 API 不兼容（见 features
+# 注释），因此不引入任何 rbdc 驱动 dev-dependency。
 
 [lints]
 workspace = true

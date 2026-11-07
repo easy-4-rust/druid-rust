@@ -1,0 +1,8 @@
+profile_id	product_version	feature	platform	fault_class	probe	status	observed_error_classification	recovery_evidence	detail
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	disconnect	disconnect_inflight	N/A	-	-	不适用：SQLite 为嵌入式引擎，无网络连接可被服务端断开；其断连语义等价于句柄关闭，由 restart_handle_reopen 行覆盖
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	disconnect	disconnect_subsequent_connect	N/A	-	-	不适用：无服务进程/端口，不存在停机窗口连接失败语义
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	restart	restart_handle_reopen	PASS	-	reopen_ok=yes payload_persisted=survives-restart	句柄 close 后重开（SQLite 的重启语义）数据真实持久
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	timeout	timeout_query	N/A	-	-	不适用：SQLite 无服务器端语句超时/锁等待排队语义（进程内直连）
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	fatal_exception	fatal_syntax	PASS	SqlException(state=1)	connection_reusable=yes	SqlException state=Some("1") message=SQL exception (code=1, state=1): near "SELEXT": syntax error
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	fatal_exception	fatal_constraint	PASS	SqlException(state=1555)	connection_reusable=yes	SqlException state=Some("1555") message=SQL exception (code=1555, state=1555): UNIQUE constraint failed: fault_unique.k
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	resource_cleanup	cleanup_handle	PASS	-	close_ok=yes reopen_usable=yes	嵌入式引擎无服务端会话台账（N/A），客户端侧句柄关闭+重开可用即清理证据

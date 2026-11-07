@@ -1,0 +1,22 @@
+profile_id	product_version	feature	platform	capability	status	detail
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	connect	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	query	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	update	PASS	update_count=1
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	prepared	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	metadata	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	types	PASS	observed dec=Decimal(BigDecimal(sign=Plus, scale=2, digits=[12])) ts=Timestamp(2026-11-07T12:34:56.123456)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	null	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	batch	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	cancel	PASS	
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:transaction	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_set_auto_commit)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:savepoint	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_set_savepoint)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	generated_keys	PASS	boundary: adapter exposes no generated keys for DuckDB (keys=[])
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	read_only	PASS	boundary: UnsupportedOperation(connection_set_read_only)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	metadata_tables	PASS	boundary: UnsupportedOperation(standard_adapter_database_metadata_tables)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:prepare_call	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_prepare_call)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	neg:generated_keys_column_selection	UNSUPPORTED_CONFIRMED	UnsupportedOperation(standard_adapter_generated_keys)
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	error	PASS	error classified: SqlException sql_state=Some("HY000"): SQL exception (code=1, state=HY000): Parser Error: syntax error at or near "THIS"  LINE 1: THIS IS NOT VALID SQL         ^
+duckdb	DuckDB v1.5.6	duckdb-native	windows/x86_64	close	PASS	

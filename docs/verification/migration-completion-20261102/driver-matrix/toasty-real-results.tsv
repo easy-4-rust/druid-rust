@@ -1,0 +1,22 @@
+profile_id	product_version	feature	platform	capability	status	detail
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	connect	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	query	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	update	PASS	update_count=1
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	prepared	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	metadata	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	types	PASS	observed dec=Decimal(BigDecimal(sign=Plus, scale=2, digits=[12])) ts=Timestamp(2026-11-07T12:34:56.123456)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	null	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	batch	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	transaction	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	savepoint	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	cancel	PASS	
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	generated_keys	PASS	keys=[1]
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	read_only	PASS	boundary: UnsupportedOperation(toasty_sqlite_read_only_transaction)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	metadata_tables	PASS	boundary: UnsupportedOperation(get_tables)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	neg:prepare_call	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_prepare_call)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	neg:generated_keys_column_selection	UNSUPPORTED_CONFIRMED	UnsupportedOperation(standard_adapter_generated_keys)
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	error	PASS	error classified: SqlException sql_state=None: SQL exception (code=0, state=null): near "THIS": syntax error in THIS IS NOT VALID SQL at offset 0: Error code 1: SQL error or missing database
+toasty-sqlite	SQLite 3.46.0	toasty-sqlite	windows/x86_64	close	PASS	
