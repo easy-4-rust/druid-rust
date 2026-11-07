@@ -739,30 +739,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\DbTypeMaskTest.java#test_oceanbase_oracle_mask_no_sign_extension",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\DbTypeMaskTest.java#test_oceanbase_oracle_mask_no_sign_extension",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_db_type_mask_test.rs::db_type_mask_test_oceanbase_oracle_mask_no_sign_extension"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_db_type_mask_test (2 passed; 0 failed); DbType::OceanBaseOracle.mask() == 1<<31, mirroring DbType.oceanbase_oracle.mask == 1L<<31 with no sign extension."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\DbTypeMaskTest.java#test_of_oceanbase_oracle_plus_polardb_no_corruption",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\DbTypeMaskTest.java#test_of_oceanbase_oracle_plus_polardb_no_corruption",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_db_type_mask_test.rs::db_type_mask_test_of_oceanbase_oracle_plus_polardb_no_corruption"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_db_type_mask_test (2 passed; 0 failed); Java varargs DbType.of(DbType...) maps to Rust DbType::mask_of([OceanBaseOracle, PolarDb]) == (1<<31)|(1<<32); high bits uncorrupted."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\OrTest.java#test_xx",
@@ -28281,16 +28285,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\SymbolTableTest.java#test_symbols",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\SymbolTableTest.java#test_symbols",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_symbol_table_test.rs::symbol_table_test_symbols"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_symbol_table_test (1 passed; 0 failed); SymbolTable(65535) add_symbol_value/find_symbol preserve Arc reference identity; add_symbol_bytes(\"kkk#abc0#aa\",4,8) returns the cached abc0 on hash hit. Inputs are all lowercase ASCII so Keywords::fnv1a_64_lower equals Java FnvHash.fnv1a_64."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\UnsignedBigIntTest.java#test_mysqlUnsignedBitInt",
@@ -92247,16 +92253,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtilsTest2.java#test_xugu_dbtype",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtilsTest2.java#test_xugu_dbtype",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test2_test.rs::jdbc_utils_test2_test_xugu_dbtype"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_jdbc_utils_test2_test (1 passed; 0 failed); RdbcUtils::get_db_type_raw(\"rdbc:xugu://127.0.0.1:5138/TEST\", \"com.xugu.cloudjdbc.Driver\") == Some(DbType::Xugu), mirroring JdbcConstants.XUGU; only the jdbc:->rdbc: scheme rename is applied."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtilsTest2.java#test_xugu_driver",
@@ -92289,16 +92297,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtilsTest_for_odps.java#test_odps_dbtype",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtilsTest_for_odps.java#test_odps_dbtype",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test_for_odps_test.rs::jdbc_utils_test_for_odps_test_odps_dbtype"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_jdbc_utils_test_for_odps_test (1 passed; 0 failed); RdbcUtils::get_db_type_raw(\"rdbc:odps:\", None) == Some(DbType::Odps), mirroring JdbcConstants.ODPS; only the jdbc:->rdbc: scheme rename is applied."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_driver",
@@ -92317,44 +92327,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_derby",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_derby",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_derby"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 getDbTypeRaw(\"jdbc:log4jdbc:derby://localhost:1527//db-derby-10.2.2.0-bin/databases/MyDatabase\", \"net.sf.log4jdbc.sql.jdbcapi.DriverSpy\") 等于 DbType.derby；Rust 目标同一 URL（仅 scheme 重命名）断言 Some(DbType::Derby)。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_es",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_es",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_es"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 getDbType(\"jdbc:elastic://100.69.202.4:9300/tcbuyer?cluster.name=refund_cluster\", null) 等于 JdbcConstants.ELASTIC_SEARCH（\"elastic_search\"）；Rust 目标同一 URL 断言 Some(\"elastic_search\")。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_es_1",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_es_1",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_es_1"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 elastic URL 带 driver 参数 com.alibaba.xdriver.elastic.jdbc.ElasticDriver 时仍等于 ELASTIC_SEARCH；两侧都不读取 driver 参数，Rust 目标原样传入并断言 Some(\"elastic_search\")。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_es_driver",
@@ -92373,30 +92389,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_mysql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_mysql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_mysql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 getDbTypeRaw(\"jdbc:log4jdbc:mysql://localhost:8066/test\", null) 等于 DbType.mysql；Rust 目标按移植约定 log4jdbc:→log4rdbc:，断言 get_db_type_raw 返回 Some(DbType::MySql)（枚举相等）。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_mysql2",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_log4jdbc_mysql2",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_mysql2"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言带 driver 参数 net.sf.log4jdbc.DriverSpy 时 getDbTypeRaw 仍返回 DbType.mysql；两侧实现都不读取 driverClassName 参数，Rust 目标原样传入并断言 Some(DbType::MySql)。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_null",
@@ -92415,16 +92435,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_oceanbase",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_oceanbase",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_oceanbase"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 DbType.of(getDbType(...)) 往返等于 JdbcConstants.OCEANBASE 与 OCEANBASE_ORACLE；Rust 目标用同一 URL（rdbc:oceanbase://127.1:3306/test?a=b 与 rdbc:oceanbase:oracle://...，query 逐字符照抄）断言 get_db_type 枚举名及 DbType::of 往返双重一致。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\utils\\JdbcUtils_driver.java#test_yashandb",
@@ -94683,16 +94705,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\KeywordsMySqlTest.java#test_sort",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\KeywordsMySqlTest.java#test_sort",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_keywords_mysql_test.rs::keywords_mysql_test_test_sort"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_keywords_mysql_test (1 passed; 0 failed); Java only sorts and prints DEFAULT_KEYWORDS.getKeywords().keySet(); Rust asserts the same exposed map is non-empty, sortable, and every key resolves to its Token."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\OnlineOracleTest3.java#test_connect",
@@ -96083,16 +96107,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\CommentTest.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\CommentTest.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_comment_test.rs::comment_test_test_0"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_comment_test (1 passed; 0 failed); Java loop only prints tokens until EOF for the /*mark for picman*/ SQL with 134 ? (133 in the IN list); Rust keeps the SQL character-for-character (extracted from the Java literal) and asserts the skipComment=true token stream."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\CommentTest.java#test_1",
@@ -96139,30 +96165,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\DialectFeatureNamingAliasTest.java#testLexerFeatureAliasCompatibility",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\DialectFeatureNamingAliasTest.java#testLexerFeatureAliasCompatibility",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_dialect_feature_naming_alias_test.rs::dialect_feature_naming_alias_test_lexer_feature_alias_compatibility"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_dialect_feature_naming_alias_test (2 passed; 0 failed); LexerFeature::ScanString2PutDoubleBackslash and ScanStringDoubleBackslash share mask 1<<8; alias config/unconfig toggles both."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\DialectFeatureNamingAliasTest.java#testParserFeatureAliasCompatibility",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\DialectFeatureNamingAliasTest.java#testParserFeatureAliasCompatibility",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_dialect_feature_naming_alias_test.rs::dialect_feature_naming_alias_test_parser_feature_alias_compatibility"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_dialect_feature_naming_alias_test (2 passed; 0 failed); ParserFeature::Udj and UserDefinedJoin share mask 1<<10; config/unconfig through either alias toggles both, matching DialectFeature default constructor semantics."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\DialectFeatureTest.java#parserFeatureDuplicateTest",
@@ -96531,58 +96561,66 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLCommentTest.java#test1",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLCommentTest.java#test1",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_comment_test.rs::sql_comment_test_test1"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_comment_test (2 passed; 0 failed); Java issue 5708 only requires SQLUtils.parseSingleStatement(sql, db2, true) to parse; Rust SqlUtils::parse_single_statement(sql, DbType::Db2) succeeds on the verbatim SQL with inline Chinese -- comments (keepComments is a Lexer channel, facade preserves the parse-success contract)."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLCommentTest.java#test2",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLCommentTest.java#test2",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_comment_test.rs::sql_comment_test_test2"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_comment_test (2 passed; 0 failed); Java issue 5709 INSERT INTO ... (SELECT..UNION..) with per-column -- comments parses under db2; Rust parses the verbatim SQL successfully and renders non-empty SQL."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLLexerTest2.java#test_lexer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLLexerTest2.java#test_lexer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_lexer_test2_test.rs::sql_lexer_test2_test_lexer"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_lexer_test2_test (2 passed; 0 failed); Java loop only prints tokens until EOF; Rust keeps the verbatim SQL and asserts the same scan contract plus full token sequence SELECT * FROM T WHERE F1 = ? ORDER BY F2 and identifier stringVals T/F1/F2."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLLexerTest2.java#test_lexer2",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLLexerTest2.java#test_lexer2",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_sql_lexer_test2_test.rs::sql_lexer_test2_test_lexer2"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_sql_lexer_test2_test (2 passed; 0 failed); Java loop only prints tokens until EOF; Rust asserts the token sequence for SELECT substr('''a''bc',0,3) FROM dual and that the LITERAL_CHARS stringVal is 'a'bc ('' escape); dual stays IDENTIFIER because Java DEFAULT_KEYWORDS has no dual."
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\sql\\parser\\SQLLexerTest2.java#test_lexer_computePos",
@@ -97819,16 +97857,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testGetDbTypePolarDBX",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testGetDbTypePolarDBX",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_test_get_db_type_polar_db_x"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 getDbType(\"jdbc:polardbx://localhost:3306/test\", null) 等于 DbType.polardbx.name()；Rust 目标按移植约定使用 rdbc: scheme，断言 get_db_type 返回 Some(\"polardbx\")（DbType::as_str 与 Java 枚举名一致）。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testGetDbTypeTiDB",
@@ -97875,16 +97915,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testPolarDBXIsMySQLDBType",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testPolarDBXIsMySQLDBType",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_test_polar_db_x_is_mysql_db_type"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "Java 断言 isMysqlDbType(DbType.polardbx) 与 isMysqlDbType(\"polardbx\") 均为 true；Rust 目标断言 is_mysql_db_type(DbType::PolarDbX) 与 is_mysql_db_type_name(\"polardbx\")，MySQL 兼容族成员列表（mysql/oceanbase/ads/drds/mariadb/tidb/h2/lealone/goldendb/polardbx）与 Java switch 逐项一致。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); "
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\util\\JdbcUtilsTest.java#testTiDBIsMySQLDBType",

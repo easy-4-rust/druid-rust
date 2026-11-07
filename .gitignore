@@ -143,3 +143,6 @@ crates/druid-admin/web/dist/
 !/docs/verification/migration-completion-20261102/*.json
 !/docs/verification/migration-completion-20261102/*.log
 !/docs/verification/method-semantics-20261101/logs/*.log
+
+# Agent scratch workspace (evidence reports, helper scripts) — never committed.
+.agent-tmp/

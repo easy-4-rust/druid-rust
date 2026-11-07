@@ -59,3 +59,9 @@
 /crates/druid/src/core/druid_pooled_connection_owner/client_info_tests.rs text eol=lf
 
 /crates/druid-rdbc/tests/string_read_support/native_string_result_set.rs text eol=lf
+
+/crates/druid-rdbc/src/data_source/connection_pool_data_source.rs text eol=lf
+/crates/druid-rdbc/src/metadata/parameter_meta_data.rs text eol=lf
+/crates/druid-rdbc/src/types/date.rs text eol=lf
+/crates/druid-rdbc/src/types/time.rs text eol=lf
+/crates/druid/src/sql/sql_permission.rs text eol=lf

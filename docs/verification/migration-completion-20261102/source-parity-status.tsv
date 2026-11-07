@@ -50,8 +50,8 @@ src\test\java\com\alibaba\druid\benckmark\wall\WallBenchmarkTest_mysql.java#test
 src\test\java\com\alibaba\druid\benckmark\wall\WallBenchmarkTest_mysql_concurrent.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\AlipayUseCaseTest.java#test	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\DbTypeMaskTest.java#test_all_masks_are_clean_single_bits	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\DbTypeMaskTest.java#test_oceanbase_oracle_mask_no_sign_extension	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\DbTypeMaskTest.java#test_of_oceanbase_oracle_plus_polardb_no_corruption	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\DbTypeMaskTest.java#test_oceanbase_oracle_mask_no_sign_extension	MIRRORED	MATCH	crates/druid/tests/source_parity_db_type_mask_test.rs::db_type_mask_test_oceanbase_oracle_mask_no_sign_extension	cargo test -p druid --test source_parity_db_type_mask_test (2 passed; 0 failed); DbType::OceanBaseOracle.mask() == 1<<31, mirroring DbType.oceanbase_oracle.mask == 1L<<31 with no sign extension.
+src\test\java\com\alibaba\druid\bvt\DbTypeMaskTest.java#test_of_oceanbase_oracle_plus_polardb_no_corruption	ADAPTED	MATCH	crates/druid/tests/source_parity_db_type_mask_test.rs::db_type_mask_test_of_oceanbase_oracle_plus_polardb_no_corruption	cargo test -p druid --test source_parity_db_type_mask_test (2 passed; 0 failed); Java varargs DbType.of(DbType...) maps to Rust DbType::mask_of([OceanBaseOracle, PolarDb]) == (1<<31)|(1<<32); high bits uncorrupted.
 src\test\java\com\alibaba\druid\bvt\OrTest.java#test_xx	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\BugSqlParserIllegalWhere.java#test4deleteWhere	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\bug\Bug_for_happyday517.java#test_for_happyday517_0	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
@@ -1984,7 +1984,7 @@ src\test\java\com\alibaba\druid\bvt\sql\SimplifyTest.java#test_simplify_column	M
 src\test\java\com\alibaba\druid\bvt\sql\SourceLocationTest.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\SplitTest.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\SplitTest2.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\SymbolTableTest.java#test_symbols	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\SymbolTableTest.java#test_symbols	MIRRORED	MATCH	crates/druid/tests/source_parity_symbol_table_test.rs::symbol_table_test_symbols	cargo test -p druid --test source_parity_symbol_table_test (1 passed; 0 failed); SymbolTable(65535) add_symbol_value/find_symbol preserve Arc reference identity; add_symbol_bytes("kkk#abc0#aa",4,8) returns the cached abc0 on hash hit. Inputs are all lowercase ASCII so Keywords::fnv1a_64_lower equals Java FnvHash.fnv1a_64.
 src\test\java\com\alibaba\druid\bvt\sql\UnsignedBigIntTest.java#test_mysqlUnsignedBitInt	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\UnsignedBigIntTest.java#test_postgresqlUnsignedBitInt	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\ast\SQLDropTableStatementTest.java#test_0	MISSING	NOT_RUN		
@@ -6553,19 +6553,19 @@ src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_get_0	MISSING
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_kdb	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_kingbase	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_tydb	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_xugu_dbtype	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_xugu_dbtype	MIRRORED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test2_test.rs::jdbc_utils_test2_test_xugu_dbtype	cargo test -p druid --test source_parity_jdbc_utils_test2_test (1 passed; 0 failed); RdbcUtils::get_db_type_raw("rdbc:xugu://127.0.0.1:5138/TEST", "com.xugu.cloudjdbc.Driver") == Some(DbType::Xugu), mirroring JdbcConstants.XUGU; only the jdbc:->rdbc: scheme rename is applied.
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest2.java#test_xugu_driver	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest_for_odps.java#test_odps	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest_for_odps.java#test_odps_dbtype	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtilsTest_for_odps.java#test_odps_dbtype	MIRRORED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test_for_odps_test.rs::jdbc_utils_test_for_odps_test_odps_dbtype	cargo test -p druid --test source_parity_jdbc_utils_test_for_odps_test (1 passed; 0 failed); RdbcUtils::get_db_type_raw("rdbc:odps:", None) == Some(DbType::Odps), mirroring JdbcConstants.ODPS; only the jdbc:->rdbc: scheme rename is applied.
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_driver	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_derby	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_es	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_es_1	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_derby	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_derby	Java 断言 getDbTypeRaw("jdbc:log4jdbc:derby://localhost:1527//db-derby-10.2.2.0-bin/databases/MyDatabase", "net.sf.log4jdbc.sql.jdbcapi.DriverSpy") 等于 DbType.derby；Rust 目标同一 URL（仅 scheme 重命名）断言 Some(DbType::Derby)。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_es	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_es	Java 断言 getDbType("jdbc:elastic://100.69.202.4:9300/tcbuyer?cluster.name=refund_cluster", null) 等于 JdbcConstants.ELASTIC_SEARCH（"elastic_search"）；Rust 目标同一 URL 断言 Some("elastic_search")。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_es_1	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_es_1	Java 断言 elastic URL 带 driver 参数 com.alibaba.xdriver.elastic.jdbc.ElasticDriver 时仍等于 ELASTIC_SEARCH；两侧都不读取 driver 参数，Rust 目标原样传入并断言 Some("elastic_search")。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_es_driver	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_mysql	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_mysql2	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_mysql	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_mysql	Java 断言 getDbTypeRaw("jdbc:log4jdbc:mysql://localhost:8066/test", null) 等于 DbType.mysql；Rust 目标按移植约定 log4jdbc:→log4rdbc:，断言 get_db_type_raw 返回 Some(DbType::MySql)（枚举相等）。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_log4jdbc_mysql2	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_log4jdbc_mysql2	Java 断言带 driver 参数 net.sf.log4jdbc.DriverSpy 时 getDbTypeRaw 仍返回 DbType.mysql；两侧实现都不读取 driverClassName 参数，Rust 目标原样传入并断言 Some(DbType::MySql)。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_null	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_oceanbase	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_oceanbase	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_driver_test_oceanbase	Java 断言 DbType.of(getDbType(...)) 往返等于 JdbcConstants.OCEANBASE 与 OCEANBASE_ORACLE；Rust 目标用同一 URL（rdbc:oceanbase://127.1:3306/test?a=b 与 rdbc:oceanbase:oracle://...，query 逐字符照抄）断言 get_db_type 枚举名及 DbType::of 往返双重一致。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
 src\test\java\com\alibaba\druid\bvt\utils\JdbcUtils_driver.java#test_yashandb	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\utils\LocalResultSetTest.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\utils\MySqlUtilsTest.java#test_xa	MISSING	NOT_RUN		
@@ -6727,7 +6727,7 @@ src\test\java\com\alibaba\druid\pvt\pool\TestIdle3_Concurrent_MaxActive.java#tes
 src\test\java\com\alibaba\druid\pvt\pool\TestIdle3_Concurrent_Starvation.java#test_idle2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\pvt\support\monitor\MonitorDaoJdbcImplTest.java#testBuildSql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\DeleteTest.java#test	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\KeywordsMySqlTest.java#test_sort	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\sql\KeywordsMySqlTest.java#test_sort	ADAPTED	MATCH	crates/druid/tests/source_parity_keywords_mysql_test.rs::keywords_mysql_test_test_sort	cargo test -p druid --test source_parity_keywords_mysql_test (1 passed; 0 failed); Java only sorts and prints DEFAULT_KEYWORDS.getKeywords().keySet(); Rust asserts the same exposed map is non-empty, sortable, and every key resolves to its Token.
 src\test\java\com\alibaba\druid\sql\OnlineOracleTest3.java#test_connect	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\OnlineSQLTest.java#test_list_sql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\OnlineSQLTest2.java#test_list_sql	MISSING	NOT_RUN		
@@ -6827,12 +6827,12 @@ src\test\java\com\alibaba\druid\sql\oracle\demo\Demo_casewhen.java#test_demo_0	M
 src\test\java\com\alibaba\druid\sql\oracle\demo\Demo_getTable.java#test_for_demo	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\oracle\demo\OracleResourceTest.java#test_0	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
 src\test\java\com\alibaba\druid\sql\oracle\demo\OracleResourceTest2.java#test_0	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
-src\test\java\com\alibaba\druid\sql\parser\CommentTest.java#test_0	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\sql\parser\CommentTest.java#test_0	ADAPTED	MATCH	crates/druid/tests/source_parity_comment_test.rs::comment_test_test_0	cargo test -p druid --test source_parity_comment_test (1 passed; 0 failed); Java loop only prints tokens until EOF for the /*mark for picman*/ SQL with 134 ? (133 in the IN list); Rust keeps the SQL character-for-character (extracted from the Java literal) and asserts the skipComment=true token stream.
 src\test\java\com\alibaba\druid\sql\parser\CommentTest.java#test_1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\CommentTest.java#test_2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\DeallocatePrepareTest.java#test	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\DialectFeatureNamingAliasTest.java#testLexerFeatureAliasCompatibility	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\DialectFeatureNamingAliasTest.java#testParserFeatureAliasCompatibility	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\sql\parser\DialectFeatureNamingAliasTest.java#testLexerFeatureAliasCompatibility	MIRRORED	MATCH	crates/druid/tests/source_parity_dialect_feature_naming_alias_test.rs::dialect_feature_naming_alias_test_lexer_feature_alias_compatibility	cargo test -p druid --test source_parity_dialect_feature_naming_alias_test (2 passed; 0 failed); LexerFeature::ScanString2PutDoubleBackslash and ScanStringDoubleBackslash share mask 1<<8; alias config/unconfig toggles both.
+src\test\java\com\alibaba\druid\sql\parser\DialectFeatureNamingAliasTest.java#testParserFeatureAliasCompatibility	MIRRORED	MATCH	crates/druid/tests/source_parity_dialect_feature_naming_alias_test.rs::dialect_feature_naming_alias_test_parser_feature_alias_compatibility	cargo test -p druid --test source_parity_dialect_feature_naming_alias_test (2 passed; 0 failed); ParserFeature::Udj and UserDefinedJoin share mask 1<<10; config/unconfig through either alias toggles both, matching DialectFeature default constructor semantics.
 src\test\java\com\alibaba\druid\sql\parser\DialectFeatureTest.java#parserFeatureDuplicateTest	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\DialectFeatureTest.java#parserLexerDuplicateTest	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\ExportAndParameterizedVisitor4OracleTestCase.java#testParameterizedVisitor	MISSING	NOT_RUN		
@@ -6859,10 +6859,10 @@ src\test\java\com\alibaba\druid\sql\parser\PGAlterTest.java#testPgAlterTableChan
 src\test\java\com\alibaba\druid\sql\parser\PGIntervalSQLTest.java#testIntervalSQL	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\PGIntervalSQLTest.java#testIntervalSQL_OracleToPg	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\PerfTest.java#test_perf	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\SQLCommentTest.java#test1	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\SQLCommentTest.java#test2	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer2	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\sql\parser\SQLCommentTest.java#test1	ADAPTED	MATCH	crates/druid/tests/source_parity_sql_comment_test.rs::sql_comment_test_test1	cargo test -p druid --test source_parity_sql_comment_test (2 passed; 0 failed); Java issue 5708 only requires SQLUtils.parseSingleStatement(sql, db2, true) to parse; Rust SqlUtils::parse_single_statement(sql, DbType::Db2) succeeds on the verbatim SQL with inline Chinese -- comments (keepComments is a Lexer channel, facade preserves the parse-success contract).
+src\test\java\com\alibaba\druid\sql\parser\SQLCommentTest.java#test2	ADAPTED	MATCH	crates/druid/tests/source_parity_sql_comment_test.rs::sql_comment_test_test2	cargo test -p druid --test source_parity_sql_comment_test (2 passed; 0 failed); Java issue 5709 INSERT INTO ... (SELECT..UNION..) with per-column -- comments parses under db2; Rust parses the verbatim SQL successfully and renders non-empty SQL.
+src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer	ADAPTED	MATCH	crates/druid/tests/source_parity_sql_lexer_test2_test.rs::sql_lexer_test2_test_lexer	cargo test -p druid --test source_parity_sql_lexer_test2_test (2 passed; 0 failed); Java loop only prints tokens until EOF; Rust keeps the verbatim SQL and asserts the same scan contract plus full token sequence SELECT * FROM T WHERE F1 = ? ORDER BY F2 and identifier stringVals T/F1/F2.
+src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer2	ADAPTED	MATCH	crates/druid/tests/source_parity_sql_lexer_test2_test.rs::sql_lexer_test2_test_lexer2	cargo test -p druid --test source_parity_sql_lexer_test2_test (2 passed; 0 failed); Java loop only prints tokens until EOF; Rust asserts the token sequence for SELECT substr('''a''bc',0,3) FROM dual and that the LITERAL_CHARS stringVal is 'a'bc ('' escape); dual stays IDENTIFIER because Java DEFAULT_KEYWORDS has no dual.
 src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer_computePos	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\SQLLexerTest2.java#test_lexer_error_info	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\sql\parser\SQLMergeTest.java#test_merge_1	MISSING	NOT_RUN		
@@ -6951,11 +6951,11 @@ src\test\java\com\alibaba\druid\util\ConcurrentLruCacheTest.java#testConcurrentL
 src\test\java\com\alibaba\druid\util\DruidDataSourceUtilsTest.java#testConfigFromProperties	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\DruidDataSourceUtilsTest.java#testGenTestCode	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetDbType	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetDbTypePolarDBX	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetDbTypePolarDBX	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_test_get_db_type_polar_db_x	Java 断言 getDbType("jdbc:polardbx://localhost:3306/test", null) 等于 DbType.polardbx.name()；Rust 目标按移植约定使用 rdbc: scheme，断言 get_db_type 返回 Some("polardbx")（DbType::as_str 与 Java 枚举名一致）。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetDbTypeTiDB	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetTypeOceanBase_mysql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testGetTypeOceanBase_oracle	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testPolarDBXIsMySQLDBType	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testPolarDBXIsMySQLDBType	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_utils_test.rs::jdbc_utils_test_polar_db_x_is_mysql_db_type	Java 断言 isMysqlDbType(DbType.polardbx) 与 isMysqlDbType("polardbx") 均为 true；Rust 目标断言 is_mysql_db_type(DbType::PolarDbX) 与 is_mysql_db_type_name("polardbx")，MySQL 兼容族成员列表（mysql/oceanbase/ads/drds/mariadb/tidb/h2/lealone/goldendb/polardbx）与 Java switch 逐项一致。cargo test -p druid --test source_parity_jdbc_utils_test (8 passed; 0 failed); 
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#testTiDBIsMySQLDBType	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\JdbcUtilsTest.java#test_log4jdbc_mysql	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\util\MapComparatorTest.java#test_comparator_String	MISSING	NOT_RUN		

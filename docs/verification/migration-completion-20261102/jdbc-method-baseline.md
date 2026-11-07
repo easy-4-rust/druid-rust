@@ -324,3 +324,79 @@
 - 生产新增：TimestampExt::value_of_local_date_time / DateExt::value_of_local_date / TimeExt::value_of_local_time（恒等转换，doc 注明 Java null→NPE 语义）。
 - 新增 3 测试（恒等 + 纳秒精度），linked **1840** / unassessed **161**。
 - 门禁：`EVIDENCE_INTEGRITY_PASS linked=1840 unassessed=161`；datetime 合同测试 24 passed；verifier 16 测试通过。
+
+## 2026-11-05 剩余 161 项全量收口：TYPE 类标记 69 + 方法/常量 92
+
+- 当前 ledger SHA-256：`05fcd977017b0a8636625d579bc56c7046344ccfcbc1fe4c74016e1c6dbc5a43`
+- 分母 2001 全部登记：**linked 2001 / unassessed 0**；capability SUPPORTED 280 + PARTIAL 1461 + UNSUPPORTED 260；declaration PASS 1985、contract PASS 1981、adapter PASS 156、logical_proxy PASS 436、real_db PASS 59。
+- 五个并行智能体批次（文件边界互斥）：
+  1. **TYPE 类标记 69**（57 `type:` + 12 `kind:`）——`type:` 指向各 Java 类型的公开 Rust 对应（trait/struct/enum）；12 个 SQLState 子类由 `SqlExceptionKind` 枚举变体承载类身份（新增 `kind:<Enum>::<Variant>` 前缀，verify/apply 同步支持）。
+  2. **枚举 valueOf/values + ParameterMetaData 常量 20**——生产新增 `ParameterMode/ParameterNullability::rdbc_code`、`RowIdLifetime/ClientInfoStatus/PseudoColumnUsage/JdbcType::values()` 与 `value_of_name()`（`JdbcType` 已有 `value_of(i32)`，故命名 `value_of_name` 以免冲突）。
+  3. **SQLWarning 继承成员 + Statement#getConnection 6**——`SqlWarning` 新增 `causes/next_exception/set_next_exception/with_cause`；`Statement::get_connection` 默认返回精确 `UnsupportedOperation operation "statement_get_connection"`（与既有 `result_set_get_statement` 约定一致），3 行登记 UNSUPPORTED。
+  4. **SQLState 子类继承 SQLException 成员 44**——由 `SqlException` 统一承载（`error_code/sql_state/next_exception/set_next_exception/causes`），测试额外断言 `class_name()` 与 `is_instance_of("java.sql.SQLException")`，并验证 SQLState 置空后 `kind()` 仍按子类身份分类。
+  5. **构造器 + javax.sql DataSource 家族 + DriverManager/DriverAction 22**——`SQLClientInfoException` 4 个重载、`DataTruncation` 带 cause 构造、`SQLPermission` 2 个构造、`ConnectionPoolDataSource/DataSource/XADataSource` 10 条、`DriverManager` 4 条、`DriverAction#deregister`。
+- 生产新增：`parameter_meta_data.rs`（2 个 rdbc_code）、`result_set_meta_data.rs`（RowIdLifetime values/value_of_name）、`client_info_status.rs`、`pseudo_column_usage.rs`（各 jdbc_name/values/value_of_name）、`jdbc_type.rs`（values/value_of_name）、`sql_warning.rs`（cause 链 + nextException 链）、`statement.rs`（get_connection 默认入口）。
+- 遗留诚实项：`Statement#getConnection` 三行为 UNSUPPORTED（druid 连接池未保留创建语句的连接回引用）；`java.sql.SQLPermission#TYPE` 因 druid-rdbc 无 druid 反向 dev-dependency，其编译期断言以 `#[path]` 直引 druid 源文件 + 运行期校验 `pub mod`/`pub use` 导出替代，强度弱于其余 68 条；adapter 156/2001、logical_proxy 436/2001、real_db 59/2001 三层仍未全覆盖，3.2–3.7 未完成。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 not_run=0 failed_layers=0`；verifier 16 测试 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`（druid-rdbc api 快照已刷新）；druid-rdbc / druid 全测试套件通过。
+- 附：5 个账本引用的 Rust 文件（date.rs / time.rs / sql_permission.rs / connection_pool_data_source.rs / parameter_meta_data.rs）此前为 CRLF，与 `.gitattributes` 的 `text eol=lf` 相悖且导致跨平台哈希不稳，已归一为 LF 并按仓库既有惯例补 `text eol=lf` 逐路径固定。
+
+## 2026-11-06 静态声明 NOT_APPLICABLE 归类（spec 第 336 行）
+
+- 当前 ledger SHA-256：`de930c66ec89f1928bd109e3ded6c0094ea576275aa1601d040cc9d6b6404d6e`
+
+- 依据：`openspec/specs/rdbc-jdbc-method-conformance/spec.md` 第 336 行——NOT_APPLICABLE 只允许用于静态 DTO / enum-kind / module 声明且明确排除 active DriverManager registry；同条并声明该判定「SHALL NOT satisfy pending adapter or logical behavior requirements」。
+- 分类依据复用仓库既有的 `jdbc42-semantic-inventory.tsv` 的 `rust_shape` 列（DTO / ENUM_KIND / MODULE / TRAIT / CALLBACK / EXCLUDED_RUNTIME），与 `scripts/verify_jdbc42_semantic_inventory.py::is_static_capability_not_applicable` 同一套判据。
+- 命中 262 个 identity（BatchUpdateException 18、SQLClientInfoException 15、SQLWarning 15、DataTruncation 14、SQLException 及 12 个 SQLState 子类各 13、JDBCType 9、StatementEvent 4、RowId 4、ConnectionEvent 3、ClientInfoStatus/PseudoColumnUsage/RowIdLifetime 各 2、Savepoint 2、DriverPropertyInfo 1、RowSetEvent 1、Timestamp 1）：其 Rust 入口为值类型/静态入口，既无 canonical trait 逻辑代理也无 druid 后端适配实现 → adapter/logical_proxy/real_db 判为 NOT_APPLICABLE。
+- 明确未纳入：`java.sql.DriverManager`（spec 排除的主动注册服务，15 行保持 UNASSESSED 需真实证据）、`java.sql.SQLPermission`（rust_shape=EXCLUDED_RUNTIME）、`java.sql.Date`/`Time`/`Timestamp` 的 DateExt/TimeExt/TimestampExt 入口（是 trait，存在逻辑代理层，47 行保持 UNASSESSED）。
+- 结果：linked 2001 / unassessed 0；capability SUPPORTED 541 + PARTIAL 1200 + UNSUPPORTED 260；adapter PASS 156 / NOT_APPLICABLE 542 / UNASSESSED 1303，logical_proxy PASS 436 / NOT_APPLICABLE 529 / UNASSESSED 1036，real_db PASS 59 / NOT_APPLICABLE 542 / UNASSESSED 1400；incomplete 1460。
+- 诚实边界：本次只是证据归类，**未**推进 3.2–3.7；真实待办是 1200 个 PARTIAL 行的 adapter/logical_proxy 行为证据（RowSet 282、CallableStatement 223、ResultSet 152、PreparedStatement 101、Connection 54、Statement 49 等）与 1400 行的 real_db（依赖 9.3–9.8 真实数据库矩阵）。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 not_run=0 failed_layers=0`；verifier 16 测试 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`；`TRACEABILITY_PASS`；druid-rdbc 1084 passed、druid 3096 passed，均 0 failed。
+- 附带修复：`crates/druid/tests/database_meta_data_sweep_contract_test.rs`（collapsible_match）与 `crates/druid/tests/callable_literal_property_contract_test.rs`（bool_assert_comparison）两处 **HEAD 即存在** 的 clippy 拒绝项已修，`cargo clippy --workspace --all-targets --all-features -- -D warnings -A clippy::pedantic` 现 exit 0；受影响的证据哈希已重算。
+
+## 2026-11-06 adapter/logical_proxy 分层证据六批收口
+
+- 当前 ledger SHA-256：`11f42abda9fab3ef7554c8289defbfe89ce15f1366280da4ce296b6514fd8b9c`
+- 本轮六批共登记 **1644 行分层证据**（adapter 940 + logical_proxy 704），全部经主会话机械复核（identity 在账本且 PARTIAL、层 UNASSESSED、fn 存在、`rust_method_entry` 末段 token 以调用形态出现在被引用函数体内）后落库：
+  1. **Statement 家族 412 行**（Statement/PreparedStatement/CallableStatement；druid crate `statement_family_adapter_layer_contract_test.rs` 17 tests——DruidPool + 记录型 stub 驱动池化实现；1 条 `PreparedStatement#isClosed` adapter 行因引用函数未驱动该 token 被主会话剔除）
+  2. **Metadata 家族 57 行**（DatabaseMetaData 14 lp / ResultSetMetaData 23 lp + 19 ad / ParameterMetaData 1 lp；16 tests）
+  3. **RowSet + SQLInput/SQLOutput 家族 772 行**（386 identity × 2 层；17 tests——`&mut dyn` trait object 与 SharedRowSet/RowSetMetaDataBuffer/BufferedSqlInput/BufferedSqlOutput 双层同函数驱动；监听器回调以计数器断言真实触发）
+  4. **DriverManager/DataSource 家族 27 行**（DriverManager 9 adapter——生产注册表直接驱动；DataSource 家族 14 lp——canonical trait 方法在 stub 实现上真实执行；DriverAction 2；SQLPermission 2 adapter——druid 生产实现被驱动）
+  5. **ResultSet 家族 214 行**（106 ad + 108 lp，PARTIAL 行 100% 覆盖；13 tests——BufferedRowSet 资源类 update 的 0A000 拒绝路径如实断言未伪装）
+  6. **Connection + Temporal 家族 162 行**（Connection 43 lp + 25 ad——`Box<dyn Connection>` + DruidPooledConnection 双层；Date/Time/Timestamp 47×2——ext trait 泛型约束 + 具体类型双层，三时区下断言均绿）
+- 结果：**adapter PASS 156→1096**（UNASSESSED 1303→363）、**logical_proxy PASS 436→1140**（1036→332）；real_db 不变（PASS 59 / UNASSESSED 1400）；capability SUPPORTED 541 / PARTIAL 1200 / UNSUPPORTED 260。
+- 剩余正向缺口：DatabaseMetaData adapter 173 / lp 160（被 druid-rdbc→druid crate 隔离墙挡住——具体实现在 druid crate 的 `DatabaseMetaDataProxyImpl`/`druid::sql::ParameterMetaData`，需在 crates/druid/tests/ 侧取证 + 部分 canonical 面缺口）；资源接口散点（SQLXML 9、NClob 6、Blob 7、Ref/Struct/Array/Driver/XAConnection/PooledConnection/事件监听 ~40）；UNSUPPORTED 行的运行时层按定义保持 UNASSESSED（负向能力，不适用 PASS）。
+- 诚实边界：Connection/DataSource 家族的 adapter 层后端是记录型 stub（经 DruidPool 的池化实现为生产代码、底层驱动为 stub）；DriverManager 无 canonical trait 间接层（结构体静态方法），仅登记 adapter；real_db 1400 行依赖 9.3–9.8 真实数据库矩阵，本轮零推进。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 failed_layers=0`；verifier 16 单测 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`；`TRACEABILITY_PASS`；两包 clippy `-D warnings -A clippy::pedantic` exit 0；druid-rdbc 1136 passed / druid 套件见下。
+
+## 2026-11-07 四批分层/真库证据收口 + applier 支持 real_db
+
+- 当前 ledger SHA-256：`b116f3bab2b86f38148547b27774e4bb18c710ba20ce7e384c625a14e32cefa4`
+- **脚本扩展**：`apply_agent_evidence.py` 的 `apply_layer` 白名单加入 `real_db`（原先静默跳过）；real_db 证据引用按 apply_method 惯例追加进 not_run_reason；五层全 PASS/NOT_APPLICABLE 时 capability 自动升级 SUPPORTED。
+- 四批（全部经主会话独立机械复核后落库）：
+  1. **DM/PMD adapter 23 行**——druid crate 侧驱动生产 `DatabaseMetaDataProxyImpl`（Toasty SQLite 真实后端）与 `druid::sql::ParameterMetaData`；23 tests。
+  2. **资源家族 57 行**（adapter 34 + lp 23）——`&mut dyn` + 具体夹具双层同函数驱动，1-based/0-based/free 语义照 Java；adapter 口径照既有 resource_standard_support 先例（note 注明生产实现在下游 crate）；SQLType/Wrapper 行直接驱动生产 JdbcType/SharedRowSet；44 tests。
+  3. **SPI/DataSource 家族 45 行**（adapter 15 + lp 30）——adapter 驱动生产 `DruidDataSource`/`DruidPooledConnectionOwner`（含真实 connectionClosed 事件分发）；**24 行 adapter 诚实留白**（CPDS 全仓库无生产实现、XADS 在 jdbc-agent feature 门后、canonical Driver 无生产实现、StatementEvent 生产零调用方）；14 tests。
+  4. **SQLite real_db 210 行**（Connection 16 / Statement 35 / PreparedStatement 90 / ResultSet 69）——真实 `sqlite::memory:` 经 `SqlxConnectionFactory` 驱动，断言全部来自数据库真实返回（生成键 rowid、保存点回滚 COUNT=0、事务可见性、批处理计数等）；**131 行按 SQLite 能力边界如实跳过**（update_value×46、资源句柄 getter×16、流 getter×10、存储过程×3、列选择生成键×7、large 族×6、未覆写默认×~35 等，逐条清单在 `.agent-tmp/real_db_skipped.txt`）；16 tests（`--features sqlx`）。
+- 结果：**capability SUPPORTED 541 → 757**（+216 行五层全齐）、PARTIAL 984、UNSUPPORTED 260；**adapter PASS 1168**（UNASSESSED 291，其中 260 为负向行按定义保持）、**logical_proxy PASS 1193**（279）、**real_db PASS 59 → 269**（1190）；incomplete 1460 → 1244。
+- 诚实边界：本轮修正上轮口径——「adapter 363 / lp 332 剩余」中 260 行是 UNSUPPORTED 负向能力的定义性留白，真实正向缺口为 adapter 103 / lp 72，本轮收掉其中 ad 72 + lp 53，剩余 ad 31（CPDS 7 / XADS 7 / Driver 7 / DM-负向外散点）+ lp 19（DriverManager 15 无 trait 间接层 + 散点）为**生产实现缺口**（需要新增生产代码，不是补证据能解决的）。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 failed_layers=0`；verifier 16 单测 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`；`TRACEABILITY_PASS`；三包 clippy `-D warnings -A clippy::pedantic` exit 0；druid-rdbc 1180 / druid 3162 / druid-wrapper(sqlx) 390 passed，均 0 failed。
+
+## 2026-11-07 real_db 二三批（SQLite 88 + H2 34）与 2.3 JdbcUtils 切片
+
+- 当前 ledger SHA-256：`42762b7c0aa709f2affc681f1adf5e086211384d70c3410fa837064868c32f68`
+- **SQLite 第二批 88 行**（DatabaseMetaData 18、ResultSetMetaData 23、Date 14、Time 15、Timestamp 18；27 tests）——生产代理路径 `SqlxConnectionFactory` + `DruidConnectionHolder` + `DruidPooledConnection`（toasty 路径无 prepare_statement，故整批走 sqlx 真实 SQLite；note 如实标注）；RSMD 由 SQLite describe 真实生成 Snapshot；Temporal 为 ext trait 作用于真实库读回值（语义边界已写入 note）。
+- **JDBC Agent + 真实 H2 34 行**（9.3 第二条真实后端线；7 tests，`--features jdbc-agent` + JDK17 PATH 前置 `D:\Java\jdk-17.0.12in`）——createBlob/Clob/NClob/ArrayOf 4、prepareCall 三重载 3（`{? = call ABS(?)}` 真实 OUT/IN）、large 族 8、getMoreResults/setCursorName 6、流 getter 10、可见性标记 3；**97 行 H2 不可达如实跳过**（update 族 46+游标 7：Agent 协议未暴露 H2 可更新结果集；资源 getter 16：缓冲列值为标量；列选择生成键 10；Connection 默认族 15 等，清单在 `.agent-tmp/real_db_skipped_h2.txt`）；发现真实行为缺口 1 个：`JdbcAgentConnection` 未覆写 `standard_execute_update_result_core`，H2 IDENTITY 生成键在 canonical `generated_keys()` 读回为空（note 已写明，未伪造）。
+- **2.3 SOURCE_PARITY JdbcUtils 家族 8 MATCH**（match 129→137；8 tests）——URL/driver→DbType 识别语义，SQL/URL 逐字符照抄；**10 条留白理由逐条记录**：5 条 Java 断言机制破损（assertEquals(DbType,String) 按引用比较恒 false，Java 侧不可能通过）、1 条 Java 实现自相矛盾、4 条 JVM 专属；发现 Rust 侧真实缺口 1 个：URL 前缀表缺 `jdbc:yasdb:`（未顺手改生产代码，登记为后续行为补齐项）。事实源 `docs/migration/source-test-parity.json` 已同步；acceptance runner：`cases=6978 match=137 approved_difference=13 mismatch=21 not_run=6807`。
+- 附：H2 测试文件首版 cfg 门禁写法有误（`use` 在门禁外导致 `--features sqlx` 编译失败），主会话改为文件级 `#![cfg(feature = "jdbc-agent")]` 后三套件全绿。
+- 结果：**real_db PASS 269 → 391**（UNASSESSED 1190→1068）；**capability SUPPORTED 757 → 877**（+120 行五层全齐）、PARTIAL 864、UNSUPPORTED 260；incomplete 1244 → 1124。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 failed_layers=0`；verifier 16 单测 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`；`TRACEABILITY_PASS`；openspec `--strict` valid；druid-rdbc 1180 / druid 3197 / druid-wrapper(sqlx) 390 / H2(jdbc-agent) 7 passed 均 0 failed；clippy（sqlx+jdbc-agent）exit 0。
+
+## 2026-11-07 real_db 四批收口（Callable H2 50 + RowSet 300 + Leftovers 27）与 2.3 第二批 13 MATCH
+
+- 当前 ledger SHA-256：`0ae649f61dbdd1c20df05dde3b4785101cd0d5ca95d9e2f942ac75a6ea2adacf`
+- **CallableStatement H2 50 行**（8 tests，`CREATE ALIAS` 源码别名真实函数 + prepareCall 全链路；typed OUT/IN 标量 setter/getter、wasNull 翻转、registerOut 重载、execute/getUpdateCount/getLargeUpdate、真实 maxRows 截断、wrapper）；**170 行如实跳过**（清单 `.agent-tmp/real_db_skipped_h2_callable.txt`：H2 拒命名参数 19、适配层 rich descriptor 0A000 82、SQLType 重载塌缩 8、canonical 变体不匹配 37、Statement 继承入口未实现 20 等）；真实边界发现：H2 拒同参数个数 alias 重载（90073）→ 改源码别名；普通 INSERT 经 prepareCall 产生真实计数。
+- **RowSet 家族 real_db 300 行**（19 tests；RowSet 250 + RowSetMetaData 40 + Internal 5 + Listener 3 + Reader/Writer 2）——数据面判定：`SqliteRowSetReader` 经 RowSetInternal#getConnection 借生产池连接真实 describe+fetch，writer 按 before-image diff 真实写回 SQLite（零变化零写回），LOB 句柄内容源自真库列；**32 行 disposition 留主会话**（`.agent-tmp/rowset_real_db_disposition.txt`：28 条纯客户端配置/监听器 setter+getter 不产生数据库 I/O；4 条 updateObject SQLType 重载 Rust 合同未表达；其中 setMaxRows/setMaxFieldSize/setQueryTimeout 三条在 execute 路径有真实消费、待定夺是否升级登记）。
+- **real_db 收尾 27 行**（7 tests）——DataSource/CommonDataSource 真池配置 14、ParameterMetaData 真实预编译参数元数据 9、PooledConnection 池生命周期真实 connectionClosed 分发 2+1、DriverAction 真驱动注销回调 1；getConnection(user,pass) 走生产 DruidRdbcDataSource 摘要校验（错误凭据 SQLState 28000）为新执行路径。
+- **2.3 第二批 13 MATCH**（match 137→150；9 个测试文件）——DbTypeMask/DialectFeature 别名/SymbolTable/SQLLexer2/Comment/SQLComment/JdbcUtils2(xugu,odps)/KeywordsMySql；留白含 2 条 Java 断言破损（DialectFeature mask 两对别名恒失败；CommentTest#test_2 标记文本断言 Java 侧恒失败，用 Python 精确复刻 Java 算法验证）、1 条 Rust pub(crate) 不可达、其余 JVM 专属。
+- 结果：**real_db PASS 391 → 768**（SQLite 605 + H2 84 + 既有 79 计入路径），**SUPPORTED 877 → 1247**（+370 行五层全齐）、PARTIAL 494、UNSUPPORTED 260；incomplete 1124 → 754。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 failed_layers=0`；verifier 16 单测 OK；`TASK6_EXTERNAL_PUBLIC_CONTRACT=PASS`；`TRACEABILITY_PASS`；openspec `--strict` valid；`SOURCE_PARITY_ACCEPTANCE cases=6978 match=150 approved_difference=13 mismatch=21 not_run=6794`；druid-rdbc 1180 / druid 3236 / druid-wrapper(sqlx) 390 passed 均 0 failed；clippy（sqlx+jdbc-agent）exit 0。

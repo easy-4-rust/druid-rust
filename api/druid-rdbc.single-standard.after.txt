@@ -71,6 +71,10 @@ pub druid_rdbc::connection::ClientInfoStatus::ReasonUnknown
 pub druid_rdbc::connection::ClientInfoStatus::ReasonUnknownProperty
 pub druid_rdbc::connection::ClientInfoStatus::ReasonValueInvalid
 pub druid_rdbc::connection::ClientInfoStatus::ReasonValueTruncated
+impl druid_rdbc::connection::ClientInfoStatus
+pub const fn druid_rdbc::connection::ClientInfoStatus::jdbc_name(self) -> &'static str
+pub fn druid_rdbc::connection::ClientInfoStatus::value_of_name(&str) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub const fn druid_rdbc::connection::ClientInfoStatus::values() -> &'static [Self]
 pub struct druid_rdbc::connection::Savepoint
 pub druid_rdbc::connection::Savepoint::id: u64
 pub druid_rdbc::connection::Savepoint::name: core::option::Option<alloc::string::String>
@@ -561,12 +565,17 @@ impl core::fmt::Display for druid_rdbc::error::SqlException
 pub fn druid_rdbc::error::SqlException::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub struct druid_rdbc::error::SqlWarning
 impl druid_rdbc::error::SqlWarning
+pub fn druid_rdbc::error::SqlWarning::causes(&self) -> &[druid_rdbc::error::SqlExceptionCause]
 pub fn druid_rdbc::error::SqlWarning::error_code(&self) -> i32
 pub fn druid_rdbc::error::SqlWarning::message(&self) -> &str
 pub fn druid_rdbc::error::SqlWarning::new(impl core::convert::Into<alloc::string::String>, core::option::Option<alloc::string::String>, i32) -> Self
+pub fn druid_rdbc::error::SqlWarning::next_exception(&self) -> core::option::Option<&druid_rdbc::error::SqlException>
+pub fn druid_rdbc::error::SqlWarning::next_exceptions(&self) -> &[druid_rdbc::error::SqlException]
 pub fn druid_rdbc::error::SqlWarning::next_warning(&self) -> core::option::Option<&druid_rdbc::error::SqlWarning>
+pub fn druid_rdbc::error::SqlWarning::set_next_exception(&mut self, druid_rdbc::error::SqlException)
 pub fn druid_rdbc::error::SqlWarning::set_next_warning(&mut self, druid_rdbc::error::SqlWarning)
 pub fn druid_rdbc::error::SqlWarning::sql_state(&self) -> core::option::Option<&str>
+pub fn druid_rdbc::error::SqlWarning::with_cause(self, druid_rdbc::error::SqlExceptionCause) -> Self
 pub mod druid_rdbc::extensions
 pub enum druid_rdbc::extensions::CharacterLength
 pub druid_rdbc::extensions::CharacterLength::Int(i32)
@@ -2530,15 +2539,23 @@ pub druid_rdbc::metadata::ParameterMode::In
 pub druid_rdbc::metadata::ParameterMode::InOut
 pub druid_rdbc::metadata::ParameterMode::Out
 pub druid_rdbc::metadata::ParameterMode::Unknown
+impl druid_rdbc::metadata::ParameterMode
+pub const fn druid_rdbc::metadata::ParameterMode::rdbc_code(self) -> i32
 #[non_exhaustive] pub enum druid_rdbc::metadata::ParameterNullability
 pub druid_rdbc::metadata::ParameterNullability::NoNulls
 pub druid_rdbc::metadata::ParameterNullability::Nullable
 pub druid_rdbc::metadata::ParameterNullability::Unknown
+impl druid_rdbc::metadata::ParameterNullability
+pub const fn druid_rdbc::metadata::ParameterNullability::rdbc_code(self) -> i32
 pub enum druid_rdbc::metadata::PseudoColumnUsage
 pub druid_rdbc::metadata::PseudoColumnUsage::NoUsageRestrictions
 pub druid_rdbc::metadata::PseudoColumnUsage::SelectListOnly
 pub druid_rdbc::metadata::PseudoColumnUsage::UsageUnknown
 pub druid_rdbc::metadata::PseudoColumnUsage::WhereClauseOnly
+impl druid_rdbc::metadata::PseudoColumnUsage
+pub const fn druid_rdbc::metadata::PseudoColumnUsage::jdbc_name(self) -> &'static str
+pub fn druid_rdbc::metadata::PseudoColumnUsage::value_of_name(&str) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub const fn druid_rdbc::metadata::PseudoColumnUsage::values() -> &'static [Self]
 #[non_exhaustive] pub enum druid_rdbc::metadata::ResultSetColumnType
 pub druid_rdbc::metadata::ResultSetColumnType::Binary
 pub druid_rdbc::metadata::ResultSetColumnType::Boolean
@@ -2565,6 +2582,8 @@ pub druid_rdbc::metadata::RowIdLifetime::Unsupported
 pub druid_rdbc::metadata::RowIdLifetime::ValidOther
 impl druid_rdbc::metadata::RowIdLifetime
 pub const fn druid_rdbc::metadata::RowIdLifetime::jdbc_name(self) -> &'static str
+pub fn druid_rdbc::metadata::RowIdLifetime::value_of_name(&str) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub const fn druid_rdbc::metadata::RowIdLifetime::values() -> &'static [Self]
 impl core::convert::TryFrom<&str> for druid_rdbc::metadata::RowIdLifetime
 pub type druid_rdbc::metadata::RowIdLifetime::Error = druid_rdbc::RdbcError
 pub fn druid_rdbc::metadata::RowIdLifetime::try_from(&str) -> core::result::Result<Self, Self::Error>
@@ -4446,6 +4465,7 @@ pub fn druid_rdbc::statement::Statement::execute_values<'life0, 'life1, 'async_t
 pub fn druid_rdbc::statement::Statement::fetch_direction(&self) -> core::result::Result<druid_rdbc::statement::FetchDirection, druid_rdbc::RdbcError>
 pub fn druid_rdbc::statement::Statement::fetch_size(&self) -> core::result::Result<i32, druid_rdbc::RdbcError>
 pub fn druid_rdbc::statement::Statement::generated_keys<'life0, 'async_trait>(&'life0 mut self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<alloc::boxed::Box<dyn druid_rdbc::result_set::ResultSet>, druid_rdbc::RdbcError>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
+pub fn druid_rdbc::statement::Statement::get_connection(&self) -> core::result::Result<alloc::boxed::Box<dyn druid_rdbc::connection::Connection>, druid_rdbc::RdbcError>
 pub fn druid_rdbc::statement::Statement::get_generated_keys<'life0, 'async_trait>(&'life0 mut self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<alloc::boxed::Box<dyn druid_rdbc::result_set::ResultSet>, druid_rdbc::RdbcError>> + core::marker::Send + 'async_trait)>> where Self: 'async_trait, 'life0: 'async_trait
 pub fn druid_rdbc::statement::Statement::get_large_max_rows(&self) -> core::result::Result<i64, druid_rdbc::RdbcError>
 pub fn druid_rdbc::statement::Statement::get_large_update_count(&self) -> core::result::Result<core::option::Option<i64>, druid_rdbc::RdbcError>
@@ -4602,6 +4622,8 @@ pub druid_rdbc::types::JdbcType::VarBinary
 pub druid_rdbc::types::JdbcType::VarChar
 impl druid_rdbc::types::JdbcType
 pub fn druid_rdbc::types::JdbcType::value_of(i32) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub fn druid_rdbc::types::JdbcType::value_of_name(&str) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub const fn druid_rdbc::types::JdbcType::values() -> &'static [Self]
 impl druid_rdbc::types::SqlType for druid_rdbc::types::JdbcType
 pub fn druid_rdbc::types::JdbcType::name(&self) -> &'static str
 pub fn druid_rdbc::types::JdbcType::vendor(&self) -> &'static str
@@ -4715,6 +4737,8 @@ pub druid_rdbc::types::RdbcType::VarBinary
 pub druid_rdbc::types::RdbcType::VarChar
 impl druid_rdbc::types::JdbcType
 pub fn druid_rdbc::types::JdbcType::value_of(i32) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub fn druid_rdbc::types::JdbcType::value_of_name(&str) -> core::result::Result<Self, druid_rdbc::RdbcError>
+pub const fn druid_rdbc::types::JdbcType::values() -> &'static [Self]
 impl druid_rdbc::types::SqlType for druid_rdbc::types::JdbcType
 pub fn druid_rdbc::types::JdbcType::name(&self) -> &'static str
 pub fn druid_rdbc::types::JdbcType::vendor(&self) -> &'static str
@@ -5032,6 +5056,7 @@ pub fn druid_rdbc::types::DateExt::to_instant(&self) -> core::result::Result<chr
 pub fn druid_rdbc::types::DateExt::to_jdbc_string(&self) -> alloc::string::String
 pub fn druid_rdbc::types::DateExt::to_local_date(&self) -> chrono::naive::date::NaiveDate
 pub fn druid_rdbc::types::DateExt::value_of(&str) -> core::result::Result<chrono::naive::date::NaiveDate, druid_rdbc::RdbcError>
+pub fn druid_rdbc::types::DateExt::value_of_local_date(chrono::naive::date::NaiveDate) -> chrono::naive::date::NaiveDate
 impl druid_rdbc::types::DateExt for chrono::naive::date::NaiveDate
 pub fn chrono::naive::date::NaiveDate::get_hours(&self) -> core::result::Result<i32, druid_rdbc::RdbcError>
 pub fn chrono::naive::date::NaiveDate::get_minutes(&self) -> core::result::Result<i32, druid_rdbc::RdbcError>
@@ -5046,6 +5071,7 @@ pub fn chrono::naive::date::NaiveDate::to_instant(&self) -> core::result::Result
 pub fn chrono::naive::date::NaiveDate::to_jdbc_string(&self) -> alloc::string::String
 pub fn chrono::naive::date::NaiveDate::to_local_date(&self) -> chrono::naive::date::NaiveDate
 pub fn chrono::naive::date::NaiveDate::value_of(&str) -> core::result::Result<chrono::naive::date::NaiveDate, druid_rdbc::RdbcError>
+pub fn chrono::naive::date::NaiveDate::value_of_local_date(chrono::naive::date::NaiveDate) -> chrono::naive::date::NaiveDate
 pub trait druid_rdbc::types::OpaqueObjectValue: core::fmt::Debug + core::marker::Send + core::marker::Sync
 pub fn druid_rdbc::types::OpaqueObjectValue::as_any(&self) -> &dyn core::any::Any
 pub fn druid_rdbc::types::OpaqueObjectValue::class_name(&self) -> &str
@@ -5125,6 +5151,7 @@ pub fn druid_rdbc::types::TimeExt::to_instant(&self) -> core::result::Result<chr
 pub fn druid_rdbc::types::TimeExt::to_jdbc_string(&self) -> alloc::string::String
 pub fn druid_rdbc::types::TimeExt::to_local_time(&self) -> chrono::naive::time::NaiveTime
 pub fn druid_rdbc::types::TimeExt::value_of(&str) -> core::result::Result<chrono::naive::time::NaiveTime, druid_rdbc::RdbcError>
+pub fn druid_rdbc::types::TimeExt::value_of_local_time(chrono::naive::time::NaiveTime) -> chrono::naive::time::NaiveTime
 impl druid_rdbc::types::TimeExt for chrono::naive::time::NaiveTime
 pub fn chrono::naive::time::NaiveTime::get_date(&self) -> core::result::Result<i32, druid_rdbc::RdbcError>
 pub fn chrono::naive::time::NaiveTime::get_day(&self) -> core::result::Result<i32, druid_rdbc::RdbcError>
@@ -5140,6 +5167,7 @@ pub fn chrono::naive::time::NaiveTime::to_instant(&self) -> core::result::Result
 pub fn chrono::naive::time::NaiveTime::to_jdbc_string(&self) -> alloc::string::String
 pub fn chrono::naive::time::NaiveTime::to_local_time(&self) -> chrono::naive::time::NaiveTime
 pub fn chrono::naive::time::NaiveTime::value_of(&str) -> core::result::Result<chrono::naive::time::NaiveTime, druid_rdbc::RdbcError>
+pub fn chrono::naive::time::NaiveTime::value_of_local_time(chrono::naive::time::NaiveTime) -> chrono::naive::time::NaiveTime
 pub trait druid_rdbc::types::TimestampExt
 pub fn druid_rdbc::types::TimestampExt::after(&self, &chrono::naive::datetime::NaiveDateTime) -> core::result::Result<bool, druid_rdbc::RdbcError>
 pub fn druid_rdbc::types::TimestampExt::before(&self, &chrono::naive::datetime::NaiveDateTime) -> core::result::Result<bool, druid_rdbc::RdbcError>
@@ -5159,6 +5187,7 @@ pub fn druid_rdbc::types::TimestampExt::to_instant(&self) -> core::result::Resul
 pub fn druid_rdbc::types::TimestampExt::to_jdbc_string(&self) -> alloc::string::String
 pub fn druid_rdbc::types::TimestampExt::to_local_date_time(&self) -> chrono::naive::datetime::NaiveDateTime
 pub fn druid_rdbc::types::TimestampExt::value_of(&str) -> core::result::Result<chrono::naive::datetime::NaiveDateTime, druid_rdbc::RdbcError>
+pub fn druid_rdbc::types::TimestampExt::value_of_local_date_time(chrono::naive::datetime::NaiveDateTime) -> chrono::naive::datetime::NaiveDateTime
 impl druid_rdbc::types::TimestampExt for chrono::naive::datetime::NaiveDateTime
 pub fn chrono::naive::datetime::NaiveDateTime::after(&self, &chrono::naive::datetime::NaiveDateTime) -> core::result::Result<bool, druid_rdbc::RdbcError>
 pub fn chrono::naive::datetime::NaiveDateTime::before(&self, &chrono::naive::datetime::NaiveDateTime) -> core::result::Result<bool, druid_rdbc::RdbcError>
@@ -5178,6 +5207,7 @@ pub fn chrono::naive::datetime::NaiveDateTime::to_instant(&self) -> core::result
 pub fn chrono::naive::datetime::NaiveDateTime::to_jdbc_string(&self) -> alloc::string::String
 pub fn chrono::naive::datetime::NaiveDateTime::to_local_date_time(&self) -> chrono::naive::datetime::NaiveDateTime
 pub fn chrono::naive::datetime::NaiveDateTime::value_of(&str) -> core::result::Result<chrono::naive::datetime::NaiveDateTime, druid_rdbc::RdbcError>
+pub fn chrono::naive::datetime::NaiveDateTime::value_of_local_date_time(chrono::naive::datetime::NaiveDateTime) -> chrono::naive::datetime::NaiveDateTime
 pub type druid_rdbc::types::RdbcArray = druid_rdbc::extensions::ArrayHandle
 pub type druid_rdbc::types::RdbcBigDecimal = bigdecimal::BigDecimal
 pub type druid_rdbc::types::RdbcBlob = druid_rdbc::extensions::BlobHandle
