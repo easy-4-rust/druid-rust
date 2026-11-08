@@ -1367,9 +1367,12 @@ async fn pfs6_sorter_verdict_matches_java_table_independent_of_layers() {
     assert!(ExceptionSorter::is_exception_fatal(&sorter, &link_failure));
 }
 
+/// after 钩子观测到的一条错误记录：(消息, vendor code, SQLState)。
+type ObservedError = (String, i32, Option<String>);
+
 /// 只观察 after 钩子中错误字段的过滤器。
 struct ErrorSpyFilter {
-    observed: Arc<Mutex<Vec<(String, i32, Option<String>)>>>,
+    observed: Arc<Mutex<Vec<ObservedError>>>,
 }
 
 #[async_trait::async_trait]

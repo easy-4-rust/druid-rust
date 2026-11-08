@@ -29,7 +29,7 @@ use std::sync::Arc;
 /// - `toasty` feature → `DriverKind::Toasty`
 /// - `jdbc-agent` **不在默认表内**：动态路径同样要求显式
 ///   `with_jdbc_agent(options)` 安装运行时；请使用
-///   [`builtin_static_dispatch_table_with_jdbc_agent`]。
+///   `builtin_static_dispatch_table_with_jdbc_agent`（需启用 `jdbc-agent` feature）。
 #[must_use]
 pub fn builtin_static_dispatch_table() -> StaticDispatchTable {
     let mut table = StaticDispatchTable::new();
