@@ -13,10 +13,13 @@ pub(crate) mod sqlx_connection_actor;
 pub mod sqlx_connection_adapter;
 pub mod sqlx_connection_factory;
 pub mod sqlx_database_meta_data;
+/// canonical `java.sql.Driver` 协商协议的 SQLx adapter。
+pub mod sqlx_driver;
 pub mod sqlx_prepared_statement;
 
 pub use sqlx_connection_adapter::SqlxConnectionAdapter;
 pub use sqlx_connection_factory::SqlxConnectionFactory;
+pub use sqlx_driver::SqlxDriver;
 pub use sqlx_database_meta_data::SqlxDatabaseMetaData;
 pub use sqlx_prepared_statement::SqlxPreparedStatement;
 

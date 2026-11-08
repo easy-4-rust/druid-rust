@@ -278,6 +278,12 @@ required-features = ["driver-catalog", "sqlx"]
 name = "deadpool_shared_cache_dirty_drop_e2e_test"
 required-features = ["sqlx-deadpool"]
 
+# JDBC Driver/DriverManager SPI adapter 验收：SqlxDriver 实现 canonical
+# Driver，Manager 6 行经生产注册表驱动真实 SQLite 连接。
+[[test]]
+name = "sqlx_driver_impl_test"
+required-features = ["sqlx"]
+
 [dependencies]
 async-trait.workspace = true
 base64.workspace = true
