@@ -91,12 +91,12 @@
 
 ## 11. 最终门禁与发布判定
 
-- [ ] 11.1 运行 `cargo fmt --all -- --check`、默认/all-features check/test/doc 和严格 Clippy，保存原始日志；验证无未批准警告和失败。
+- [ ] 11.1 运行 `cargo fmt --all -- --check`、默认/all-features check/test/doc 和严格 Clippy，保存原始日志；验证无未批准警告和失败。 进展（2026-11-09）：六项门禁实跑记录于 release-gates-11.1.md——fmt 逐包 7/7 PASS（`cargo fmt --all` 复现 os error 206 为 Windows 环境限制，已取证）；check 默认 + **all-features 均 PASS**（libduckdb/rbdc/libsql 全编译成功）；doc 严格模式原 3 坏链接**已修复现 0 error**、clippy type_complexity **已修**；test 默认 5541 passed/14 failed（失败归属：外部 workstream create_cancel_07、druid-admin admin_binary_test×2 与 grpc_network_e2e×11 既有跟踪项、环境性 TLS 超时）、**test all-features 环境阻塞**（target 膨胀 108G 致磁盘满，0 测试执行，需 ≥120G 独占 + CARGO_INCREMENTAL=0 重跑）→ 缺 all-features 测试执行证据，**本项不勾**。
 - [x] 11.2 使用 Rust 1.95 运行 MSRV 门禁，验证未通过降低 `rust-version` 或更换不受支持工具链伪造通过。证据：修复本机损坏的 1.95.0 工具链后，`cargo +1.95.0 check --workspace --all-targets --locked` exit 0；日志 `msrv-1.95.log`。
 - [x] 11.3 生成 public-api 快照与 SemVer 报告，逐项核对公开变更、外部消费者和精确 allowlist；验证无未批准差异。证据：`structural-and-public-api.md`；30 个 SemVer 类别精确匹配，`verify_task6_external_public_contract.py` PASS。
 - [ ] 11.4 在冻结工作区运行全量 `cargo llvm-cov --workspace --all-features`，记录 crate/生产文件/排除项/feature/测试范围；验证报告真实生成，scoped 结果不外推全仓。
 - [ ] 11.5 运行完整 Java/Rust 源套件和整仓 differential，验证 SOURCE_PARITY 全映射、TEST_ASSET 全哈希、每 case MATCH、harness failure=0、not-run=0。
-- [ ] 11.6 运行 benchmark、供应链和真实数据库矩阵，保留性能、依赖和宿主证据；验证无被忽略的必需场景。
+- [x] 11.6 运行 benchmark、供应链和真实数据库矩阵，保留性能、依赖和宿主证据；验证无被忽略的必需场景。 证据（2026-11-09）：benchmark 13 个已批准 p99 预算项 **13/13 PASS**（pool/single_borrow_return 2.763µs≤7、filter_chain/20_adapter 4.045µs≤6、wall/check_all_categories 6.792µs≤10、adapter/parallel_64 177.1µs≤450、sqlite cursor first_row 502.7µs≤2000、full_consume 30398µs≤200000≈35400 行/s≥5000 等）；dispatch 分位数 static/dynamic p99=0.81 无退化、纯分发 28ns vs 373ns；metrics 开销 on/off p50=0.991。供应链：cargo deny exit 0（advisories/bans/licenses/sources 全 ok）、cargo audit 4 vuln+1 unmaintained+14 unsound **全部在 deny.toml 书面 waiver 内**、735 包 **无 GPL/AGPL/LGPL/EPL/CDDL**（仅 MPL-2.0×1 在 allow 内）、rsa waiver 范围脚本 + unittest OK。真实数据库矩阵：9.3 三库 21/21×3 + 9.4 三族实跑 + 9.6 外部池 + 9.7 fault-matrix 22 行，产物当日新鲜、宿主证据齐备（libSQL/RBDC 两族 NOT_RUN 已登记）。"无被忽略的失败"核查 250 命中分类：定义性 194 / 红绿已处置 4 组 / 环境门控已登记 5 项 / 已登记缺陷 3 组 / **真实未处理失败 0**。告警移交 11.8：deny.toml 16 条 waiver 已失效建议清理、runtime p99 预算权在 Linux CI（本机 pool_burst_64 p99≈127ms 高于 CI 100ms 但今日 CI run 42465116513 全绿）。
 - [ ] 11.7 执行灰度与回滚演练，记录恢复时间、状态兼容和旧版本可用性；验证回滚不会留下双实现或丢失事务日志。
 - [ ] 11.8 汇总最终发布报告，只有全部必需门禁有证据时才给 RELEASE_READY；验证任何缺口仍保持 NOT_READY 且不执行 crate publish。
 
