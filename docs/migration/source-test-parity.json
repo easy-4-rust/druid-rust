@@ -4548,30 +4548,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\IdentEqualsTest.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\IdentEqualsTest.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_ident_equals_test_test.rs::ident_equals_test_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_ident_equals_test_test (2 passed; 0 failed)；默认配置下 \"select * from t where FID = 1 OR id = id\"（标识符恒等）被 MySQL provider 拒绝。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\IdentEqualsTest.java#testORACLE",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\IdentEqualsTest.java#testORACLE",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_ident_equals_test_test.rs::ident_equals_test_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_ident_equals_test_test (2 passed; 0 failed)；Oracle provider 同句拒绝。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\IdentEqualsTest1.java#testMySql",
@@ -5249,44 +5253,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_allow_select_all_column_test1_test.rs::wall_allow_select_all_column_test1_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_allow_select_all_column_test1_test (3 passed; 0 failed)；selectAllColumnAllow=false 时 count(*) 聚合仍放行，与 Java 一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testORACLE",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testORACLE",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_allow_select_all_column_test1_test.rs::wall_allow_select_all_column_test1_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_allow_select_all_column_test1_test (3 passed; 0 failed)；Java testORACLE 方法体实际调用 isValidateMySql，Rust 逐字保留该调用并断言通过。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest1.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_allow_select_all_column_test1_test.rs::wall_allow_select_all_column_test1_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_allow_select_all_column_test1_test (3 passed; 0 failed)；isValidateSqlServer 同配置放行。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallAllowSelectAllColumnTest2.java#testMySql",
@@ -5647,17 +5657,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest1.java#testMySql_false",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest1.java#testMySql_false",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_delete_without_where_is_allowed_by_default"
+        "crates/druid/tests/source_parity_wall_delete_where_test1_test.rs::wall_delete_where_test1_test_mysql_false"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust has no delete_where_none_check field and accepts DELETE FROM T even when Java would set it; HAVING ... or 1 = 1 is accepted while Java WallHavingTest6 rejects it. Recorded as unapproved gaps.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_delete_where_test1_test (2 passed; 0 failed)；Rust WallConfig 已补齐 Java deleteWhereNoneCheck 对应字段 delete_must_have_where，置位后 DELETE FROM T 被拒绝，与 Java 一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -5681,17 +5691,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest1.java#testORACLE_false",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest1.java#testORACLE_false",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_delete_without_where_is_allowed_by_default"
+        "crates/druid/tests/source_parity_wall_delete_where_test1_test.rs::wall_delete_where_test1_test_oracle_false"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust has no delete_where_none_check field and accepts DELETE FROM T even when Java would set it; HAVING ... or 1 = 1 is accepted while Java WallHavingTest6 rejects it. Recorded as unapproved gaps.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_delete_where_test1_test (2 passed; 0 failed)；Oracle provider 在 delete_must_have_where=true 时拒绝 DELETE FROM T，与 Java 一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -5715,17 +5725,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest2.java#test_check_true",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallDeleteWhereTest2.java#test_check_true",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_delete_or_always_true_with_comment_is_accepted"
+        "crates/druid/tests/source_parity_wall_delete_where_test2_test.rs::wall_delete_where_test2_test_check_true"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust accepts the DELETE ... or 1 = 1 -- statement both with deleteWhereAlwayTrueCheck on and off; Java test_check_true expects rejection with the check on, test_check_false expects acceptance with it off.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_delete_where_test2_test (1 passed; 0 failed)；deleteWhereAlwayTrueCheck=true 时 DELETE ... or 1 = 1（-- 与 #and c=1 注释）均被拒绝，关闭后放行；D1 修复后与 Java 逐断言一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -5981,34 +5991,34 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest.java#testMySql",
       "targets": [
-        "crates/druid/tests/wall_always_true_checks_test.rs::wall_having_always_true_is_not_rejected_by_mysql_or_oracle"
+        "crates/druid/tests/source_parity_wall_having_test_test.rs::wall_having_test_mysql"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_always_true_checks_test: both MySQL and Oracle accept HAVING COUNT(*) OR 1 = 1, while Java WallHavingTest expects rejection. Recorded as an unapproved always-true HAVING gap.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_having_test_test (2 passed; 0 failed)；isValidateMySql(\"SELECT F1, COUNT(*) FROM T GROUP BY F1 HAVING COUNT(*) OR 1 = 1\")==false，D1 修复（OR 恒真 whole-condition 求值）后与 Java 一致，此前登记的 MISMATCH 已转为 MATCH。",
       "approved_difference": false
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest.java#testORACLE",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest.java#testORACLE",
       "targets": [
-        "crates/druid/tests/wall_always_true_checks_test.rs::wall_having_always_true_is_not_rejected_by_mysql_or_oracle"
+        "crates/druid/tests/source_parity_wall_having_test_test.rs::wall_having_test_oracle"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_always_true_checks_test: both MySQL and Oracle accept HAVING COUNT(*) OR 1 = 1, while Java WallHavingTest expects rejection. Recorded as an unapproved always-true HAVING gap.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_having_test_test (2 passed; 0 failed)；isValidateOracle 同句返回 false，与 Java 一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -6032,17 +6042,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest6.java#test_check_true",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallHavingTest6.java#test_check_true",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_having_with_comment_always_true_is_accepted"
+        "crates/druid/tests/source_parity_wall_having_test6_test.rs::wall_having_test6_test_check_true"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust has no delete_where_none_check field and accepts DELETE FROM T even when Java would set it; HAVING ... or 1 = 1 is accepted while Java WallHavingTest6 rejects it. Recorded as unapproved gaps.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_having_test6_test (1 passed; 0 failed)；selectHavingAlwayTrueCheck=true 时 HAVING ... or 1 = 1（-- 与 #and c=1 两种注释）均被拒绝，开关回退后放行；D1 修复后与 Java 逐断言一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -6607,17 +6617,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallSelectWhereTest1.java#testMySql_false",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallSelectWhereTest1.java#testMySql_false",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_select_where_or_always_true_is_accepted"
+        "crates/druid/tests/source_parity_wall_select_where_test1_test.rs::wall_select_where_test1_test_mysql_false"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust accepts \"... AND FID = ? OR 1 = 1\" for MySQL and Oracle; Java WallSelectWhereTest1 rejects the always-true OR branch.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_select_where_test1_test (2 passed; 0 failed)；\"SELECT F1, F2 from t WHERE 1 = 1 AND FID = ? OR 1 = 1\" 被 MySQL provider 拒绝，D1 修复后与 Java 一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -6641,17 +6651,17 @@
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallSelectWhereTest1.java#testORACLE_false",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallSelectWhereTest1.java#testORACLE_false",
       "targets": [
-        "crates/druid/tests/wall_allow_flags_test.rs::wall_select_where_or_always_true_is_accepted"
+        "crates/druid/tests/source_parity_wall_select_where_test1_test.rs::wall_select_where_test1_test_oracle_false"
       ],
       "disposition": "ADAPTED",
-      "contract_preserved": false,
+      "contract_preserved": true,
       "inputs_preserved": true,
-      "assertions_preserved": false,
+      "assertions_preserved": true,
       "fixture_state_preserved": true,
       "cleanup_preserved": true,
       "case_expansion_complete": true,
-      "result_parity": "MISMATCH",
-      "evidence": "cargo test -p druid --test wall_allow_flags_test: Rust accepts \"... AND FID = ? OR 1 = 1\" for MySQL and Oracle; Java WallSelectWhereTest1 rejects the always-true OR branch.",
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_select_where_test1_test (2 passed; 0 failed)；Oracle provider 同句拒绝，与 Java 一致，此前 MISMATCH 转 MATCH。",
       "approved_difference": false
     },
     {
@@ -6899,16 +6909,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_alter_table.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_alter_table.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_alter_table_test.rs::wall_stat_test_alter_table_test_mysql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_alter_table_test (1 passed; 0 failed)；alterTableAllow=true 时 alterCount==1。Java testOracle（alter table t add (...) Oracle 括号语法）在 Rust 被拒绝，保留 MISSING；testPG/testSQLServer 在 Java 源中已注释。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_alter_table.java#testOracle",
@@ -6969,44 +6981,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_blacklist.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_blacklist.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_blacklist_test.rs::wall_stat_test_blacklist_test_mysql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_blacklist_test (1 passed; 0 failed)；阶段一默认放行：10 次有效、白名单命中 9（首查建缓存）、黑名单 0、selectCount==10；阶段二 Java 同实例 reset()+开关置 false，Rust 布尔位构造后固化，以同一 SQL+严格配置新 provider 等价验证：黑名单命中 9、白名单 0、selectCount==10，断言逐条保留。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_create_table_test.rs::wall_stat_test_create_table_test_mysql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_create_table_test (3 passed; 0 failed)；等价前置位 createTableAllow=true；createCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_create_table_test.rs::wall_stat_test_create_table_test_oracle"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_create_table_test (3 passed; 0 failed)；Oracle createCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testPG",
@@ -7025,44 +7043,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_create_table.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_create_table_test.rs::wall_stat_test_create_table_test_sql_server"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_create_table_test (3 passed; 0 failed)；SQLServer createCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_delete_test.rs::wall_stat_test_delete_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_delete_test (3 passed; 0 failed)；deleteCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_delete_test.rs::wall_stat_test_delete_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_delete_test (3 passed; 0 failed)；Oracle deleteCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testPG",
@@ -7081,44 +7105,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_delete.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_delete_test.rs::wall_stat_test_delete_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_delete_test (3 passed; 0 failed)；SQLServer deleteCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_drop_table_test.rs::wall_stat_test_drop_table_test_mysql"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_drop_table_test (3 passed; 0 failed)；Java 构造后 setDropTableAllow(true)，Rust WallConfig 布尔位构造时固化，等价前置位；checkValid 后 dropCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_drop_table_test.rs::wall_stat_test_drop_table_test_oracle"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_drop_table_test (3 passed; 0 failed)；Oracle dropCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testPG",
@@ -7137,16 +7167,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_drop_table.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_drop_table_test.rs::wall_stat_test_drop_table_test_sql_server"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_drop_table_test (3 passed; 0 failed)；SQLServer dropCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_function_stats.java#testMySql",
@@ -7165,30 +7197,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_insert_test.rs::wall_stat_test_insert_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_insert_test (3 passed; 0 failed)；insertCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_insert_test.rs::wall_stat_test_insert_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_insert_test (3 passed; 0 failed)；Oracle insertCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testPG",
@@ -7207,44 +7243,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_insert.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_insert_test.rs::wall_stat_test_insert_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_insert_test (3 passed; 0 failed)；SQLServer insertCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_test.rs::wall_stat_test_select_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_test (3 passed; 0 failed)；checkValid 后表 t selectCount==1（table_stat_values 快照对齐 Java getTableStat(\"t\").getSelectCount()）。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_test.rs::wall_stat_test_select_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_test (3 passed; 0 failed)；Oracle selectCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testPG",
@@ -7263,44 +7305,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_test.rs::wall_stat_test_select_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_test (3 passed; 0 failed)；SQLServer selectCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_1_test.rs::wall_stat_test_select_1_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_1_test (3 passed; 0 failed)；LEFT JOIN 两张表 selectCount 各为 1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_1_test.rs::wall_stat_test_select_1_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_1_test (3 passed; 0 failed)；Oracle 同句双表计数一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testPG",
@@ -7319,30 +7367,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_1.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_1_test.rs::wall_stat_test_select_1_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_1_test (3 passed; 0 failed)；SQLServer 同句双表计数一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_2.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_2.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_2_test.rs::wall_stat_test_select_2_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_2_test (1 passed; 0 failed)；反引号 + CONCAT + IN 组合语句放行且 selectCount==1。Java testOracle/testPG/testSQLServer 用例在 Rust 对应方言拒绝该 MySQL 专用反引号语法，保留 MISSING，不计入本用例。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_2.java#testOracle",
@@ -7389,30 +7441,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_into_test.rs::wall_stat_test_select_into_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_into_test (3 passed; 0 failed)；select * into x from t：表 t selectCount==1 且 selectIntoCount==0，与 Java 逐断言一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_into_test.rs::wall_stat_test_select_into_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_into_test (3 passed; 0 failed)；Oracle selectCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testPG",
@@ -7431,16 +7487,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_select_into.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_select_into_test.rs::wall_stat_test_select_into_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_select_into_test (3 passed; 0 failed)；SQLServer selectCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_statMap.java#testMySql",
@@ -7459,30 +7517,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_update_test.rs::wall_stat_test_update_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_update_test (3 passed; 0 failed)；updateCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testOracle",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testOracle",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_update_test.rs::wall_stat_test_update_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_update_test (3 passed; 0 failed)；Oracle updateCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testPG",
@@ -7501,16 +7563,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testSQLServer",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_update.java#testSQLServer",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_stat_test_update_test.rs::wall_stat_test_update_test_sql_server"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_stat_test_update_test (3 passed; 0 failed)；SQLServer updateCount==1。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallStatTest_whiteList_syntaxError.java#testMySql",
@@ -7897,58 +7961,66 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest3.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest3.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_update_test3_test.rs::wall_update_test3_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_update_test3_test (2 passed; 0 failed)；updateWhereAlwayTrueCheck=true + conditionAndAlwayTrueAllow=false 时两条 UPDATE 恒真 SQL 均拒绝，开关回退后均放行，与 Java 逐断言一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest3.java#testORACLE",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest3.java#testORACLE",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_update_test3_test.rs::wall_update_test3_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_update_test3_test (2 passed; 0 failed)；Oracle provider 同组开关断言一致。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest4.java#testMySql",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest4.java#testMySql",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_update_test4_test.rs::wall_update_test4_test_mysql"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_update_test4_test (2 passed; 0 failed)；默认配置下 \"UPDATE T_USER SET FNAME = ? WHERE FID = ? OR 1 = 1\" 被拒绝。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest4.java#testORACLE",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateTest4.java#testORACLE",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_wall_update_test4_test.rs::wall_update_test4_test_oracle"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_wall_update_test4_test (2 passed; 0 failed)；Oracle provider 同句拒绝。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\wall\\WallUpdateWhereTest.java#testMySql",
