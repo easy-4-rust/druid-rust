@@ -1,0 +1,4 @@
+scenario	samples	warmup	os	arch	profile	cores	sample_interval_ms	p50_ns	p95_ns	p99_ns	mean_ns	throughput_ops_per_s
+metrics_off	6000	500	windows	x86_64	release	24	5	93200	157500	218500	106030	9431.3
+runtime_sampling_only	6000	500	windows	x86_64	release	24	5	91000	136800	170100	97702	10235.1
+metrics_on_full	6000	500	windows	x86_64	release	24	5	90500	138500	226800	95993	10417.3
