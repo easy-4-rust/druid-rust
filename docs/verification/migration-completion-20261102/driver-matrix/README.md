@@ -237,4 +237,70 @@ DRUID_LIBSQL_MATRIX_URL=libsql://<your-db>.turso.io DRUID_LIBSQL_MATRIX_TOKEN=<t
 
 本章节只登记实测事实：toasty-sqlite / duckdb / rqlite-http × windows/x86_64 平台
 的行为证据。单平台、单产品通过不外推；libSQL 与 RBDC 保持 NOT_RUN，不晋升；
-supportStatus 晋升由 9.8 按可复核产物统一处理。
+supportStatus 晋升由 9.8 按可复核产物统一处理（已完成，见下节与本目录
+`driver-profile-promotion.md` 台账）。
+
+---
+
+# 9.8 profile 晋升执行结果（2026-11-08）
+
+对应任务：`openspec/changes/migration-completion-roadmap/tasks.md` 9.8。
+逐 profile 台账（80 条 × 判据 × 产物引用 × 结论）：
+`docs/verification/migration-completion-20261102/driver-profile-promotion.md`。
+
+## 执行结果：晋升 0 条，80 条全部保持原状态
+
+- 基线（9.1）：declared 46 / experimental 34 / verified 0 / certified 0，
+  `supported_count() = 0`。
+- 9.8 复查（`driver-profiles-baseline-9.8-recheck.tsv`，由
+  `cargo run -p druid-test --bin driver_profile_baseline` 实跑生成）：
+  `profiles=80 declared=46 experimental=34 supported=0`，与基线逐条一致。
+- `database-drivers.manifest.json` 未改动；openspec、账本、api、tests 均未触碰。
+
+## 晋升判据核对（为何三库 + duckdb + rqlite 也不晋升）
+
+代码状态机（`crates/druid-wrapper/src/driver/`）对 `verified`/`certified` 的硬性
+合同——`driver_verification_evidence.rs::validates_support_contract` +
+`driver_verification_run.rs::validates` + `driver_manifest.rs::validate_profile_contract`：
+
+1. platforms 必须覆盖 linux + macOS + windows；
+2. runs 必须覆盖 5 个编译 target（x86_64/aarch64 linux、x86_64/aarch64 darwin、
+   x86_64 windows-msvc）× 2 个 rust 工具链（"1.95"/"default"）≥ 10 次运行；
+3. 每次运行 13 项 canonical contract_checks + 40–64 hex source_revision +
+   `https://`/`file:`/`urn:` evidence_ref + RFC 3339 passed_at；
+4. 证据缺失或无效时 `DriverManifest::builtin()` 直接 `InvalidManifest`（防伪：
+   不允许「部分证据的 verified」存在）。
+
+本目录全部产物均为 **windows/x86_64 单平台**实测（spec「支持数量和平台范围保持
+真实」Scenario：仅在单平台验证 ⇒ 只能声明该具体边界）。9.1 基线约束同步规定
+「目录存在、工厂实现、SQLite 路由或**单一平台测试都不能晋升 supportStatus**」。
+因此：三库 sqlx 不得升 verified（其余 4 平台/双工具链证据不存在，填写即伪造）；
+duckdb / rqlite 的 declared→experimental 依据同为单平台测试，受同一约束禁止；
+libSQL（turso）NOT_RUN、cloudflare-d1 无真实运行、41 个未实测 jdbc_agent profile
+维持 declared；31 个仅协议族依据的存量 experimental sqlx profile 不据此晋升也不
+回溯降级。
+
+## 未晋升原因分类（计数见台账 §四）
+
+| 原因类别 | 数量 |
+|---|---:|
+| 证据齐备但仅单平台（状态机 verified 需 5 target × 2 工具链 × 3 OS；粒度限制） | 3（sqlite / postgresql / mysql） |
+| 有单平台真实产物、declared→experimental 受同一粒度限制 | 2（duckdb / rqlite） |
+| 仅有目录/注册表/工厂或 NOT_RUN（spec 场景一；J3） | 43 |
+| 存量 experimental 无产品级运行产物（不回溯降级） | 31 |
+| 非 profile 实体（toasty-sqlite 无 manifest 条目，登记目录缺口） | 1 |
+| **合计** | **80** |
+
+## 粒度限制结论与建议
+
+`DriverSupportStatus` 为产品级单值枚举，不存在「verified（限 windows/x86_64 ×
+PostgreSQL 16.15 × sqlx）」的合法表达——平台维度只在 evidence 对象内部且被要求
+全量覆盖三平台后才有效。**在当前数据模型下，全部保持原状态是唯一诚实的执行
+结果**；已实测边界（平台/版本/能力/故障）以本目录 `*-env.json`、
+`*-real-results.tsv`、`fault-matrix/` 为规范落点。
+
+建议（不在 9.8 实施，不改数据结构）：在 manifest 增设逐平台
+`(profile, platform, product_version, provider)` 证据维度（可复用现有
+`DriverVerificationRun` 结构），使「该平台已验证」与「公开支持数量（仍只统计
+全平台 verified/certified）」两个口径分离；跨平台补证时以 CI 产物固化 evidence_ref；
+toasty-sqlite / rbdc 的目录纳入由独立目录变更提案决定。
