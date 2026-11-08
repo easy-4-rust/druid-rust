@@ -122,3 +122,16 @@ flowchart LR
 - 原始日志：`.agent-tmp/gate_111_logs/`（fmt ×8、check ×2、test ×3、doc ×2、clippy ×6）
 - 已清理：`D:/cargo-target/gate-111`（报告完成后删除，释放 ~109G）
 - 未修改任何源码、测试、Cargo.toml、openspec/**、账本、api/**
+
+## 附：门禁失败项的处置进展（2026-11-09 主会话）
+
+| 门禁项 | 原状态 | 处置 | 现状态 |
+|---|---|---|---|
+| doc `-D warnings`（3 处 broken intra-doc links） | FAIL | 已修：druid-rdbc dispatch/wall mod 与 druid-wrapper dispatch mod 的链接改纯代码标注（含 feature 门控说明） | **PASS（0 error）** |
+| Clippy `type_complexity` @ pool_filter_stat_high_risk_acceptance_test.rs | FAIL | 已修：抽出 `ObservedError` 类型别名 | **PASS** |
+| Clippy `needless_borrows_for_generic_args` @ dispatch_shared_contract_test.rs | FAIL | 复核为 sqlx-only feature 组合下已无该告警（CI 同款 all-features 口径待全量复跑确认） | 待全量复跑 |
+| Clippy `large_enum_variant` @ crates/druid/src/pool/connection_close_worker.rs | FAIL | **不属本 change**：该文件改动属外部 workstream `connection-creation-cancellation-safety`（工作树未提交），HEAD 无此告警 | 外部归属 |
+| test 默认 14 failed | FAIL | 分散：外部 workstream `create_cancel_07`、druid-admin `admin_binary_test`/`grpc_network_e2e`（既有跟踪项）、环境性 TLS 超时 | 待各自归属处置 |
+| test all-features 环境阻塞（磁盘满 108G） | BLOCKED | 需 ≥120G 独占空间 + `CARGO_INCREMENTAL=0` 重跑；本轮磁盘峰值已被占用 | 环境阻塞 |
+
+结论不变：**11.1 仍不可勾选**（all-features 测试执行证据缺失 + 剩余失败未全部归属清零）。
