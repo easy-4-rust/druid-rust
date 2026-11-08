@@ -482,17 +482,25 @@ async fn dbcp_factory_test_on_borrow_and_return_are_real_validation_switches() {
     .await
     .expect("build");
     let connection = source.get_connection().await.expect("borrow");
+    let before = factory.probe.executed_queries().len();
     drop(connection);
-    assert_eq!(
-        source.native_pool().state().discard_count,
-        1,
-        "D2 缺陷钉住：testOnReturn=true 时 Drop 归还未校验即丢弃"
+    // D2 修复后按 Java 语义：testOnReturn=true 时归还前执行 validationQuery，
+    // 通过则回池（不丢弃）——归还校验 SQL 真实下发。
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while std::time::Instant::now() < deadline
+        && factory.probe.executed_queries().len() <= before
+    {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(
+        factory.probe.executed_queries().len() > before,
+        "归还路径必须执行 validationQuery（DBCP testOnReturn），实测 {:?}",
+        factory.probe.executed_queries()
     );
     assert_eq!(
-        factory.probe.executed_queries().len(),
-        1,
-        "D2 佐证：归还路径未执行归还校验 SQL（probe 仅建连一次），实测 {:?}",
-        factory.probe.executed_queries()
+        source.native_pool().state().discard_count,
+        0,
+        "校验通过的连接必须回池而非丢弃"
     );
     source.close().await;
 }
@@ -942,14 +950,25 @@ async fn proxool_build_test_after_use_recycles_through_return_validation() {
     // 归还与回收记账异步收尾：close() 排空后再读终态。
     pool.close().await;
     let state = pool.wrapper_state();
+    // D2 修复后按 Java 语义：校验通过的连接归还回池并被复用，
+    // 物理连接不重建（create_count 保持 1）。
+    // Java 语义核心：校验通过的连接归还回池、不被丢弃。
+    assert_eq!(
+        state.discard_count, 0,
+        "校验通过的连接必须回池而非丢弃，实测 {}",
+        state.discard_count
+    );
     assert!(
-        state.close_count >= 2,
-        "两次借出/归还必须完成 close，实测 {}",
+        state.recycle_count >= 1,
+        "归还必须经回收路径回池（recycle_count>=1），实测 recycle={} close={}",
+        state.recycle_count,
         state.close_count
     );
+    // D2 修复后按 Java 语义：test-after-use=true 时归还前执行 house-keeping-test-sql，
+    // 通过则回池（不丢弃）。
     assert_eq!(
-        state.discard_count, 2,
-        "D2 缺陷钉住：test-after-use=true 时每次 Drop 归还均未校验即丢弃，实测 {}",
+        state.discard_count, 0,
+        "校验通过的连接必须回池而非丢弃，实测 {}",
         state.discard_count
     );
 }

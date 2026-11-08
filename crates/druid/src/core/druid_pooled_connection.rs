@@ -65,7 +65,9 @@ pub type StandardConnectionReturnCallback = Box<
 /// canonical [`druid_rdbc::connection::Connection`]。显式关闭和 `Drop` 都通过同一条
 /// 回收路径，并由 take-once 回调保证 driver connection 最多归还一次。显式异步关闭执行 Java
 /// `DruidDataSource#recycle` 的事务回滚、状态复位与 return validation；
-/// Drop 只复用无需异步复位的干净连接。
+/// Drop 复用无需异步复位的干净连接；`testOnReturn=true` 时 Drop/recycle 把
+/// 归还校验调度到运行时延迟任务（校验通过回池、失败丢弃），无运行时时按
+/// 校验失败分支保守丢弃。
 pub struct DruidPooledConnection {
     holder: Option<DruidConnectionHolder>,
     id: u64,

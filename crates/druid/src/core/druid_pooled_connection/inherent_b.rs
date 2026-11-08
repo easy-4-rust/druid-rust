@@ -276,13 +276,52 @@ impl DruidPooledConnection {
                             self.keep_underlying_transaction_isolation,
                         )
                         .unwrap_or(true)
-                    || self.standard_test_on_return
             })
         {
             holder.mark_discarded();
             return ConnectionRecycleDisposition::discard();
         }
+        // D2 修复（.agent-tmp/dbcp_45_findings.txt D2）：`testOnReturn=true`
+        // 时归还必须先校验，Java `DruidDataSource#recycle` 语义为校验通过
+        // putLast 回池、失败 discardConnection。此前这里把
+        // `standard_test_on_return` 当作同步丢弃条件，归还校验分支
+        // （prepare_standard_for_recycle）在标准 Drop/recycle 路径不可达，
+        // 造成"归还即丢弃"的连接风暴。Drop/recycle 是同步上下文而校验是
+        // async，因此把校验调度进运行时延迟任务；无法调度时按 Java 校验
+        // 失败分支保守丢弃，绝不把未校验连接静默放回空闲队列。
+        if self.standard_test_on_return {
+            if let Some(deferred) = self.defer_return_validation() {
+                return deferred;
+            }
+            if let Some(holder) = self.holder.as_mut() {
+                holder.mark_discarded();
+            }
+            return ConnectionRecycleDisposition::discard();
+        }
         ConnectionRecycleDisposition::Reusable
+    }
+
+    /// 把 `testOnReturn` 归还校验调度到运行时延迟任务（D2 修复路径）。
+    ///
+    /// 成功接管时消费 holder 与一次性归还回调，此后的 `recycle_once` 对本次
+    /// 租约成为空操作；延迟任务校验通过则经既有归还通道回池（active/idle/
+    /// recycle 记账保持原语义），失败则经既有丢弃通道销毁。当前线程不在
+    /// tokio 运行时内时返回 `None`，由调用方按校验失败分支保守丢弃。
+    ///
+    /// 对应 Java: `DruidDataSource#recycle` 的 testOnReturn 分支。
+    fn defer_return_validation(&mut self) -> Option<ConnectionRecycleDisposition> {
+        if tokio::runtime::Handle::try_current().is_err() {
+            return None;
+        }
+        let pool = self.native_return_validation.clone()?;
+        let holder = self.holder.take()?;
+        let return_connection = self.return_connection.take()?;
+        // 租约即告结束：此后 Drop/recycle_once 对已转移的 holder 不再重复处置。
+        self.lease_active.store(false, Ordering::Release);
+        self.recycled = true;
+        tokio::spawn(validate_holder_and_return(pool, holder, return_connection));
+        // holder 与回调已被消费；该返回值仅让 recycle_once 成为空操作。
+        Some(ConnectionRecycleDisposition::Reusable)
     }
 
     pub(crate) async fn prepare_for_recycle(&mut self) -> ConnectionRecycleDisposition {
@@ -589,4 +628,42 @@ impl DruidPooledConnection {
         };
         self.classify_result(result)
     }
+}
+
+/// 延迟归还校验任务：校验通过回池复用、失败走既有丢弃通道（D2 修复）。
+///
+/// 对应 Java: `DruidDataSource#recycle` 的 testOnReturn 分支
+/// （`validateConnection` → `putLast` / `discardConnection`）。校验口径与
+/// `prepare_standard_for_recycle` 一致：配置了
+/// `ValidConnectionChecker`/`validationQuery` 时执行池校验，否则回退标准
+/// 驱动 `is_valid`。回池与丢弃均经由一次性归还回调完成，连接的 active/
+/// idle/recycle/discard 记账与同步归还路径完全一致。
+///
+/// # Panics
+/// 不 panics：回调吞掉与否由池侧一次性语义保证；任务被运行时取消时 holder
+/// 随任务一起 drop，物理连接由驱动的 drop 语义兜底关闭。
+async fn validate_holder_and_return(
+    pool: Arc<crate::pool::PoolInner>,
+    mut holder: DruidConnectionHolder,
+    return_connection: DruidConnectionReturnCallback,
+) {
+    let validated = if pool.config.valid_connection_checker.is_some()
+        || pool.config.validation_query.is_some()
+    {
+        pool.test_holder_internal(&mut holder).await
+    } else {
+        // 未配置 checker/query 时仍执行标准驱动校验，与同步归还校验分支口径一致。
+        match holder.standard_connection_box_mut() {
+            Some(connection) => connection.is_valid(1).await.unwrap_or(false),
+            None => false,
+        }
+    };
+    let disposition = if validated {
+        holder.record_valid();
+        ConnectionRecycleDisposition::Reusable
+    } else {
+        holder.mark_discarded();
+        ConnectionRecycleDisposition::discard()
+    };
+    return_connection(holder, disposition);
 }
