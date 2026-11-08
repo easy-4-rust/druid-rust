@@ -123,6 +123,12 @@ required-features = ["sqlx-bb8"]
 name = "sqlx_deadpool_pool_test"
 required-features = ["sqlx-deadpool"]
 
+# 9.6：bb8/deadpool 外部池统一合同（own:* 原生行为 + canonical:* 统一行为），
+# 需要 bb8/deadpool 原生错误枚举与状态类型做精确变体断言（见 dev-dependencies）。
+[[test]]
+name = "bb8_deadpool_unified_contract_test"
+required-features = ["sqlx-bb8", "sqlx-deadpool"]
+
 [[test]]
 name = "sqlx_mysql_timestamp_session_contract_test"
 required-features = ["sqlx"]
@@ -286,6 +292,10 @@ uuid = { workspace = true, optional = true }
 [dev-dependencies]
 static_assertions = "1.1.0"
 tokio.workspace = true
+# 9.6 外部池统一合同：`bb8_deadpool_unified_contract_test` 需要原生
+# RunError/PoolError/Timeouts/Status 类型做 own:* 探针的精确变体断言。
+bb8 = { workspace = true }
+deadpool = { workspace = true }
 # 9.4 判定：RBDC 驱动族真实合同 NOT_RUN——rbdc-sqlite 因 libsqlite3-sys
 # links 冲突、rbdc-mysql 与 workspace rbdc 4.9.10 API 不兼容（见 features
 # 注释），因此不引入任何 rbdc 驱动 dev-dependency。
