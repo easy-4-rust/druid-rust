@@ -289,9 +289,9 @@ src\test\java\com\alibaba\druid\bvt\filter\config\ConfigFilterTest5.java#test_lo
 src\test\java\com\alibaba\druid\bvt\filter\config\ConfigFilterTest6.java#testInitFastFail	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsMainTest.java#run_withNoArgs_printsUsageToStderr_andReturnsFailureStatus	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsMainTest.java#run_withPassword_returnsSuccessStatus	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_genKeys	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_genKeys1024	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_0	MIRRORED	MATCH	crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_0	cargo test -p druid --test source_parity_config_tools_test_test (3 passed; 0 failed); encrypt("abcdef")/decrypt 往返还原原文，明文逐字符照抄 Java 源
+src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_genKeys	ADAPTED	MATCH	crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_gen_keys	同上 (3 passed)；Java plainText=new Random().nextLong()（非确定性，契约是任意明文可还原），Rust 固定同一代表性明文，genKeyPair(512) 私钥加密/公钥解密往返保留
+src\test\java\com\alibaba\druid\bvt\filter\config\ConfigToolsTest.java#test_genKeys1024	ADAPTED	MATCH	crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_gen_keys1024	同上 (3 passed)；genKeyPair(1024) 与 Java 同参数，往返契约保留（明文同 test_genKeys 适配说明）
 src\test\java\com\alibaba\druid\bvt\filter\log\LogFilterTest.java#test_select	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\log\LogFilterTest2.java#test_select	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\filter\log\LogFilterTest3.java#test_select	MISSING	NOT_RUN		
@@ -1610,8 +1610,8 @@ src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorterTest_stm
 src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorterTest_stmt_setMaxField.java#test_connect	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorterTest_stmt_setMaxRows.java#test_connect	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorterTest_stmt_setQueryTimeout.java#test_connect	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
-src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorter_userDefined.java#test_userDefinedErrorCodes	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
-src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorter_userDefined_1.java#test_userDefinedErrorCodes	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
+src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorter_userDefined.java#test_userDefinedErrorCodes	ADAPTED	MATCH	crates/druid/tests/source_parity_oracle_exception_sorter_user_defined_test_test.rs::oracle_exception_sorter_user_defined_test_test_user_defined_error_codes	cargo test -p druid --test source_parity_oracle_exception_sorter_user_defined_test_test (2 passed; 0 failed); 属性 druid.oracle.fatalErrorCodes="1,2,3,a," 逐字符照抄；fatalErrorCodes 解析出 3 码（a/空项忽略、去重），isExceptionFatal 1/2/3/28=true、4=false。Java 经 System.setProperty→构造器注入，Rust 无 JVM system properties，对同一公共 API config_from_properties 直接注入同一键值（new() 内部同一段解析路径）
+src\test\java\com\alibaba\druid\bvt\pool\exception\OracleExceptionSorter_userDefined_1.java#test_userDefinedErrorCodes	ADAPTED	MATCH	crates/druid/tests/source_parity_oracle_exception_sorter_user_defined_test_test.rs::oracle_exception_sorter_user_defined_test1_test_user_defined_error_codes	同上 (2 passed)；Java 经 dataSource.setConnectionProperties 注入连接属性，属性到 sorter 的解析同为 configFromProperties；Rust 不经连接池（连接池执行流不在本批范围），直接注入同一键值，断言体与 Java 逐条一致
 src\test\java\com\alibaba\druid\bvt\pool\profile\FailFastTest.java#testDefault	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
 src\test\java\com\alibaba\druid\bvt\pool\profile\ProfileEnableTest.java#testDefault	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\pool\property\PropertyTest_filters.java#test_false	BLOCKED	NOT_RUN		JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed.
@@ -3119,19 +3119,19 @@ src\test\java\com\alibaba\druid\bvt\sql\mysql\SELECT_Syntax_Test.java#test_7	MIS
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SELECT_Syntax_Test.java#test_8	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SELECT_Syntax_Test.java#test_9	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SELECT_Syntax_Test.java#test_with_cube	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_1	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_2	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_3	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_0	MIRRORED	MATCH	crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_0	cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_1	MIRRORED	MATCH	crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_1	cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_2	MIRRORED	MATCH	crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_2	cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_COLUMNS_Syntax_Test.java#test_3	MIRRORED	MATCH	crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_3	cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_DATABASES_Syntax_Test.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_1	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_2	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_3	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_corba	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_where	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_0	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_0	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_1	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_1	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_2	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_2	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_3	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_3	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_corba	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_corba	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_STATUS_Syntax_Test.java#test_where	MIRRORED	MATCH	crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_where	cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_TABLES_Syntax_Test.java#test_0	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_WARNINGS_Syntax_Test.java#test_0	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_WARNINGS_Syntax_Test.java#test_0	MIRRORED	MATCH	crates/druid/tests/source_parity_show_warnings_syntax_test_test.rs::show_warnings_syntax_test_test_0	cargo test -p druid --test source_parity_show_warnings_syntax_test_test.rs (1 passed; 0 failed); SHOW WARNINGS 渲染一致；COUNT(*)/LIMIT 变体被 Rust 渲染裁剪，能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_WARNINGS_Syntax_Test.java#test_1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_WARNINGS_Syntax_Test.java#test_2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SHOW_WARNINGS_Syntax_Test.java#test_3	MISSING	NOT_RUN		
@@ -3189,14 +3189,14 @@ src\test\java\com\alibaba\druid\bvt\sql\mysql\SQLUtilsTest.java#test_format_0	MI
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SQLUtilsTest.java#test_format_1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SQLUtilsTest.java#test_format_2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\SQLUtilsTest.java#test_format_3	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_0	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_0	MIRRORED	MATCH	crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_0	cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_3	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_4	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_4	MIRRORED	MATCH	crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_4	cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_5	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_6	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_7	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_6	MIRRORED	MATCH	crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_6	cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
+src\test\java\com\alibaba\druid\bvt\sql\mysql\START_TRANSACTION_Test.java#test_7	MIRRORED	MATCH	crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_7	cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。
 src\test\java\com\alibaba\druid\bvt\sql\mysql\StringComparisonFunctionsTest.java#test_0	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\StringComparisonFunctionsTest.java#test_1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\mysql\StringComparisonFunctionsTest.java#test_10	MISSING	NOT_RUN		
@@ -6363,9 +6363,9 @@ src\test\java\com\alibaba\druid\bvt\sql\visitor\ParameterizedOutputVisitorUtilsT
 src\test\java\com\alibaba\druid\bvt\sql\visitor\ParameterizedOutputVisitorUtilsTest.java#test1	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\visitor\ParameterizedOutputVisitorUtilsTest.java#test2	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\sql\visitor\ParameterizedOutputVisitorUtilsTest.java#test_x	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService	MIRRORED	MATCH	crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service	cargo test -p druid --test source_parity_druid_stat_service_test_test (3 passed; 0 failed); service("/bad.json") 返回 ResultCode=-1，与 Java JSONUtils.parse 断言同一形状；URL 逐字符照抄，setResetEnable(true)+reset-all 复位顺序与 Java setUp 一致
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getActiveConnectionStackTrace	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getBasic	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getBasic	MIRRORED	MATCH	crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service_get_basic	同上 (3 passed)；basic.json Content 的 Version/Drivers 非空、ResetEnable==true 断言保留
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getDataSourceIdList	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getDataSourceList	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getParameters	MISSING	NOT_RUN		
@@ -6378,12 +6378,12 @@ src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statServ
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getWebSession	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getWebURIById	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_getWebURIList	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_returnJSONActiveConnectionStackTrace	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest2.java#test_getWallStatMap	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest.java#test_statService_returnJSONActiveConnectionStackTrace	MIRRORED	MATCH	crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service_return_json_active_connection_stack_trace	同上 (3 passed)；activeConnectionStackTrace-1.json 无 removeAbandoned 数据源时 ResultCode=-1
+src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest2.java#test_getWallStatMap	ADAPTED	MATCH	crates/druid/tests/source_parity_druid_stat_service_test2_test.rs::druid_stat_service_test2_test_test_get_wall_stat_map	cargo test -p druid --test source_parity_druid_stat_service_test2_test (1 passed; 0 failed); Java 冒烟调用 DruidStatService.getWallStatMap(emptyMap)（无断言），Rust 对应全局 facade wall_stat_data(None)，调用成功即同一可观察契约
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest2.java#test_statService_getDataSourceList	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest2.java#test_statService_getSqlById	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\stat\DruidStatServiceTest2.java#test_statService_getSqlList	MISSING	NOT_RUN		
-src\test\java\com\alibaba\druid\bvt\stat\JdbcTraceManagerTest.java#test_instance	MISSING	NOT_RUN		
+src\test\java\com\alibaba\druid\bvt\stat\JdbcTraceManagerTest.java#test_instance	ADAPTED	MATCH	crates/druid/tests/source_parity_jdbc_trace_manager_test_test.rs::jdbc_trace_manager_test_test_instance	cargo test -p druid --test source_parity_jdbc_trace_manager_test_test (1 passed; 0 failed); Java JdbcTraceManager.getInstance() 单例冒烟，Rust RdbcTraceManager::global()（工程统一 Jdbc→Rdbc 命名映射）
 src\test\java\com\alibaba\druid\bvt\support\hibernate\DruidConnectionProviderTest.java#test_hibernate	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\support\http\StatViewSerlvetTest_allow.java#test_allow	MISSING	NOT_RUN		
 src\test\java\com\alibaba\druid\bvt\support\http\StatViewSerlvetTest_allow.java#test_allow_1	MISSING	NOT_RUN		

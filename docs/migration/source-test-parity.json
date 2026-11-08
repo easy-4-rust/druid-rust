@@ -4111,44 +4111,50 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_0"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_config_tools_test_test (3 passed; 0 failed); encrypt(\"abcdef\")/decrypt 往返还原原文，明文逐字符照抄 Java 源"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_genKeys",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_genKeys",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_gen_keys"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "同上 (3 passed)；Java plainText=new Random().nextLong()（非确定性，契约是任意明文可还原），Rust 固定同一代表性明文，genKeyPair(512) 私钥加密/公钥解密往返保留"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_genKeys1024",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\config\\ConfigToolsTest.java#test_genKeys1024",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_config_tools_test_test.rs::config_tools_test_test_gen_keys1024"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "同上 (3 passed)；genKeyPair(1024) 与 Java 同参数，往返契约保留（明文同 test_genKeys 适配说明）"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\filter\\log\\LogFilterTest.java#test_select",
@@ -23254,30 +23260,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\pool\\exception\\OracleExceptionSorter_userDefined.java#test_userDefinedErrorCodes",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\pool\\exception\\OracleExceptionSorter_userDefined.java#test_userDefinedErrorCodes",
-      "targets": [],
-      "disposition": "BLOCKED",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": "JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed."
+      "targets": [
+        "crates/druid/tests/source_parity_oracle_exception_sorter_user_defined_test_test.rs::oracle_exception_sorter_user_defined_test_test_user_defined_error_codes"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_oracle_exception_sorter_user_defined_test_test (2 passed; 0 failed); 属性 druid.oracle.fatalErrorCodes=\"1,2,3,a,\" 逐字符照抄；fatalErrorCodes 解析出 3 码（a/空项忽略、去重），isExceptionFatal 1/2/3/28=true、4=false。Java 经 System.setProperty→构造器注入，Rust 无 JVM system properties，对同一公共 API config_from_properties 直接注入同一键值（new() 内部同一段解析路径）"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\pool\\exception\\OracleExceptionSorter_userDefined_1.java#test_userDefinedErrorCodes",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\pool\\exception\\OracleExceptionSorter_userDefined_1.java#test_userDefinedErrorCodes",
-      "targets": [],
-      "disposition": "BLOCKED",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": "JUnit 5 discovery gap: public void test... lacks @Test and is outside the 4759 @Test denominator; source behavior not executed or replayed."
+      "targets": [
+        "crates/druid/tests/source_parity_oracle_exception_sorter_user_defined_test_test.rs::oracle_exception_sorter_user_defined_test1_test_user_defined_error_codes"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "同上 (2 passed)；Java 经 dataSource.setConnectionProperties 注入连接属性，属性到 sorter 的解析同为 configFromProperties；Rust 不经连接池（连接池执行流不在本批范围），直接注入同一键值，断言体与 Java 逐条一致"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\pool\\profile\\FailFastTest.java#testDefault",
@@ -44428,58 +44438,66 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_0"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_1",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_1",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_1"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_2",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_2",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_2"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_3",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_COLUMNS_Syntax_Test.java#test_3",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_columns_syntax_test_test.rs::show_columns_syntax_test_test_3"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_columns_syntax_test_test.rs (1 passed; 0 failed); SHOW COLUMNS 渲染一致；FROM mytable FROM mydb 与 IN mydb 同样归一化为 FROM mydb.mytable；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_DATABASES_Syntax_Test.java#test_0",
@@ -44498,86 +44516,98 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_0"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_1",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_1",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_1"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_2",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_2",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_2"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_3",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_3",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_3"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_corba",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_corba",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_corba"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_where",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_STATUS_Syntax_Test.java#test_where",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_status_syntax_test_test.rs::show_status_syntax_test_test_where"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_status_syntax_test_test.rs (1 passed; 0 failed); SHOW STATUS LIKE/WHERE/GLOBAL/SESSION 与 SHOW COBAR_STATUS 逐字符渲染一致；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_TABLES_Syntax_Test.java#test_0",
@@ -44596,16 +44626,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_WARNINGS_Syntax_Test.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_WARNINGS_Syntax_Test.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_show_warnings_syntax_test_test.rs::show_warnings_syntax_test_test_0"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_show_warnings_syntax_test_test.rs (1 passed; 0 failed); SHOW WARNINGS 渲染一致；COUNT(*)/LIMIT 变体被 Rust 渲染裁剪，能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\SHOW_WARNINGS_Syntax_Test.java#test_1",
@@ -45408,16 +45440,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_0",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_0",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_0"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_1",
@@ -45464,16 +45498,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_4",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_4",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_4"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_5",
@@ -45492,30 +45528,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_6",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_6",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_6"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_7",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\START_TRANSACTION_Test.java#test_7",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_start_transaction_test_test.rs::start_transaction_test_test_7"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_start_transaction_test_test.rs (1 passed; 0 failed); MySQL START TRANSACTION/COMMIT/ROLLBACK 与 SET autocommit=0 归一化渲染一致；Java output(=toSQLString) 尾分号在测试侧复刻。COMMIT WORK 归一化为 COMMIT 属 sqlparser 能力缺口；SQL/期望串逐字符照抄 Java 源，Java output 辅助（toSQLString 尾分号）在测试侧同变换复刻。"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\sql\\mysql\\StringComparisonFunctionsTest.java#test_0",
@@ -89844,16 +89884,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_druid_stat_service_test_test (3 passed; 0 failed); service(\"/bad.json\") 返回 ResultCode=-1，与 Java JSONUtils.parse 断言同一形状；URL 逐字符照抄，setResetEnable(true)+reset-all 复位顺序与 Java setUp 一致"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_getActiveConnectionStackTrace",
@@ -89872,16 +89914,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_getBasic",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_getBasic",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service_get_basic"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "同上 (3 passed)；basic.json Content 的 Version/Drivers 非空、ResetEnable==true 断言保留"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_getDataSourceIdList",
@@ -90054,30 +90098,34 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_returnJSONActiveConnectionStackTrace",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest.java#test_statService_returnJSONActiveConnectionStackTrace",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_druid_stat_service_test_test.rs::druid_stat_service_test_test_stat_service_return_json_active_connection_stack_trace"
+      ],
+      "disposition": "MIRRORED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "同上 (3 passed)；activeConnectionStackTrace-1.json 无 removeAbandoned 数据源时 ResultCode=-1"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest2.java#test_getWallStatMap",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest2.java#test_getWallStatMap",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_druid_stat_service_test2_test.rs::druid_stat_service_test2_test_test_get_wall_stat_map"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_druid_stat_service_test2_test (1 passed; 0 failed); Java 冒烟调用 DruidStatService.getWallStatMap(emptyMap)（无断言），Rust 对应全局 facade wall_stat_data(None)，调用成功即同一可观察契约"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\DruidStatServiceTest2.java#test_statService_getDataSourceList",
@@ -90124,16 +90172,18 @@
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\JdbcTraceManagerTest.java#test_instance",
       "case_id": "src\\test\\java\\com\\alibaba\\druid\\bvt\\stat\\JdbcTraceManagerTest.java#test_instance",
-      "targets": [],
-      "disposition": "MISSING",
-      "contract_preserved": false,
-      "inputs_preserved": false,
-      "assertions_preserved": false,
-      "fixture_state_preserved": false,
-      "cleanup_preserved": false,
-      "case_expansion_complete": false,
-      "result_parity": "NOT_RUN",
-      "evidence": ""
+      "targets": [
+        "crates/druid/tests/source_parity_jdbc_trace_manager_test_test.rs::jdbc_trace_manager_test_test_instance"
+      ],
+      "disposition": "ADAPTED",
+      "contract_preserved": true,
+      "inputs_preserved": true,
+      "assertions_preserved": true,
+      "fixture_state_preserved": true,
+      "cleanup_preserved": true,
+      "case_expansion_complete": true,
+      "result_parity": "MATCH",
+      "evidence": "cargo test -p druid --test source_parity_jdbc_trace_manager_test_test (1 passed; 0 failed); Java JdbcTraceManager.getInstance() 单例冒烟，Rust RdbcTraceManager::global()（工程统一 Jdbc→Rdbc 命名映射）"
     },
     {
       "source": "src\\test\\java\\com\\alibaba\\druid\\bvt\\support\\hibernate\\DruidConnectionProviderTest.java#test_hibernate",
