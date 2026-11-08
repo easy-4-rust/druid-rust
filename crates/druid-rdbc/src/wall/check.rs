@@ -364,6 +364,20 @@ impl Wall {
     }
 
     fn check_select(&self, select: &Select, v: &mut Vec<WallViolation>) {
+        // 对应 Java sqlserver 方言 `SQLExprParser#parseTop`：只消费
+        // `TOP n [PERCENT]`，无 `WITH TIES` 产生式——任何 `TOP ... WITH TIES`
+        // 输入在 Java 抛 ParserException，经 `WallProvider#checkInternal`
+        // （strictSyntaxCheck 默认 true）变为 SyntaxErrorViolation →
+        // checkValid=false。sqlparser 比 Java 宽（直接解析成功），此处按
+        // Java 合同补齐拒绝，防止 wall 对 Java 拒绝的输入放行（缺陷 D7，
+        // live 探针：`TOP 5 [PERCENT] WITH TIES` / `TOP (5) WITH TIES` 均
+        // ParserException；`TOP 10` / `TOP 10 PERCENT` 正常放行）。
+        if select.top.as_ref().is_some_and(|top| top.with_ties) {
+            Self::push_unique(
+                v,
+                WallViolation::SyntaxError("not supported. TOP ... WITH TIES".to_owned()),
+            );
+        }
         if !self.config.select_all_column_allow
             && select.projection.iter().any(|item| {
                 matches!(

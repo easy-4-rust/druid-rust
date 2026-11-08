@@ -1544,12 +1544,10 @@ async fn pfs7_concurrent_stat_accumulation_is_exact() {
 /// 慢 SQL 记账只存在于执行成功路径（`statement_executeAfter` →
 /// internalAfterStatementExecute 中 `millis >= slowSqlMillis` 分支）；错误路径
 /// `statement_executeErrorAfter` 不做任何慢 SQL 判定。
-/// 【IGNORED → PFS-41-DEF-001】Rust 采集器
-/// `record_sql_with_merge_and_slow_millis(_stat)` 在 ok=false 时仍按
-/// elapsed >= millis 递增 slow_sql_count，与 Java 成功路径才计慢的语义不符
-/// （缺陷详情见 `.agent-tmp/pfs_41_defects.txt`）。待产品修复后移除 ignore。
+/// 【FIXED → PFS-41-DEF-001】Rust 采集器 `record_sql_with_merge_and_slow_millis`
+/// 已按 ok 门控（2026-11-08 修复，证据见 `.agent-tmp/pfs_41_defects.txt`），
+/// 本用例解除 ignore 并作为回归锁。
 #[tokio::test]
-#[ignore = "PFS-41-DEF-001: 错误执行被计入 slow_sql_count，Java 仅在成功路径计慢"]
 async fn pfs7_slow_sql_threshold_boundary() {
     let collector = Arc::new(druid::stats::StatsCollector::new(
         "pfs-41-slow",

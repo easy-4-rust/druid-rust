@@ -5809,16 +5809,26 @@ impl<'a> Parser<'a> {
         {
             self.expect_keyword(Keyword::HASH)?;
             let columns = self.parse_parenthesized_identifiers()?;
-            let buckets = if self.parse_keyword(Keyword::BUCKETS) {
+            // 对应 Java StarRocksCreateTableParser：`BUCKETS LITERAL_INT` →
+            // setBuckets(n)，`BUCKETS AUTO` → setAutoBucket(true)，两者都
+            // 必须保留在 AST 中以防 round-trip 丢语义。
+            let mut buckets = None;
+            let mut auto_bucket = false;
+            if self.parse_keyword(Keyword::BUCKETS) {
                 let token = self.next_token();
                 match token.token {
-                    Token::Number(value, _) => value.parse::<u64>().ok(),
-                    _ => None,
+                    Token::Number(value, _) => buckets = value.parse::<u64>().ok(),
+                    Token::Word(ref word) if word.keyword == Keyword::AUTO => {
+                        auto_bucket = true;
+                    }
+                    _ => {}
                 }
-            } else {
-                None
-            };
-            Some(DorisDistribution { columns, buckets })
+            }
+            Some(DorisDistribution {
+                columns,
+                buckets,
+                auto_bucket,
+            })
         } else {
             None
         };

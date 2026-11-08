@@ -46,7 +46,8 @@ doris 的 wall 列：Java 1.2.28 **没有** Doris WallProvider（wall 包内无�
 | parse | 51 | 1 | 2 | 1 | — |
 | format | 8 | — | 3 | — | 44 |
 | parameterize | 16 | — | — | 2 | 37 |
-| wall | 47 | — | — | — | 8 |
+| wall（修复前） | 47 | — | — | — | 8 |
+| wall（D1/D7 修复后，见 §10） | **53** | — | — | — | **2** |
 
 - parse MATCH 判据是**错误合同方向**（成功/失败）与语句数量一致；Java Druid AST 与 sqlparser AST 平台不同，语句类型名不参与比对（`StarRocksCreateTableStatement` vs sqlparser `CreateTable` 属预期平台差）。
 - format 44 例 DIFFERENT 的主因是 **pretty 布局族差**：Java 换行+制表符缩进（如 `CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\n…`），Rust sqlparser 单行回写。这是结构性不可比，如实计 DIFFERENT，未硬凑 MATCH。
@@ -80,14 +81,14 @@ doris 的 wall 列：Java 1.2.28 **没有** Doris WallProvider（wall 包内无�
 
 反向（Java 接受 Rust 拒绝）同样如实登记，未把 Rust 失败当通过。
 
-## 6. wall 列 8 例 DIFFERENT 明细
+## 6. wall 列 8 例 DIFFERENT 明细（修复前）
 
 | case | Java | Rust | 根因 | 登记 |
 |---|---|---|---|---|
-| mysql/oracle/pg/mssql/db2 `_wall_always_true` | false | true | Rust 五方言 wall 均未命中 `x OR 常量恒真`（`AlwaysTrueCondition` 变体存在但未触发） | D1 |
-| oracle_merge | true | false | Rust Oracle wall `OperationNotAllowed("MERGE")` 过拦 | D2 |
-| oracle_connect_by | true | false | parse 失败→SyntaxError（根因 D5） | D5 |
-| mssql_top_percent_ties | false | true | Java parse 失败→SyntaxError；Rust parse 成功放行（D7） | D7 |
+| mysql/oracle/pg/mssql/db2 `_wall_always_true` | false | true | Rust 五方言 wall 均未命中 `x OR 常量恒真`（`AlwaysTrueCondition` 变体存在但未触发） | D1，**已修复（§10）** |
+| oracle_merge | true | false | Rust Oracle wall `OperationNotAllowed("MERGE")` 过拦 | D2，未修 |
+| oracle_connect_by | true | false | parse 失败→SyntaxError（根因 D5） | D5，未修 |
+| mssql_top_percent_ties | false | true | Java parse 失败→SyntaxError；Rust parse 成功放行（D7） | D7，**已修复（§10）** |
 
 47 例 wall MATCH 中 5 例（doris create 系）双侧同为 false，但机制同族（MySQL 族解析失败/违规），方向一致计 MATCH。
 
@@ -113,7 +114,41 @@ doris 的 wall 列：Java 1.2.28 **没有** Doris WallProvider（wall 包内无�
 
 ## 9. 剩余风险与后续动作
 
-1. D1/D7 是 wall 安全性缺口（漏检方向），建议在生产代码修复任务中优先处理；冻结矩阵会把修复后的状态变化显式暴露为测试失败，届时同步更新矩阵与本报告。
+1. D1/D7 是 wall 安全性缺口（漏检方向），建议在生产代码修复任务中优先处理；冻结矩阵会把修复后的状态变化显式暴露为测试失败，届时同步更新矩阵与本报告。—— **已完成，见 §10。**
 2. format 列 44 例 DIFFERENT 属 pretty 布局族差，如需进一步收敛需单独立规格（Java Druid pretty 布局 vs sqlparser Display 不是同一合同的两侧）。
 3. doris 方言（D5）若要达到 parse 列保真，需为 `dialect()` 增加 Doris（MySQL 族）与 Oracle（CONNECT BY 等）专属分支，属生产代码增量。
 4. Java 侧 `BUCKETS 0` 归一化与悬空 `BUCKETS` 静默吞除（双侧同病）已如实记录，供后续方言实现参考。
+
+## 10. 缺陷修复追记（2026-11-08，D1 / D3 / D7）
+
+登记缺陷中的 3 个 HIGH 已在生产代码修复，修复原则为「对照 Java 1.2.28 语义 + 最小侵入 + TDD 红绿」，全部证据见 `crates/druid/tests/registered_defect_fix_test.rs`（修复前 10 例 FAILED，修复后 14 例全绿）。D2/D4/D5/D6 保持"已登记，未修"。
+
+### 10.1 D1（HIGH，wall 恒真漏检）— 已修复
+
+- **Java 依据**：`WallVisitorUtils#checkSelect/checkHaving/checkDelete/checkUpdate` 的 whole-condition 路径——`Boolean.TRUE.equals(getConditionValue(...))` 即产生 `ErrorCode.ALWAYS_TRUE` 违规（默认 `selectWhereAlwayTrueCheck=true`）。`getConditionValue` 经 `getValue_or`（OR 任一成员为 TRUE 即整体 TRUE，短路）/`getValue_and`（任一 FALSE 即 FALSE）求值；`getValue(SQLBinaryOpExpr)` 对 **SQLName == SQLName 同名比较**直判（Equality/Like→TRUE，NotEqual/大于/小于系→FALSE）。Java 语证：`WallHavingTest`（`HAVING COUNT(*) OR 1 = 1` 双方言拒绝）、`WallSelectWhereTest1`（`1 = 1 AND FID = ? OR 1 = 1` 拒绝）、`WallDeleteWhereTest2`（`DELETE ... id = 0 or 1 = 1 --` 随 `deleteWhereAlwayTrueCheck` 开关）、`TAEWallTest#test_false`（`status = 1 OR 1=1` 拒绝）与 `#test_true`（`1=1 AND status = 1` 放行，防过拦）。
+- **修了什么**：`crates/druid-rdbc/src/wall/check/rules.rs`——`is_always_true` 从"仅直判布尔/相等字面量/AND"改为 whole-condition 常量求值 `const_bool_value(expr) == Some(true)`；`const_bool_value` 补齐 OR/AND 链语义（新增 `split_boolean_or`，对应 Java `SQLBinaryOpExpr#split`）、SQLName 同名比较与同名 LIKE。修复后 Rust 的判定树与 Java `getValue` 族在常量子集上一一对应（含"OR 首位恒真短路但 whole=TRUE 仍拒绝、AND 首位恒真放行"的 Java 原生行为）。
+- **红绿证据**：`d1_wall_rejects_or_always_true_across_all_five_dialects` 等 6 例修复前 FAILED（5 方言 wall 均 true），修复后 PASSED；4 个记录旧缺陷的 defect-freezing 测试（`wall_allow_flags_test`×3、`wall_always_true_checks_test`×1，注释自证"Java rejects; Rust accepts"）同步翻转为 Java 结论。
+- **矩阵变化**：`mysql/oracle/pg/mssql/db2_wall_always_true` 5 行 wall 列 **DIFFERENT → MATCH**。
+
+### 10.2 D7（HIGH，sqlparser 宽于 Java → wall 放行）— 已修复
+
+- **Java 依据**：`SQLExprParser#parseTop` 只消费 `TOP n [PERCENT]`，SQLServer 方言无 `WITH TIES` 产生式。live 探针（TopTiesProbe，druid-1.2.28.jar）：`TOP 5 PERCENT WITH TIES` / `TOP 5 WITH TIES` / `TOP (5) WITH TIES` 均 `ParserException("not supported … token IDENTIFIER a")` + `wall=false`；`TOP 10` / `TOP 10 PERCENT` 解析成功 + `wall=true`。
+- **修了什么**：`crates/druid-rdbc/src/wall/check.rs` `check_select` 增加 wall 预检——`Select.top.with_ties` 为真时按 Java 错误分类产出 `WallViolation::SyntaxError("not supported. TOP ... WITH TIES")`。**未改 sqlparser 上游解析面**（parse/parameterize 列维持 RUST_ONLY_OK，如实保留「sqlparser 宽于 Java」的解析合同差异，仅对齐 wall 判定）。
+- **红绿证据**：`d7_wall_rejects_top_percent_with_ties_like_java`（3 个 WITH TIES 变体）修复前 FAILED，修复后 PASSED；`d7_wall_still_allows_top_and_top_percent`（TOP n / TOP n PERCENT 防过拦）保持 PASSED。
+- **矩阵变化**：`mssql_top_percent_ties` wall 列 **DIFFERENT → MATCH**（其余三列不变）。
+
+### 10.3 D3（HIGH，Doris BUCKETS AUTO format 丢失）— 已修复
+
+- **Java 依据**：`StarRocksCreateTableParser` 对 `BUCKETS` 后的 `LITERAL_INT` → `setBuckets(n)`、标识符 `AUTO` → `setAutoBucket(true)`；`StarRocksOutputVisitor#printDistributedBy` 对 autoBucket 输出 ` BUCKETS AUTO`（否则 ` BUCKETS n`）。Java AST 保留语义、format 回写 `BUCKETS AUTO`。
+- **修了什么**：vendored sqlparser 最小扩展（Doris AST 已有 `DorisDistribution`，仅缺 AUTO 表示）——`DorisDistribution` 增加 `auto_bucket: bool`；parser 在 `BUCKETS` 后识别 `AUTO` 词（token 消费行为与原实现一致，无解析面变化）；`Display` 按 Java 输出次序回写（auto 优先）。修复后 **format 与 parameterize 同保同弃**（均保留 `BUCKETS AUTO`），消除"一个保留一个丢失"的自相矛盾；format 列该行状态维持 DIFFERENT（根因是 §3 所述 pretty 布局族差，非 AUTO 丢失）。
+- **红绿证据**：`d3_doris_format_preserves_buckets_auto` / `d3_doris_format_and_parameterize_agree_on_buckets_auto` 修复前 FAILED，修复后 PASSED；`d3_doris_format_still_preserves_numeric_buckets`（BUCKETS 10 防回归）保持 PASSED。
+- **矩阵变化**：无（该行状态不变，`BUCKETS AUTO` 语义保留是单元格值级修复）。
+
+### 10.4 冻结矩阵聚合变化与 live 重跑
+
+- **从 DIFFERENT 变为 MATCH 的行（共 6 行，全部在 wall 列）**：
+  `mysql_wall_always_true`、`oracle_wall_always_true`、`pg_wall_always_true`、`mssql_wall_always_true`、`db2_wall_always_true`（D1）、`mssql_top_percent_ties`（D7）。
+- wall 聚合计数：**47 MATCH / 8 DIFFERENT → 53 MATCH / 2 DIFFERENT**（55 例分母不变）。剩余 2 例 DIFFERENT 为 `oracle_merge`（D2 过拦，未修）与 `oracle_connect_by`（D5 方言缺口 parse 根因，未修）。其余三列（parse/format/parameterize）聚合不变。
+- live differential（`pinned_java_and_rust_compare_four_columns`，需冻结环境）已按更新后的 FROZEN_STATUSES 与聚合计数重跑通过；`docs/…/sql-differential/` 下 `comparison.tsv`、`java-results.tsv`、`rust-results.tsv`、`status-summary.tsv` 已替换为修复后批次（`java-results.tsv` 与 Java 值零变化——证明 Java oracle 未动，是 Rust 侧向 Java 结论收敛），原始修复前批次的 wall 关键行快照保留在 §6。
+- 回归面（2026-11-08 修复批次，`CARGO_TARGET_DIR=D:/cargo-target/defects-2`）：`cargo test -p druid` 278 个测试目标（排除并行任务占用的 `ha_dynamic_acceptance_test` / `connection_creation_cancellation_test` 两个 WIP 目标，其编译/断言失败与本缺陷修复无关、已用 stash 验证为预存状态）合计 **3200 passed**，仅 `stats_test::test_stats_collector_record_sql` 因编码了 PFS-41-DEF-001 的旧缺陷行为（失败执行计慢）而失败，已按 Java 语义同步修正为绿；`cargo test -p druid-rdbc` 全量 **1308 passed / 0 failed**；`cargo test -p druid --test registered_defect_fix_test --test sql_four_column_differential_test --test pool_filter_stat_high_risk_acceptance_test` 全绿（含解除 ignore 的 `pfs7_slow_sql_threshold_boundary`）。
+- fmt/clippy：本缺陷批次触碰的 13 个 .rs 文件 `rustfmt --check` 通过；`cargo clippy -p druid-rdbc --all-targets -- -D warnings -A clippy::pedantic` 通过；`cargo clippy -p druid` 仅在并行任务正在改写的 `pool/connection_close_worker.rs` 报 1 个既有告警（stash 验证与本批次无关），wall/stats/sqlparser 相关零告警。

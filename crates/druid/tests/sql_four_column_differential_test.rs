@@ -436,7 +436,9 @@ const FROZEN_STATUSES: &[(&str, [&str; 4])] = &[
     ),
     (
         "mysql_wall_always_true",
-        ["MATCH", "DIFFERENT", "DIFFERENT", "DIFFERENT"],
+        // D1 修复（2026-11-08）：OR 恒真 whole-condition 求值对齐 Java，
+        // wall 从 DIFFERENT 变为 MATCH。
+        ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"],
     ),
     ("mysql_wall_drop", ["MATCH", "MATCH", "MATCH", "MATCH"]),
     ("mysql_wall_truncate", ["MATCH", "MATCH", "MATCH", "MATCH"]),
@@ -478,7 +480,8 @@ const FROZEN_STATUSES: &[(&str, [&str; 4])] = &[
     ("oracle_rollup", ["MATCH", "DIFFERENT", "MATCH", "MATCH"]),
     (
         "oracle_wall_always_true",
-        ["MATCH", "DIFFERENT", "DIFFERENT", "DIFFERENT"],
+        // D1 修复（2026-11-08）：wall 从 DIFFERENT 变为 MATCH。
+        ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"],
     ),
     ("oracle_wall_drop", ["MATCH", "MATCH", "MATCH", "MATCH"]),
     (
@@ -496,13 +499,18 @@ const FROZEN_STATUSES: &[(&str, [&str; 4])] = &[
     ),
     (
         "pg_wall_always_true",
-        ["MATCH", "DIFFERENT", "DIFFERENT", "DIFFERENT"],
+        // D1 修复（2026-11-08）：wall 从 DIFFERENT 变为 MATCH。
+        ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"],
     ),
     ("pg_wall_drop", ["MATCH", "MATCH", "MATCH", "MATCH"]),
     ("mssql_top", ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"]),
     (
         "mssql_top_percent_ties",
-        ["RUST_ONLY_OK", "MATCH", "RUST_ONLY_OK", "DIFFERENT"],
+        // D7 修复（2026-11-08）：wall 对 `TOP n [PERCENT] WITH TIES` 按 Java
+        // sqlserver 解析合同拒绝，wall 列从 DIFFERENT 变为 MATCH；parse/
+        // parameterize 列维持 RUST_ONLY_OK（sqlparser 宽于 Java 的解析面，
+        // 修复范围限定在 wall 合同）。
+        ["RUST_ONLY_OK", "MATCH", "RUST_ONLY_OK", "MATCH"],
     ),
     (
         "mssql_bracket_ident",
@@ -519,7 +527,8 @@ const FROZEN_STATUSES: &[(&str, [&str; 4])] = &[
     ),
     (
         "mssql_wall_always_true",
-        ["MATCH", "DIFFERENT", "DIFFERENT", "DIFFERENT"],
+        // D1 修复（2026-11-08）：wall 从 DIFFERENT 变为 MATCH。
+        ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"],
     ),
     ("mssql_wall_drop", ["MATCH", "MATCH", "MATCH", "MATCH"]),
     (
@@ -532,7 +541,8 @@ const FROZEN_STATUSES: &[(&str, [&str; 4])] = &[
     ("db2_for_update", ["MATCH", "DIFFERENT", "MATCH", "MATCH"]),
     (
         "db2_wall_always_true",
-        ["MATCH", "DIFFERENT", "DIFFERENT", "DIFFERENT"],
+        // D1 修复（2026-11-08）：wall 从 DIFFERENT 变为 MATCH。
+        ["MATCH", "DIFFERENT", "DIFFERENT", "MATCH"],
     ),
     ("db2_wall_drop", ["MATCH", "MATCH", "MATCH", "MATCH"]),
     (
@@ -794,8 +804,12 @@ fn pinned_java_and_rust_compare_four_columns() {
         ("parameterize", "MATCH", 16),
         ("parameterize", "DIFFERENT", 37),
         ("parameterize", "RUST_ONLY_OK", 2),
-        ("wall", "MATCH", 47),
-        ("wall", "DIFFERENT", 8),
+        // D1/D7 修复（2026-11-08）：5 例 always-true 与 mssql_top_percent_ties
+        // 的 wall 列从 DIFFERENT 变为 MATCH（47→53 / 8→2）。剩余 DIFFERENT：
+        // oracle_merge（D2，wall 过拦，未修）与 oracle_connect_by（D5，
+        // GenericDialect 无 CONNECT BY 解析根因，未修）。
+        ("wall", "MATCH", 53),
+        ("wall", "DIFFERENT", 2),
     ];
     for (column, status, expected) in frozen_counts {
         let actual = counts

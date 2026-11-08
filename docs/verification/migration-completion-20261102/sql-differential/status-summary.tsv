@@ -9,5 +9,5 @@ parse	BOTH_ERR	1
 parse	JAVA_ONLY_OK	2
 parse	MATCH	51
 parse	RUST_ONLY_OK	1
-wall	DIFFERENT	8
-wall	MATCH	47
+wall	DIFFERENT	2
+wall	MATCH	53

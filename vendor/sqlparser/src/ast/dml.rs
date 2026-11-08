@@ -209,12 +209,25 @@ pub struct DorisDistribution {
     pub columns: Vec<Ident>,
     /// Optional bucket count.
     pub buckets: Option<u64>,
+    /// Doris/StarRocks `BUCKETS AUTO`：桶数交由系统自适应。
+    ///
+    /// 对应 Java `StarRocksCreateTableStatement#autoBucket`
+    /// （StarRocksCreateTableParser 解析 `BUCKETS AUTO` → setAutoBucket(true)）。
+    pub auto_bucket: bool,
 }
 
 impl Display for DorisDistribution {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "DISTRIBUTED BY HASH ({})", display_comma_separated(&self.columns))?;
-        if let Some(buckets) = self.buckets {
+        write!(
+            f,
+            "DISTRIBUTED BY HASH ({})",
+            display_comma_separated(&self.columns)
+        )?;
+        // 对应 Java StarRocksOutputVisitor#printDistributedBy：
+        // isAutoBucket() → ` BUCKETS AUTO`，否则 buckets>0 → ` BUCKETS n`。
+        if self.auto_bucket {
+            write!(f, " BUCKETS AUTO")?;
+        } else if let Some(buckets) = self.buckets {
             write!(f, " BUCKETS {buckets}")?;
         }
         Ok(())

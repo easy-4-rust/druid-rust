@@ -26,7 +26,7 @@ mysql_backtick_ident	wall	MATCH	mysql=true	mysql=true
 mysql_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 mysql_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
 mysql_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
-mysql_wall_always_true	wall	DIFFERENT	mysql=false	mysql=true
+mysql_wall_always_true	wall	MATCH	mysql=false	mysql=false
 mysql_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 mysql_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
 mysql_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
@@ -86,7 +86,7 @@ oracle_rollup	wall	MATCH	oracle=true	oracle=true
 oracle_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 oracle_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
 oracle_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
-oracle_wall_always_true	wall	DIFFERENT	oracle=false	oracle=true
+oracle_wall_always_true	wall	MATCH	oracle=false	oracle=false
 oracle_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 oracle_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
 oracle_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
@@ -122,7 +122,7 @@ pg_for_update_skip_locked	wall	MATCH	postgresql=true	postgresql=true
 pg_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 pg_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
 pg_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
-pg_wall_always_true	wall	DIFFERENT	postgresql=false	postgresql=true
+pg_wall_always_true	wall	MATCH	postgresql=false	postgresql=false
 pg_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 pg_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
 pg_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
@@ -134,7 +134,7 @@ mssql_top	wall	MATCH	sqlserver=true	sqlserver=true
 mssql_top_percent_ties	parse	RUST_ONLY_OK	parse_ok=false count=0	parse_ok=true count=1 err=
 mssql_top_percent_ties	format	MATCH	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a
 mssql_top_percent_ties	parameterize	RUST_ONLY_OK	ParserException: not supported. pos 32, line 1, column 32, token IDENTIFIER a	SELECT TOP ? PERCENT WITH TIES a FROM t ORDER BY a
-mssql_top_percent_ties	wall	DIFFERENT	sqlserver=false	sqlserver=true
+mssql_top_percent_ties	wall	MATCH	sqlserver=false	sqlserver=false
 mssql_bracket_ident	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 mssql_bracket_ident	format	DIFFERENT	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = 1	SELECT [name] FROM [dbo].[t] WHERE [id] = 1
 mssql_bracket_ident	parameterize	DIFFERENT	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = ?	SELECT [name] FROM [dbo].[t] WHERE [id] = ?
@@ -154,7 +154,7 @@ mssql_n_string	wall	MATCH	sqlserver=true	sqlserver=true
 mssql_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 mssql_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
 mssql_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
-mssql_wall_always_true	wall	DIFFERENT	sqlserver=false	sqlserver=true
+mssql_wall_always_true	wall	MATCH	sqlserver=false	sqlserver=false
 mssql_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 mssql_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
 mssql_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
@@ -182,7 +182,7 @@ db2_for_update	wall	MATCH	db2=true	db2=true
 db2_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 db2_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
 db2_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
-db2_wall_always_true	wall	DIFFERENT	db2=false	db2=true
+db2_wall_always_true	wall	MATCH	db2=false	db2=false
 db2_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
 db2_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
 db2_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
@@ -192,7 +192,7 @@ doris_create_buckets	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(
 doris_create_buckets	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nINTO 10 BUCKETS	CREATE TABLE t (k1 INT, v1 VARCHAR(?)) DISTRIBUTED BY HASH(k1) BUCKETS ?
 doris_create_buckets	wall	MATCH	mysql_fallback=false	mysql_fallback=false
 doris_create_buckets_auto	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
-doris_create_buckets_auto	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1) BUCKETS AUTO	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1)
+doris_create_buckets_auto	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1) BUCKETS AUTO	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1) BUCKETS AUTO
 doris_create_buckets_auto	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS AUTO
 doris_create_buckets_auto	wall	MATCH	mysql_fallback=false	mysql_fallback=false
 doris_create_dup_key	parse	JAVA_ONLY_OK	parse_ok=true count=1	parse_ok=false count=0 err=SQL parse error: sql parser error: Expected: end of statement, found: DUPLICATE at Line: 1, Column: 41

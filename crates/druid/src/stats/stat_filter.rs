@@ -498,7 +498,11 @@ impl AfterFilter for StatFilter {
         {
             sql_stat.record_execute_and_result_hold_time(elapsed);
         }
-        self.log_slow_sql(&effective_sql, elapsed);
+        // Java 慢 SQL 日志（handleSlowSql）只在成功路径触发；失败执行不做
+        // 慢 SQL 判定（PFS-41-DEF-001）。
+        if result.is_ok() {
+            self.log_slow_sql(&effective_sql, elapsed);
+        }
         let context = StatFilterContext::global();
         if let Ok(execution) = result {
             match ctx.operation {
@@ -565,7 +569,10 @@ impl AfterFilter for StatFilter {
                 .set_last_slow_parameters(Some(build_slow_parameters(params, prepared_parameters)));
         }
         sql_stat.record_execute_and_result_hold_time(elapsed);
-        self.log_slow_sql(&effective_sql, elapsed);
+        // Java 慢 SQL 日志只在成功路径触发（PFS-41-DEF-001）。
+        if result.is_ok() {
+            self.log_slow_sql(&effective_sql, elapsed);
+        }
         let global = StatFilterContext::global();
         // 普通 Statement 使用 batchSqlList 长度；PreparedStatement 在 Java 代理中
         // 该列表固定为空，因此 BatchExecContext 已按入口保留相同 statements 语义。

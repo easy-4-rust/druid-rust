@@ -89,10 +89,15 @@ impl RdbcDataSourceStat {
     ///
     /// 对应 Java：`StatFilter#createSqlStat`。普通 `StatFilter` 保存原 SQL，
     /// `MergeStatFilter` 才按参数化模板聚合。
+    ///
+    /// 慢 SQL 计数仅在执行成功时累计：Java `StatFilter` 的慢 SQL 判定块
+    /// （`millis >= slowSqlMillis → handleSlowSql`）位于成功路径
+    /// `internalAfterStatementExecute`，错误路径 `statementExecuteErrorAfter`
+    /// 不做任何慢 SQL 判定（PFS-41-DEF-001）。
     pub fn record_sql_with_merge(&self, sql: &str, elapsed: Duration, ok: bool, merge_sql: bool) {
         self.sql_merger
             .record_with_merge(sql, elapsed, ok, merge_sql);
-        if elapsed >= self.slow_sql_threshold {
+        if ok && elapsed >= self.slow_sql_threshold {
             self.slow_sql_count.fetch_add(1, Ordering::Relaxed);
             tracing::warn!(sql = %sql, elapsed_ms = elapsed.as_millis(), "slow SQL detected");
         }
@@ -120,6 +125,10 @@ impl RdbcDataSourceStat {
     }
 
     /// 记录 SQL 并返回本次命中的 SQL 统计对象。
+    ///
+    /// 慢 SQL 计数仅在 `ok=true`（执行成功）时累计，与 Java `StatFilter`
+    /// "成功路径才计慢"的语义一致（PFS-41-DEF-001）：失败执行无论耗时
+    /// 多长都只落 error 统计，不进入慢 SQL 观察面。
     pub fn record_sql_with_merge_and_slow_millis_stat(
         &self,
         sql: &str,
@@ -132,7 +141,7 @@ impl RdbcDataSourceStat {
             .sql_merger
             .record_with_merge_stat(sql, elapsed, ok, merge_sql);
         let elapsed_millis = i128::try_from(elapsed.as_millis()).unwrap_or(i128::MAX);
-        if elapsed_millis >= i128::from(slow_sql_millis) {
+        if ok && elapsed_millis >= i128::from(slow_sql_millis) {
             self.slow_sql_count.fetch_add(1, Ordering::Relaxed);
         }
         stat
