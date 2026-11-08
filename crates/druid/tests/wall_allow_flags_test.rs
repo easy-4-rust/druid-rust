@@ -145,11 +145,12 @@ fn wall_select_where_with_bound_condition_is_allowed_for_both_dialects() {
 }
 
 #[test]
-fn wall_select_where_or_always_true_is_accepted() {
+fn wall_select_where_or_always_true_is_rejected() {
     let sql = "SELECT F1, F2 from t WHERE 1 = 1 AND FID = ? OR 1 = 1";
-    // Java WallSelectWhereTest1 rejects this; current Rust accepts it.
-    assert!(WallUtils::is_validate_my_sql(sql).unwrap());
-    assert!(WallUtils::is_validate_oracle(sql).unwrap());
+    // Java WallSelectWhereTest1: isValidateMySql=false / isValidateOracle=false。
+    // D1 修复（OR 恒真 whole-condition 求值）后与 Java 一致。
+    assert!(!WallUtils::is_validate_my_sql(sql).unwrap());
+    assert!(!WallUtils::is_validate_oracle(sql).unwrap());
 }
 
 #[test]
@@ -168,14 +169,17 @@ fn wall_delete_without_where_is_allowed_by_default() {
 }
 
 #[test]
-fn wall_having_with_comment_always_true_is_accepted() {
+fn wall_having_with_comment_always_true_follows_having_check_toggle() {
     let sql = "SELECT region, SUM(population), SUM(area) FROM bbc GROUP BY region HAVING SUM(area)>1000000 or 1 = 1 --";
     let mut config = WallConfig::default();
     config.select_having_alway_true_check = true;
     config.condition_and_alway_true_allow = true;
     config.comment_allow = true;
-    assert!(WallUtils::is_validate_my_sql_with_config(sql, config.clone()).unwrap());
+    // Java WallHavingTest6#test_check_true: isValidateMySql=false。
+    // D1 修复（OR 恒真 whole-condition 求值）后与 Java 一致。
+    assert!(!WallUtils::is_validate_my_sql_with_config(sql, config.clone()).unwrap());
 
+    // Java WallHavingTest6#test_check_false: isValidateMySql=true。
     config.select_having_alway_true_check = false;
     assert!(WallUtils::is_validate_my_sql_with_config(sql, config).unwrap());
 }
@@ -190,14 +194,16 @@ fn wall_line_comment_is_rejected_by_default_for_three_dialects() {
 }
 
 #[test]
-fn wall_delete_or_always_true_with_comment_is_accepted() {
+fn wall_delete_or_always_true_with_comment_follows_delete_check_toggle() {
     let sql = "DELETE FROM T WHERE id = 0 or 1 = 1 --";
     let mut config = WallConfig::default();
     config.delete_where_alway_true_check = true;
     config.comment_allow = true;
-    // Java WallDeleteWhereTest2 rejects this when the always-true check is on.
-    assert!(WallUtils::is_validate_my_sql_with_config(sql, config.clone()).unwrap());
+    // Java WallDeleteWhereTest2#test_check_true: isValidateMySql=false。
+    // D1 修复（OR 恒真 whole-condition 求值）后与 Java 一致。
+    assert!(!WallUtils::is_validate_my_sql_with_config(sql, config.clone()).unwrap());
 
+    // Java WallDeleteWhereTest2#test_check_false: isValidateMySql=true。
     config.delete_where_alway_true_check = false;
     assert!(WallUtils::is_validate_my_sql_with_config(sql, config).unwrap());
 }

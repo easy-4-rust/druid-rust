@@ -4,11 +4,12 @@
 use druid::sql::{WallConfig, WallUtils};
 
 #[test]
-fn wall_having_always_true_is_not_rejected_by_mysql_or_oracle() {
+fn wall_having_always_true_is_rejected_by_mysql_and_oracle() {
     let sql = "SELECT F1, COUNT(*) FROM T GROUP BY F1 HAVING COUNT(*) OR 1 = 1";
-    // Java WallHavingTest expects rejection; current Rust provider accepts it.
-    assert!(WallUtils::is_validate_my_sql(sql).unwrap());
-    assert!(WallUtils::is_validate_oracle(sql).unwrap());
+    // Java WallHavingTest: isValidateMySql=false / isValidateOracle=false。
+    // D1 修复（OR 恒真 whole-condition 求值）后与 Java 一致。
+    assert!(!WallUtils::is_validate_my_sql(sql).unwrap());
+    assert!(!WallUtils::is_validate_oracle(sql).unwrap());
 }
 
 #[test]

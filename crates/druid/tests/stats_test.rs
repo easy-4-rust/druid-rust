@@ -110,7 +110,9 @@ fn test_sql_merger_get_stat_by_fingerprint() {
 fn test_stats_collector_record_sql() {
     let collector = StatsCollector::new("test", Duration::from_millis(100));
     collector.record_sql("SELECT 1", Duration::from_millis(10), true);
-    collector.record_sql("SELECT 1", Duration::from_millis(200), false); // slow
+    // Java StatFilter 仅在成功路径计慢（PFS-41-DEF-001 修复）：超阈值慢样本
+    // 改为成功执行；失败慢执行不得计入 slow_sql_count。
+    collector.record_sql("SELECT 1", Duration::from_millis(200), true); // slow
 
     assert_eq!(collector.connect_count(), 0);
     assert!(collector.slow_sql_count() >= 1, "should detect slow SQL");
