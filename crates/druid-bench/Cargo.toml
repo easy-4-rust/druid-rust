@@ -13,6 +13,8 @@ workspace = true
 [dependencies]
 druid         = { version = "0.0.0-design", path = "../druid" }
 druid-wrapper = { version = "0.0.0-design", path = "../druid-wrapper", default-features = false, features = ["driver-catalog", "sqlite", "sqlx"], optional = true }
+# 10.1：metrics 采集开销基准；default features 不含 client/server，无 gRPC 依赖。
+druid-metrics = { version = "0.0.0-design", path = "../druid-metrics", default-features = false }
 criterion     = { workspace = true }
 tokio         = { workspace = true }
 futures       = { workspace = true }
@@ -59,4 +61,9 @@ required-features = ["wrapper"]
 
 [[example]]
 name = "dispatch_latency_percentiles"
+required-features = ["wrapper"]
+
+# 10.1：metrics 采集对 SQL p50/p95/p99 影响的百分位报告。
+[[example]]
+name = "metrics_overhead_percentiles"
 required-features = ["wrapper"]
