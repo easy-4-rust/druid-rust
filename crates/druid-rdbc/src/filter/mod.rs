@@ -20,6 +20,7 @@ pub mod after_filter;
 pub mod before_filter;
 pub mod context;
 pub mod extended_filter;
+pub mod filter_chain_ops;
 pub mod filter_context;
 pub mod result_set_filter;
 pub mod result_set_filter_context;
@@ -37,6 +38,7 @@ pub use context::{
     StatementEventContext, StatementPropertyEvent,
 };
 pub use extended_filter::ExtendedFilter;
+pub use filter_chain_ops::FilterChainOps;
 pub use filter_context::FilterContext;
 pub use result_set_filter::ResultSetFilter;
 pub use result_set_filter_context::ResultSetFilterContext;

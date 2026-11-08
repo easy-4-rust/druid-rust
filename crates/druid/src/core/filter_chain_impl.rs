@@ -21,6 +21,7 @@ use std::time::{Duration, Instant};
 
 mod chain_a;
 mod chain_b;
+mod chain_ops;
 
 /// Filter storage and ordered dispatch.
 #[derive(Clone)]
@@ -161,14 +162,21 @@ impl<'a> ConnectionCloseFilterChain<'a> {
 }
 
 pub struct ConnectionOpenResult {
-    connection_info: ConnectionInfo,
+    connection_info: Option<ConnectionInfo>,
     connection_id: u64,
 }
 
 impl ConnectionOpenResult {
     pub(crate) const fn new(connection_info: ConnectionInfo, connection_id: u64) -> Self {
         Self {
-            connection_info,
+            connection_info: Some(connection_info),
+            connection_id,
+        }
+    }
+
+    pub(crate) const fn new_owned_by_pool(connection_id: u64) -> Self {
+        Self {
+            connection_info: None,
             connection_id,
         }
     }
@@ -179,7 +187,11 @@ impl ConnectionOpenResult {
     }
 
     pub(crate) fn into_parts(self) -> (ConnectionInfo, u64) {
-        (self.connection_info, self.connection_id)
+        (
+            self.connection_info
+                .expect("pool-owned connection result has no embedded ConnectionInfo"),
+            self.connection_id,
+        )
     }
 }
 
@@ -189,6 +201,7 @@ pub struct ConnectionOpenFilterChain<'a> {
     factory: &'a dyn ConnectionFactory,
     login_timeout_seconds: i32,
     next_connection_id: &'a mut (dyn FnMut() -> u64 + Send),
+    on_connection_created: Option<&'a mut (dyn FnMut(ConnectionInfo, u64) + Send)>,
 }
 
 impl<'a> ConnectionOpenFilterChain<'a> {
@@ -197,6 +210,7 @@ impl<'a> ConnectionOpenFilterChain<'a> {
         factory: &'a dyn ConnectionFactory,
         login_timeout_seconds: i32,
         next_connection_id: &'a mut (dyn FnMut() -> u64 + Send),
+        on_connection_created: Option<&'a mut (dyn FnMut(ConnectionInfo, u64) + Send)>,
     ) -> Self {
         Self {
             filters,
@@ -204,6 +218,7 @@ impl<'a> ConnectionOpenFilterChain<'a> {
             factory,
             login_timeout_seconds,
             next_connection_id,
+            on_connection_created,
         }
     }
 
@@ -227,10 +242,17 @@ impl<'a> ConnectionOpenFilterChain<'a> {
         } else {
             future.await?
         };
-        Ok(ConnectionOpenResult::new(
-            ConnectionInfo::connected(connection, started),
-            (self.next_connection_id)(),
-        ))
+        let connection_id = (self.next_connection_id)();
+        let connection_info = ConnectionInfo::connected(connection, started);
+        if let Some(on_connection_created) = self.on_connection_created.as_mut() {
+            // Transfer ownership before returning to any Filter implementation. A filter may
+            // await in its post-connect callback and its future may be cancelled before it
+            // returns ConnectionOpenResult to PoolInner.
+            (**on_connection_created)(connection_info, connection_id);
+            Ok(ConnectionOpenResult::new_owned_by_pool(connection_id))
+        } else {
+            Ok(ConnectionOpenResult::new(connection_info, connection_id))
+        }
     }
 }
 

@@ -25,6 +25,11 @@ pub use druid_rdbc::filter::{
     StatementEventContext, StatementPropertyEvent,
 };
 
+// ADR-CRATE-004 方案 B2 议题 1：chain 装配/调用合同（`FilterChainOps`）下沉
+// 内核；`FilterChainImpl` 经 `filter_chain_impl/chain_ops.rs` 实现该合同
+// （委托既有 inherent 方法，调用点零改动）。此处 re-export 保持产品侧可命名。
+pub use druid_rdbc::filter::FilterChainOps;
+
 #[async_trait::async_trait]
 pub trait BeforeFilter: Send + Sync {
     fn name(&self) -> &str;

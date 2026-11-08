@@ -280,6 +280,26 @@ impl FilterChainImpl {
             factory,
             login_timeout_seconds,
             next_connection_id,
+            None,
+        )
+        .connection_connect(properties)
+        .await
+    }
+
+    pub(crate) async fn connection_open_with_owner(
+        &self,
+        factory: &dyn ConnectionFactory,
+        properties: &mut HashMap<String, String>,
+        login_timeout_seconds: i32,
+        next_connection_id: &mut (dyn FnMut() -> u64 + Send),
+        on_connection_created: &mut (dyn FnMut(ConnectionInfo, u64) + Send),
+    ) -> Result<ConnectionOpenResult, DruidError> {
+        ConnectionOpenFilterChain::new(
+            &self.before,
+            factory,
+            login_timeout_seconds,
+            next_connection_id,
+            Some(on_connection_created),
         )
         .connection_connect(properties)
         .await
