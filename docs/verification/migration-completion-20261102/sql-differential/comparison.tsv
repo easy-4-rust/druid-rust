@@ -1,0 +1,221 @@
+case_id	column	status	java_value	rust_value
+mysql_select_basic	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_select_basic	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tAND name = 'abc'	SELECT * FROM t WHERE id = 1 AND name = 'abc'
+mysql_select_basic	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tAND name = ?	SELECT * FROM t WHERE id = ? AND name = ?
+mysql_select_basic	wall	MATCH	mysql=true	mysql=true
+mysql_select_limit	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_select_limit	format	DIFFERENT	SELECT id, name\nFROM users\nWHERE age > 18\nORDER BY id\nLIMIT 10	SELECT id, name FROM users WHERE age > 18 ORDER BY id LIMIT 10
+mysql_select_limit	parameterize	DIFFERENT	SELECT id, name\nFROM users\nWHERE age > ?\nORDER BY id\nLIMIT ?	SELECT id, name FROM users WHERE age > ? ORDER BY id LIMIT ?
+mysql_select_limit	wall	MATCH	mysql=true	mysql=true
+mysql_insert_multi	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_insert_multi	format	DIFFERENT	INSERT INTO t (a, b)\nVALUES (1, 'x'),\n\t(2, 'y')	INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y')
+mysql_insert_multi	parameterize	DIFFERENT	INSERT INTO t(a, b)\nVALUES (?, ?)	INSERT INTO t (a, b) VALUES (?, ?), (?, ?)
+mysql_insert_multi	wall	MATCH	mysql=true	mysql=true
+mysql_update	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_update	format	DIFFERENT	UPDATE t\nSET a = 2\nWHERE id = 1	UPDATE t SET a = 2 WHERE id = 1
+mysql_update	parameterize	DIFFERENT	UPDATE t\nSET a = ?\nWHERE id = ?	UPDATE t SET a = ? WHERE id = ?
+mysql_update	wall	MATCH	mysql=true	mysql=true
+mysql_delete	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_delete	format	DIFFERENT	DELETE FROM t\nWHERE id = 1	DELETE FROM t WHERE id = 1
+mysql_delete	parameterize	DIFFERENT	DELETE FROM t\nWHERE id = ?	DELETE FROM t WHERE id = ?
+mysql_delete	wall	MATCH	mysql=true	mysql=true
+mysql_backtick_ident	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_backtick_ident	format	DIFFERENT	SELECT `name`\nFROM `order`\nWHERE `id` = 1	SELECT `name` FROM `order` WHERE `id` = 1
+mysql_backtick_ident	parameterize	DIFFERENT	SELECT `name`\nFROM `order`\nWHERE `id` = ?	SELECT `name` FROM `order` WHERE `id` = ?
+mysql_backtick_ident	wall	MATCH	mysql=true	mysql=true
+mysql_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
+mysql_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
+mysql_wall_always_true	wall	DIFFERENT	mysql=false	mysql=true
+mysql_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
+mysql_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
+mysql_wall_drop	wall	MATCH	mysql=true	mysql=true
+mysql_wall_truncate	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_wall_truncate	format	MATCH	TRUNCATE TABLE t	TRUNCATE TABLE t
+mysql_wall_truncate	parameterize	MATCH	TRUNCATE TABLE t	TRUNCATE TABLE t
+mysql_wall_truncate	wall	MATCH	mysql=true	mysql=true
+mysql_wall_multi_stmt	parse	MATCH	parse_ok=true count=2	parse_ok=true count=2 err=
+mysql_wall_multi_stmt	format	DIFFERENT	SELECT 1;\n\nDROP TABLE t	SELECT 1;\nDROP TABLE t
+mysql_wall_multi_stmt	parameterize	DIFFERENT	SELECT ?;\nDROP TABLE t	SELECT ?; DROP TABLE t
+mysql_wall_multi_stmt	wall	MATCH	mysql=false	mysql=false
+mysql_wall_union_bypass	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_wall_union_bypass	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = -1\nUNION\nSELECT name\nFROM users	SELECT * FROM t WHERE id = -1 UNION SELECT name FROM users
+mysql_wall_union_bypass	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\nUNION\nSELECT name\nFROM users	SELECT * FROM t WHERE id = -? UNION SELECT name FROM users
+mysql_wall_union_bypass	wall	MATCH	mysql=true	mysql=true
+mysql_wall_exec_comment	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_wall_exec_comment	format	DIFFERENT	SELECT *\nFROM t/*! AND 1 = 1 */	SELECT * FROM t
+mysql_wall_exec_comment	parameterize	MATCH	SELECT * FROM t /*! AND 1 = 1 */	SELECT * FROM t /*! AND 1 = 1 */
+mysql_wall_exec_comment	wall	MATCH	mysql=false	mysql=false
+mysql_multi_stmt_format	parse	MATCH	parse_ok=true count=2	parse_ok=true count=2 err=
+mysql_multi_stmt_format	format	DIFFERENT	SELECT 1;\n\nSELECT 2	SELECT 1;\nSELECT 2
+mysql_multi_stmt_format	parameterize	DIFFERENT	SELECT ?;	SELECT ?; SELECT ?
+mysql_multi_stmt_format	wall	MATCH	mysql=false	mysql=false
+mysql_group_by_ordinal	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_group_by_ordinal	format	DIFFERENT	SELECT a, COUNT(*)\nFROM t\nGROUP BY 1	SELECT a, COUNT(*) FROM t GROUP BY 1
+mysql_group_by_ordinal	parameterize	DIFFERENT	SELECT a, COUNT(*) FROM t GROUP BY 1	SELECT a, COUNT(*) FROM t GROUP BY ?
+mysql_group_by_ordinal	wall	MATCH	mysql=true	mysql=true
+mysql_geometry_column	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mysql_geometry_column	format	DIFFERENT	CREATE TABLE t (\n\tg GEOMETRY\n) ENGINE = InnoDB	CREATE TABLE t (g GEOMETRY) ENGINE=InnoDB
+mysql_geometry_column	parameterize	DIFFERENT	CREATE TABLE t (\n\tg GEOMETRY\n) ENGINE = InnoDB	CREATE TABLE t (g GEOMETRY) ENGINE=InnoDB
+mysql_geometry_column	wall	MATCH	mysql=true	mysql=true
+oracle_rownum	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_rownum	format	DIFFERENT	SELECT *\nFROM t\nWHERE ROWNUM <= 10	SELECT * FROM t WHERE ROWNUM <= 10
+oracle_rownum	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE ROWNUM <= ?	SELECT * FROM t WHERE ROWNUM <= ?
+oracle_rownum	wall	MATCH	oracle=true	oracle=true
+oracle_dual	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_dual	format	DIFFERENT	SELECT SYSDATE\nFROM dual	SELECT sysdate FROM dual
+oracle_dual	parameterize	MATCH	SELECT sysdate FROM dual	SELECT sysdate FROM dual
+oracle_dual	wall	MATCH	oracle=true	oracle=true
+oracle_merge	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_merge	format	DIFFERENT	MERGE INTO a\nUSING b ON (a.id = b.id)\nWHEN MATCHED THEN UPDATE\nSET a.v = b.v	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v
+oracle_merge	parameterize	MATCH	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v
+oracle_merge	wall	DIFFERENT	oracle=true	oracle=false
+oracle_hint	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_hint	format	DIFFERENT	SELECT /*+ INDEX(t idx_t) */ *\nFROM t	SELECT * FROM t
+oracle_hint	parameterize	MATCH	SELECT /*+ INDEX(t idx_t) */ * FROM t	SELECT /*+ INDEX(t idx_t) */ * FROM t
+oracle_hint	wall	MATCH	oracle=true	oracle=true
+oracle_connect_by	parse	JAVA_ONLY_OK	parse_ok=true count=1	parse_ok=false count=0 err=SQL parse error: sql parser error: Expected: START, found: EOF
+oracle_connect_by	format	JAVA_ONLY_OK	SELECT LEVEL\nFROM dual\nCONNECT BY LEVEL <= 5	
+oracle_connect_by	parameterize	DIFFERENT	SELECT LEVEL\nFROM dual\nCONNECT BY LEVEL <= ?	SELECT LEVEL FROM dual CONNECT BY LEVEL <= ?
+oracle_connect_by	wall	DIFFERENT	oracle=true	oracle=false
+oracle_rollup	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_rollup	format	DIFFERENT	SELECT a, SUM(x)\nFROM t\nGROUP BY ROLLUP (a)	SELECT a, SUM(x) FROM t GROUP BY ROLLUP (a)
+oracle_rollup	parameterize	MATCH	SELECT a, SUM(x) FROM t GROUP BY ROLLUP(a)	SELECT a, SUM(x) FROM t GROUP BY ROLLUP(a)
+oracle_rollup	wall	MATCH	oracle=true	oracle=true
+oracle_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
+oracle_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
+oracle_wall_always_true	wall	DIFFERENT	oracle=false	oracle=true
+oracle_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+oracle_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
+oracle_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
+oracle_wall_drop	wall	MATCH	oracle=true	oracle=true
+pg_limit_offset	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_limit_offset	format	DIFFERENT	SELECT *\nFROM t\nLIMIT 10 OFFSET 5	SELECT * FROM t LIMIT 10 OFFSET 5
+pg_limit_offset	parameterize	DIFFERENT	SELECT *\nFROM t\nLIMIT ? OFFSET ?	SELECT * FROM t LIMIT ? OFFSET ?
+pg_limit_offset	wall	MATCH	postgresql=true	postgresql=true
+pg_returning	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_returning	format	DIFFERENT	INSERT INTO t (a)\nVALUES (1)\nRETURNING a	INSERT INTO t (a) VALUES (1) RETURNING a
+pg_returning	parameterize	DIFFERENT	INSERT INTO t (a)\nVALUES (?)\nRETURNING a	INSERT INTO t (a) VALUES (?) RETURNING a
+pg_returning	wall	MATCH	postgresql=true	postgresql=true
+pg_cast	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_cast	format	DIFFERENT	SELECT a::text\nFROM t	SELECT a::TEXT FROM t
+pg_cast	parameterize	MATCH	SELECT a::text FROM t	SELECT a::text FROM t
+pg_cast	wall	MATCH	postgresql=true	postgresql=true
+pg_cte	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_cte	format	DIFFERENT	WITH cte AS (\n\t\tSELECT 1 AS x\n\t)\nSELECT *\nFROM cte	WITH cte AS (SELECT 1 AS x) SELECT * FROM cte
+pg_cte	parameterize	DIFFERENT	WITH cte AS (\n\t\tSELECT ? AS x\n\t)\nSELECT *\nFROM cte	WITH cte AS (SELECT ? AS x) SELECT * FROM cte
+pg_cte	wall	MATCH	postgresql=true	postgresql=true
+pg_dollar_quote	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_dollar_quote	format	DIFFERENT	SELECT *\nFROM t\nWHERE a = $$abc$$	SELECT * FROM t WHERE a = $$abc$$
+pg_dollar_quote	parameterize	MATCH	SELECT * FROM t WHERE a = $$abc$$	SELECT * FROM t WHERE a = $$abc$$
+pg_dollar_quote	wall	MATCH	postgresql=true	postgresql=true
+pg_array	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_array	format	MATCH	SELECT ARRAY[1, 2, 3]	SELECT ARRAY[1, 2, 3]
+pg_array	parameterize	DIFFERENT	SELECT ARRAY[?, ?, ?]	SELECT ARRAY[1, 2, 3]
+pg_array	wall	MATCH	postgresql=true	postgresql=true
+pg_for_update_skip_locked	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_for_update_skip_locked	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\nFOR UPDATE SKIP LOCKED	SELECT * FROM t WHERE id = 1 FOR UPDATE SKIP LOCKED
+pg_for_update_skip_locked	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\nFOR UPDATE SKIP LOCKED	SELECT * FROM t WHERE id = ? FOR UPDATE SKIP LOCKED
+pg_for_update_skip_locked	wall	MATCH	postgresql=true	postgresql=true
+pg_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
+pg_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
+pg_wall_always_true	wall	DIFFERENT	postgresql=false	postgresql=true
+pg_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+pg_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
+pg_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
+pg_wall_drop	wall	MATCH	postgresql=true	postgresql=true
+mssql_top	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_top	format	DIFFERENT	SELECT TOP 10 *\nFROM t	SELECT TOP 10 * FROM t
+mssql_top	parameterize	DIFFERENT	SELECT TOP 10 * FROM t	SELECT TOP ? * FROM t
+mssql_top	wall	MATCH	sqlserver=true	sqlserver=true
+mssql_top_percent_ties	parse	RUST_ONLY_OK	parse_ok=false count=0	parse_ok=true count=1 err=
+mssql_top_percent_ties	format	MATCH	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a
+mssql_top_percent_ties	parameterize	RUST_ONLY_OK	ParserException: not supported. pos 32, line 1, column 32, token IDENTIFIER a	SELECT TOP ? PERCENT WITH TIES a FROM t ORDER BY a
+mssql_top_percent_ties	wall	DIFFERENT	sqlserver=false	sqlserver=true
+mssql_bracket_ident	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_bracket_ident	format	DIFFERENT	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = 1	SELECT [name] FROM [dbo].[t] WHERE [id] = 1
+mssql_bracket_ident	parameterize	DIFFERENT	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = ?	SELECT [name] FROM [dbo].[t] WHERE [id] = ?
+mssql_bracket_ident	wall	MATCH	sqlserver=true	sqlserver=true
+mssql_nolock	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_nolock	format	DIFFERENT	SELECT a\nFROM t WITH (NOLOCK)	SELECT a FROM t WITH (NOLOCK)
+mssql_nolock	parameterize	MATCH	SELECT a FROM t WITH (NOLOCK)	SELECT a FROM t WITH (NOLOCK)
+mssql_nolock	wall	MATCH	sqlserver=true	sqlserver=true
+mssql_cross_apply	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_cross_apply	format	DIFFERENT	SELECT *\nFROM t\n\tCROSS APPLY (\n\t\tSELECT TOP 1 x\n\t\tFROM u\n\t\tWHERE u.id = t.id\n\t) s	SELECT * FROM t CROSS APPLY (SELECT TOP 1 x FROM u WHERE u.id = t.id) AS s
+mssql_cross_apply	parameterize	DIFFERENT	SELECT * FROM t CROSS APPLY (SELECT TOP 1 x FROM u WHERE u.id = t.id) s	SELECT * FROM t CROSS APPLY (SELECT TOP ? x FROM u WHERE u.id = t.id) s
+mssql_cross_apply	wall	MATCH	sqlserver=true	sqlserver=true
+mssql_n_string	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_n_string	format	DIFFERENT	SELECT *\nFROM t\nWHERE a = N'abc'	SELECT * FROM t WHERE a = N'abc'
+mssql_n_string	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE a = ?	SELECT * FROM t WHERE a = ?
+mssql_n_string	wall	MATCH	sqlserver=true	sqlserver=true
+mssql_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
+mssql_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
+mssql_wall_always_true	wall	DIFFERENT	sqlserver=false	sqlserver=true
+mssql_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+mssql_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
+mssql_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
+mssql_wall_drop	wall	MATCH	sqlserver=true	sqlserver=true
+db2_fetch_first	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_fetch_first	format	DIFFERENT	SELECT *\nFROM t\nFETCH FIRST 10 ROWS ONLY	SELECT * FROM t FETCH FIRST 10 ROWS ONLY
+db2_fetch_first	parameterize	DIFFERENT	SELECT *\nFROM t\nFETCH FIRST ? ROWS ONLY	SELECT * FROM t FETCH FIRST ? ROWS ONLY
+db2_fetch_first	wall	MATCH	db2=true	db2=true
+db2_current_date	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_current_date	format	DIFFERENT	SELECT CURRENT DATE\nFROM sysibm.sysdummy1	SELECT CURRENT AS DATE FROM sysibm.sysdummy1
+db2_current_date	parameterize	MATCH	SELECT CURRENT DATE FROM sysibm.sysdummy1	SELECT CURRENT DATE FROM sysibm.sysdummy1
+db2_current_date	wall	MATCH	db2=true	db2=true
+db2_cte	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_cte	format	DIFFERENT	WITH cte (x) AS (\n\t\tSELECT 1\n\t\tFROM sysibm.sysdummy1\n\t)\nSELECT x\nFROM cte	WITH cte (x) AS (SELECT 1 FROM sysibm.sysdummy1) SELECT x FROM cte
+db2_cte	parameterize	DIFFERENT	WITH cte (x) AS (\n\t\tSELECT ?\n\t\tFROM sysibm.sysdummy1\n\t)\nSELECT x\nFROM cte	WITH cte (x) AS (SELECT ? FROM sysibm.sysdummy1) SELECT x FROM cte
+db2_cte	wall	MATCH	db2=true	db2=true
+db2_values	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_values	format	DIFFERENT	SELECT *\nFROM (VALUES (1, 'a'), (2, 'b')) AS t (a, b)	SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t (a, b)
+db2_values	parameterize	DIFFERENT	SELECT *\nFROM (VALUES (?, ?), (?, ?)) AS t (a, b)	SELECT * FROM (VALUES (?, ?), (?, ?)) AS t (a, b)
+db2_values	wall	MATCH	db2=true	db2=true
+db2_for_update	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_for_update	format	DIFFERENT	SELECT *\nFROM t\nFOR UPDATE	SELECT * FROM t FOR UPDATE
+db2_for_update	parameterize	MATCH	SELECT * FROM t FOR UPDATE	SELECT * FROM t FOR UPDATE
+db2_for_update	wall	MATCH	db2=true	db2=true
+db2_wall_always_true	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_wall_always_true	format	DIFFERENT	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	SELECT * FROM t WHERE id = 1 OR 1 = 1
+db2_wall_always_true	parameterize	DIFFERENT	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?
+db2_wall_always_true	wall	DIFFERENT	db2=false	db2=true
+db2_wall_drop	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+db2_wall_drop	format	MATCH	DROP TABLE t	DROP TABLE t
+db2_wall_drop	parameterize	MATCH	DROP TABLE t	DROP TABLE t
+db2_wall_drop	wall	MATCH	db2=true	db2=true
+doris_create_buckets	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_create_buckets	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nDISTRIBUTED BY HASH (k1) BUCKETS 10	CREATE TABLE t (k1 INT, v1 VARCHAR(10)) DISTRIBUTED BY HASH (k1) BUCKETS 10
+doris_create_buckets	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nINTO 10 BUCKETS	CREATE TABLE t (k1 INT, v1 VARCHAR(?)) DISTRIBUTED BY HASH(k1) BUCKETS ?
+doris_create_buckets	wall	MATCH	mysql_fallback=false	mysql_fallback=false
+doris_create_buckets_auto	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_create_buckets_auto	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1) BUCKETS AUTO	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1)
+doris_create_buckets_auto	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS AUTO
+doris_create_buckets_auto	wall	MATCH	mysql_fallback=false	mysql_fallback=false
+doris_create_dup_key	parse	JAVA_ONLY_OK	parse_ok=true count=1	parse_ok=false count=0 err=SQL parse error: sql parser error: Expected: end of statement, found: DUPLICATE at Line: 1, Column: 41
+doris_create_dup_key	format	JAVA_ONLY_OK	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nDUPLICATE KEY (k1)\nDISTRIBUTED BY HASH (k1) BUCKETS 8	
+doris_create_dup_key	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nINTO 8 BUCKETS	CREATE TABLE t (k1 INT, v1 VARCHAR(?)) DUPLICATE KEY(k1) DISTRIBUTED BY HASH(k1) BUCKETS ?
+doris_create_dup_key	wall	MATCH	mysql_fallback=false	mysql_fallback=false
+doris_create_buckets_zero	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_create_buckets_zero	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1) BUCKETS 0
+doris_create_buckets_zero	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS ?
+doris_create_buckets_zero	wall	MATCH	mysql_fallback=false	mysql_fallback=false
+doris_create_buckets_missing	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_create_buckets_missing	format	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1)
+doris_create_buckets_missing	parameterize	DIFFERENT	CREATE TABLE t (\n\tk1 INT\n)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS
+doris_create_buckets_missing	wall	MATCH	mysql_fallback=false	mysql_fallback=false
+doris_insert	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_insert	format	DIFFERENT	INSERT INTO t (k1, v1)\nVALUES (1, 'a')	INSERT INTO t (k1, v1) VALUES (1, 'a')
+doris_insert	parameterize	DIFFERENT	INSERT INTO t (k1, v1)\nVALUES (?, ?)	INSERT INTO t (k1, v1) VALUES (?, ?)
+doris_insert	wall	MATCH	mysql_fallback=true	mysql_fallback=true
+doris_select_backtick	parse	MATCH	parse_ok=true count=1	parse_ok=true count=1 err=
+doris_select_backtick	format	DIFFERENT	SELECT `k1`\nFROM `t`\nWHERE `k1` = 1	SELECT `k1` FROM `t` WHERE `k1` = 1
+doris_select_backtick	parameterize	DIFFERENT	SELECT `k1`\nFROM `t`\nWHERE `k1` = ?	SELECT `k1` FROM `t` WHERE `k1` = ?
+doris_select_backtick	wall	MATCH	mysql_fallback=true	mysql_fallback=true
+doris_buckets_via_mysql_type	parse	BOTH_ERR	parse_ok=false count=0	parse_ok=false count=0 err=SQL parse error: sql parser error: Expected: end of statement, found: DISTRIBUTED at Line: 1, Column: 25
+doris_buckets_via_mysql_type	format	JAVA_ONLY_OK	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS 10	
+doris_buckets_via_mysql_type	parameterize	RUST_ONLY_OK	ParserException: not supported. pos 55, line 1, column 49, token IDENTIFIER BUCKETS	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS ?
+doris_buckets_via_mysql_type	wall	MATCH	mysql=false	mysql=false

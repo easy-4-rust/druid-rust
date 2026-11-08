@@ -56,6 +56,8 @@ x509-cert.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 toasty.workspace = true
 druid-wrapper = { version = "0.0.0-design", path = "../druid-wrapper", features = ["sqlx"] }
+# 4.2 四列差分：语料与冻结 Java 源码的 SHA-256 证据链（仅测试使用）。
+sha2.workspace = true
 
 [lints]
 workspace = true

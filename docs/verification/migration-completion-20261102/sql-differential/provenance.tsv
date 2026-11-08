@@ -1,0 +1,12 @@
+run_date	2026-11-08
+java_oracle	druid-1.2.28.jar (Maven Central com.alibaba.druid:druid:1.2.28), sha256=c4cec3792390a2bbe6020d59be52160fd38d15de0f00dc52702eb91128c695a5
+java_source_root	D:/druid-oracle/druid-1.2.28-sources (druid-1.2.28-sources.jar extraction)
+java_runtime	D:/Java/jdk-17.0.12 (java version "17.0.12" 2024-07-16 LTS); system PATH java is 1.8.0_202 but live run used DRUID_JAVA_ORACLE_JAVA_HOME
+javac	javac 17.0.12 (oracle compiled from fixture sources)
+rust_toolchain	rustc 1.97.1 (8bab26f4f 2026-07-14)
+sqlparser	vendored 0.52.0 (vendor/sqlparser)
+rust_workspace_git_head	1fd2e7514a4e4e1f48552f40950330ef0d736ed6
+corpus	crates/druid/tests/fixtures/sql_four_column/cases.tsv (55 cases, sha256=2d59b91c7bc9c00f31cf06dd4846438d0738ad61c780cda3607ef2d21cdc5385)
+oracle_fixture	crates/druid/tests/fixtures/sql_four_column/SqlFourColumnOracle.java (sha256=3fa5127bbffd5c02e1c89591f961ff305b956a1bad29226118c45f6c546dc183)
+harness	crates/druid/tests/sql_four_column_differential_test.rs (pinned_java_and_rust_compare_four_columns)
+wall_doris_note	Java 1.2.28 has no Doris WallProvider; both sides ran the MySQL-family provider fallback (labeled mysql_fallback)

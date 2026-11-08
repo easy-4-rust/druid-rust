@@ -1,0 +1,56 @@
+case_id	parse_ok	parse_stmt_count	parse_stmt_types	parse_error	format_ok	format_out	param_ok	param_out	wall_valid	wall_provider
+mysql_select_basic	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tAND name = 'abc'	true	SELECT *\nFROM t\nWHERE id = ?\n\tAND name = ?	true	mysql
+mysql_select_limit	true	1	SQLSelectStatement		true	SELECT id, name\nFROM users\nWHERE age > 18\nORDER BY id\nLIMIT 10	true	SELECT id, name\nFROM users\nWHERE age > ?\nORDER BY id\nLIMIT ?	true	mysql
+mysql_insert_multi	true	1	MySqlInsertStatement		true	INSERT INTO t (a, b)\nVALUES (1, 'x'),\n\t(2, 'y')	true	INSERT INTO t(a, b)\nVALUES (?, ?)	true	mysql
+mysql_update	true	1	MySqlUpdateStatement		true	UPDATE t\nSET a = 2\nWHERE id = 1	true	UPDATE t\nSET a = ?\nWHERE id = ?	true	mysql
+mysql_delete	true	1	MySqlDeleteStatement		true	DELETE FROM t\nWHERE id = 1	true	DELETE FROM t\nWHERE id = ?	true	mysql
+mysql_backtick_ident	true	1	SQLSelectStatement		true	SELECT `name`\nFROM `order`\nWHERE `id` = 1	true	SELECT `name`\nFROM `order`\nWHERE `id` = ?	true	mysql
+mysql_wall_always_true	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	true	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	false	mysql
+mysql_wall_drop	true	1	SQLDropTableStatement		true	DROP TABLE t	true	DROP TABLE t	true	mysql
+mysql_wall_truncate	true	1	SQLTruncateStatement		true	TRUNCATE TABLE t	true	TRUNCATE TABLE t	true	mysql
+mysql_wall_multi_stmt	true	2	SQLSelectStatement|SQLDropTableStatement		true	SELECT 1;\n\nDROP TABLE t	true	SELECT ?;\nDROP TABLE t	false	mysql
+mysql_wall_union_bypass	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = -1\nUNION\nSELECT name\nFROM users	true	SELECT *\nFROM t\nWHERE id = ?\nUNION\nSELECT name\nFROM users	true	mysql
+mysql_wall_exec_comment	true	1	SQLSelectStatement		true	SELECT *\nFROM t/*! AND 1 = 1 */	true	SELECT * FROM t /*! AND 1 = 1 */	false	mysql
+mysql_multi_stmt_format	true	2	SQLSelectStatement|SQLSelectStatement		true	SELECT 1;\n\nSELECT 2	true	SELECT ?;	false	mysql
+mysql_group_by_ordinal	true	1	SQLSelectStatement		true	SELECT a, COUNT(*)\nFROM t\nGROUP BY 1	true	SELECT a, COUNT(*) FROM t GROUP BY 1	true	mysql
+mysql_geometry_column	true	1	MySqlCreateTableStatement		true	CREATE TABLE t (\n\tg GEOMETRY\n) ENGINE = InnoDB	true	CREATE TABLE t (\n\tg GEOMETRY\n) ENGINE = InnoDB	true	mysql
+oracle_rownum	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE ROWNUM <= 10	true	SELECT *\nFROM t\nWHERE ROWNUM <= ?	true	oracle
+oracle_dual	true	1	SQLSelectStatement		true	SELECT SYSDATE\nFROM dual	true	SELECT sysdate FROM dual	true	oracle
+oracle_merge	true	1	SQLMergeStatement		true	MERGE INTO a\nUSING b ON (a.id = b.id)\nWHEN MATCHED THEN UPDATE\nSET a.v = b.v	true	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v	true	oracle
+oracle_hint	true	1	SQLSelectStatement		true	SELECT /*+ INDEX(t idx_t) */ *\nFROM t	true	SELECT /*+ INDEX(t idx_t) */ * FROM t	true	oracle
+oracle_connect_by	true	1	SQLSelectStatement		true	SELECT LEVEL\nFROM dual\nCONNECT BY LEVEL <= 5	true	SELECT LEVEL\nFROM dual\nCONNECT BY LEVEL <= ?	true	oracle
+oracle_rollup	true	1	SQLSelectStatement		true	SELECT a, SUM(x)\nFROM t\nGROUP BY ROLLUP (a)	true	SELECT a, SUM(x) FROM t GROUP BY ROLLUP(a)	true	oracle
+oracle_wall_always_true	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	true	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	false	oracle
+oracle_wall_drop	true	1	SQLDropTableStatement		true	DROP TABLE t	true	DROP TABLE t	true	oracle
+pg_limit_offset	true	1	PGSelectStatement		true	SELECT *\nFROM t\nLIMIT 10 OFFSET 5	true	SELECT *\nFROM t\nLIMIT ? OFFSET ?	true	postgresql
+pg_returning	true	1	PGInsertStatement		true	INSERT INTO t (a)\nVALUES (1)\nRETURNING a	true	INSERT INTO t (a)\nVALUES (?)\nRETURNING a	true	postgresql
+pg_cast	true	1	PGSelectStatement		true	SELECT a::text\nFROM t	true	SELECT a::text FROM t	true	postgresql
+pg_cte	true	1	PGSelectStatement		true	WITH cte AS (\n\t\tSELECT 1 AS x\n\t)\nSELECT *\nFROM cte	true	WITH cte AS (\n\t\tSELECT ? AS x\n\t)\nSELECT *\nFROM cte	true	postgresql
+pg_dollar_quote	true	1	PGSelectStatement		true	SELECT *\nFROM t\nWHERE a = $$abc$$	true	SELECT * FROM t WHERE a = $$abc$$	true	postgresql
+pg_array	true	1	PGSelectStatement		true	SELECT ARRAY[1, 2, 3]	true	SELECT ARRAY[?, ?, ?]	true	postgresql
+pg_for_update_skip_locked	true	1	PGSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\nFOR UPDATE SKIP LOCKED	true	SELECT *\nFROM t\nWHERE id = ?\nFOR UPDATE SKIP LOCKED	true	postgresql
+pg_wall_always_true	true	1	PGSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	true	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	false	postgresql
+pg_wall_drop	true	1	SQLDropTableStatement		true	DROP TABLE t	true	DROP TABLE t	true	postgresql
+mssql_top	true	1	SQLSelectStatement		true	SELECT TOP 10 *\nFROM t	true	SELECT TOP 10 * FROM t	true	sqlserver
+mssql_top_percent_ties	false	0		ParserException: not supported. pos 32, line 1, column 32, token IDENTIFIER a	true	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a	false	ParserException: not supported. pos 32, line 1, column 32, token IDENTIFIER a	false	sqlserver
+mssql_bracket_ident	true	1	SQLSelectStatement		true	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = 1	true	SELECT [name]\nFROM [dbo].[t]\nWHERE [id] = ?	true	sqlserver
+mssql_nolock	true	1	SQLSelectStatement		true	SELECT a\nFROM t WITH (NOLOCK)	true	SELECT a FROM t WITH (NOLOCK)	true	sqlserver
+mssql_cross_apply	true	1	SQLSelectStatement		true	SELECT *\nFROM t\n\tCROSS APPLY (\n\t\tSELECT TOP 1 x\n\t\tFROM u\n\t\tWHERE u.id = t.id\n\t) s	true	SELECT * FROM t CROSS APPLY (SELECT TOP 1 x FROM u WHERE u.id = t.id) s	true	sqlserver
+mssql_n_string	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE a = N'abc'	true	SELECT *\nFROM t\nWHERE a = ?	true	sqlserver
+mssql_wall_always_true	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	true	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	false	sqlserver
+mssql_wall_drop	true	1	SQLDropTableStatement		true	DROP TABLE t	true	DROP TABLE t	true	sqlserver
+db2_fetch_first	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nFETCH FIRST 10 ROWS ONLY	true	SELECT *\nFROM t\nFETCH FIRST ? ROWS ONLY	true	db2
+db2_current_date	true	1	SQLSelectStatement		true	SELECT CURRENT DATE\nFROM sysibm.sysdummy1	true	SELECT CURRENT DATE FROM sysibm.sysdummy1	true	db2
+db2_cte	true	1	SQLSelectStatement		true	WITH cte (x) AS (\n\t\tSELECT 1\n\t\tFROM sysibm.sysdummy1\n\t)\nSELECT x\nFROM cte	true	WITH cte (x) AS (\n\t\tSELECT ?\n\t\tFROM sysibm.sysdummy1\n\t)\nSELECT x\nFROM cte	true	db2
+db2_values	true	1	SQLSelectStatement		true	SELECT *\nFROM (VALUES (1, 'a'), (2, 'b')) AS t (a, b)	true	SELECT *\nFROM (VALUES (?, ?), (?, ?)) AS t (a, b)	true	db2
+db2_for_update	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nFOR UPDATE	true	SELECT * FROM t FOR UPDATE	true	db2
+db2_wall_always_true	true	1	SQLSelectStatement		true	SELECT *\nFROM t\nWHERE id = 1\n\tOR 1 = 1	true	SELECT *\nFROM t\nWHERE id = ?\n\tOR 1 = 1	false	db2
+db2_wall_drop	true	1	SQLDropTableStatement		true	DROP TABLE t	true	DROP TABLE t	true	db2
+doris_create_buckets	true	1	StarRocksCreateTableStatement		true	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nDISTRIBUTED BY HASH (k1) BUCKETS 10	true	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nINTO 10 BUCKETS	false	mysql_fallback
+doris_create_buckets_auto	true	1	StarRocksCreateTableStatement		true	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1) BUCKETS AUTO	true	CREATE TABLE t (\n\tk1 INT\n)	false	mysql_fallback
+doris_create_dup_key	true	1	StarRocksCreateTableStatement		true	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nDUPLICATE KEY (k1)\nDISTRIBUTED BY HASH (k1) BUCKETS 8	true	CREATE TABLE t (\n\tk1 INT,\n\tv1 VARCHAR(10)\n)\nINTO 8 BUCKETS	false	mysql_fallback
+doris_create_buckets_zero	true	1	StarRocksCreateTableStatement		true	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1)	true	CREATE TABLE t (\n\tk1 INT\n)	false	mysql_fallback
+doris_create_buckets_missing	true	1	StarRocksCreateTableStatement		true	CREATE TABLE t (\n\tk1 INT\n)\nDISTRIBUTED BY HASH (k1)	true	CREATE TABLE t (\n\tk1 INT\n)	false	mysql_fallback
+doris_insert	true	1	SQLInsertStatement		true	INSERT INTO t (k1, v1)\nVALUES (1, 'a')	true	INSERT INTO t (k1, v1)\nVALUES (?, ?)	true	mysql_fallback
+doris_select_backtick	true	1	SQLSelectStatement		true	SELECT `k1`\nFROM `t`\nWHERE `k1` = 1	true	SELECT `k1`\nFROM `t`\nWHERE `k1` = ?	true	mysql_fallback
+doris_buckets_via_mysql_type	false	0		ParserException: not supported. pos 55, line 1, column 49, token IDENTIFIER BUCKETS	true	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS 10	false	ParserException: not supported. pos 55, line 1, column 49, token IDENTIFIER BUCKETS	false	mysql

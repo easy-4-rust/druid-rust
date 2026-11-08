@@ -1,0 +1,13 @@
+column	status	count
+format	DIFFERENT	44
+format	JAVA_ONLY_OK	3
+format	MATCH	8
+parameterize	DIFFERENT	37
+parameterize	MATCH	16
+parameterize	RUST_ONLY_OK	2
+parse	BOTH_ERR	1
+parse	JAVA_ONLY_OK	2
+parse	MATCH	51
+parse	RUST_ONLY_OK	1
+wall	DIFFERENT	8
+wall	MATCH	47

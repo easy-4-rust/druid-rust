@@ -1,0 +1,56 @@
+case_id	db_type	parse_ok	parse_count	parse_error	format_ok	format_out	param_out	wall_valid	wall_provider
+mysql_select_basic	mysql	true	1		true	SELECT * FROM t WHERE id = 1 AND name = 'abc'	SELECT * FROM t WHERE id = ? AND name = ?	true	mysql
+mysql_select_limit	mysql	true	1		true	SELECT id, name FROM users WHERE age > 18 ORDER BY id LIMIT 10	SELECT id, name FROM users WHERE age > ? ORDER BY id LIMIT ?	true	mysql
+mysql_insert_multi	mysql	true	1		true	INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y')	INSERT INTO t (a, b) VALUES (?, ?), (?, ?)	true	mysql
+mysql_update	mysql	true	1		true	UPDATE t SET a = 2 WHERE id = 1	UPDATE t SET a = ? WHERE id = ?	true	mysql
+mysql_delete	mysql	true	1		true	DELETE FROM t WHERE id = 1	DELETE FROM t WHERE id = ?	true	mysql
+mysql_backtick_ident	mysql	true	1		true	SELECT `name` FROM `order` WHERE `id` = 1	SELECT `name` FROM `order` WHERE `id` = ?	true	mysql
+mysql_wall_always_true	mysql	true	1		true	SELECT * FROM t WHERE id = 1 OR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?	true	mysql
+mysql_wall_drop	mysql	true	1		true	DROP TABLE t	DROP TABLE t	true	mysql
+mysql_wall_truncate	mysql	true	1		true	TRUNCATE TABLE t	TRUNCATE TABLE t	true	mysql
+mysql_wall_multi_stmt	mysql	true	2		true	SELECT 1;\nDROP TABLE t	SELECT ?; DROP TABLE t	false	mysql
+mysql_wall_union_bypass	mysql	true	1		true	SELECT * FROM t WHERE id = -1 UNION SELECT name FROM users	SELECT * FROM t WHERE id = -? UNION SELECT name FROM users	true	mysql
+mysql_wall_exec_comment	mysql	true	1		true	SELECT * FROM t	SELECT * FROM t /*! AND 1 = 1 */	false	mysql
+mysql_multi_stmt_format	mysql	true	2		true	SELECT 1;\nSELECT 2	SELECT ?; SELECT ?	false	mysql
+mysql_group_by_ordinal	mysql	true	1		true	SELECT a, COUNT(*) FROM t GROUP BY 1	SELECT a, COUNT(*) FROM t GROUP BY ?	true	mysql
+mysql_geometry_column	mysql	true	1		true	CREATE TABLE t (g GEOMETRY) ENGINE=InnoDB	CREATE TABLE t (g GEOMETRY) ENGINE=InnoDB	true	mysql
+oracle_rownum	oracle	true	1		true	SELECT * FROM t WHERE ROWNUM <= 10	SELECT * FROM t WHERE ROWNUM <= ?	true	oracle
+oracle_dual	oracle	true	1		true	SELECT sysdate FROM dual	SELECT sysdate FROM dual	true	oracle
+oracle_merge	oracle	true	1		true	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v	false	oracle
+oracle_hint	oracle	true	1		true	SELECT * FROM t	SELECT /*+ INDEX(t idx_t) */ * FROM t	true	oracle
+oracle_connect_by	oracle	false	0	SQL parse error: sql parser error: Expected: START, found: EOF	false		SELECT LEVEL FROM dual CONNECT BY LEVEL <= ?	false	oracle
+oracle_rollup	oracle	true	1		true	SELECT a, SUM(x) FROM t GROUP BY ROLLUP (a)	SELECT a, SUM(x) FROM t GROUP BY ROLLUP(a)	true	oracle
+oracle_wall_always_true	oracle	true	1		true	SELECT * FROM t WHERE id = 1 OR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?	true	oracle
+oracle_wall_drop	oracle	true	1		true	DROP TABLE t	DROP TABLE t	true	oracle
+pg_limit_offset	postgresql	true	1		true	SELECT * FROM t LIMIT 10 OFFSET 5	SELECT * FROM t LIMIT ? OFFSET ?	true	postgresql
+pg_returning	postgresql	true	1		true	INSERT INTO t (a) VALUES (1) RETURNING a	INSERT INTO t (a) VALUES (?) RETURNING a	true	postgresql
+pg_cast	postgresql	true	1		true	SELECT a::TEXT FROM t	SELECT a::text FROM t	true	postgresql
+pg_cte	postgresql	true	1		true	WITH cte AS (SELECT 1 AS x) SELECT * FROM cte	WITH cte AS (SELECT ? AS x) SELECT * FROM cte	true	postgresql
+pg_dollar_quote	postgresql	true	1		true	SELECT * FROM t WHERE a = $$abc$$	SELECT * FROM t WHERE a = $$abc$$	true	postgresql
+pg_array	postgresql	true	1		true	SELECT ARRAY[1, 2, 3]	SELECT ARRAY[1, 2, 3]	true	postgresql
+pg_for_update_skip_locked	postgresql	true	1		true	SELECT * FROM t WHERE id = 1 FOR UPDATE SKIP LOCKED	SELECT * FROM t WHERE id = ? FOR UPDATE SKIP LOCKED	true	postgresql
+pg_wall_always_true	postgresql	true	1		true	SELECT * FROM t WHERE id = 1 OR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?	true	postgresql
+pg_wall_drop	postgresql	true	1		true	DROP TABLE t	DROP TABLE t	true	postgresql
+mssql_top	sqlserver	true	1		true	SELECT TOP 10 * FROM t	SELECT TOP ? * FROM t	true	sqlserver
+mssql_top_percent_ties	sqlserver	true	1		true	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a	SELECT TOP ? PERCENT WITH TIES a FROM t ORDER BY a	true	sqlserver
+mssql_bracket_ident	sqlserver	true	1		true	SELECT [name] FROM [dbo].[t] WHERE [id] = 1	SELECT [name] FROM [dbo].[t] WHERE [id] = ?	true	sqlserver
+mssql_nolock	sqlserver	true	1		true	SELECT a FROM t WITH (NOLOCK)	SELECT a FROM t WITH (NOLOCK)	true	sqlserver
+mssql_cross_apply	sqlserver	true	1		true	SELECT * FROM t CROSS APPLY (SELECT TOP 1 x FROM u WHERE u.id = t.id) AS s	SELECT * FROM t CROSS APPLY (SELECT TOP ? x FROM u WHERE u.id = t.id) s	true	sqlserver
+mssql_n_string	sqlserver	true	1		true	SELECT * FROM t WHERE a = N'abc'	SELECT * FROM t WHERE a = ?	true	sqlserver
+mssql_wall_always_true	sqlserver	true	1		true	SELECT * FROM t WHERE id = 1 OR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?	true	sqlserver
+mssql_wall_drop	sqlserver	true	1		true	DROP TABLE t	DROP TABLE t	true	sqlserver
+db2_fetch_first	db2	true	1		true	SELECT * FROM t FETCH FIRST 10 ROWS ONLY	SELECT * FROM t FETCH FIRST ? ROWS ONLY	true	db2
+db2_current_date	db2	true	1		true	SELECT CURRENT AS DATE FROM sysibm.sysdummy1	SELECT CURRENT DATE FROM sysibm.sysdummy1	true	db2
+db2_cte	db2	true	1		true	WITH cte (x) AS (SELECT 1 FROM sysibm.sysdummy1) SELECT x FROM cte	WITH cte (x) AS (SELECT ? FROM sysibm.sysdummy1) SELECT x FROM cte	true	db2
+db2_values	db2	true	1		true	SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t (a, b)	SELECT * FROM (VALUES (?, ?), (?, ?)) AS t (a, b)	true	db2
+db2_for_update	db2	true	1		true	SELECT * FROM t FOR UPDATE	SELECT * FROM t FOR UPDATE	true	db2
+db2_wall_always_true	db2	true	1		true	SELECT * FROM t WHERE id = 1 OR 1 = 1	SELECT * FROM t WHERE id = ? OR ? = ?	true	db2
+db2_wall_drop	db2	true	1		true	DROP TABLE t	DROP TABLE t	true	db2
+doris_create_buckets	doris	true	1		true	CREATE TABLE t (k1 INT, v1 VARCHAR(10)) DISTRIBUTED BY HASH (k1) BUCKETS 10	CREATE TABLE t (k1 INT, v1 VARCHAR(?)) DISTRIBUTED BY HASH(k1) BUCKETS ?	false	mysql_fallback
+doris_create_buckets_auto	doris	true	1		true	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS AUTO	false	mysql_fallback
+doris_create_dup_key	doris	false	0	SQL parse error: sql parser error: Expected: end of statement, found: DUPLICATE at Line: 1, Column: 41	false		CREATE TABLE t (k1 INT, v1 VARCHAR(?)) DUPLICATE KEY(k1) DISTRIBUTED BY HASH(k1) BUCKETS ?	false	mysql_fallback
+doris_create_buckets_zero	doris	true	1		true	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1) BUCKETS 0	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS ?	false	mysql_fallback
+doris_create_buckets_missing	doris	true	1		true	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH (k1)	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS	false	mysql_fallback
+doris_insert	doris	true	1		true	INSERT INTO t (k1, v1) VALUES (1, 'a')	INSERT INTO t (k1, v1) VALUES (?, ?)	true	mysql_fallback
+doris_select_backtick	doris	true	1		true	SELECT `k1` FROM `t` WHERE `k1` = 1	SELECT `k1` FROM `t` WHERE `k1` = ?	true	mysql_fallback
+doris_buckets_via_mysql_type	mysql	false	0	SQL parse error: sql parser error: Expected: end of statement, found: DISTRIBUTED at Line: 1, Column: 25	false		CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS ?	false	mysql

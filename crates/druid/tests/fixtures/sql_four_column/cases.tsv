@@ -1,0 +1,56 @@
+case_id	db_type	sql
+mysql_select_basic	mysql	SELECT * FROM t WHERE id = 1 AND name = 'abc'
+mysql_select_limit	mysql	SELECT id, name FROM users WHERE age > 18 ORDER BY id LIMIT 10
+mysql_insert_multi	mysql	INSERT INTO t (a, b) VALUES (1, 'x'), (2, 'y')
+mysql_update	mysql	UPDATE t SET a = 2 WHERE id = 1
+mysql_delete	mysql	DELETE FROM t WHERE id = 1
+mysql_backtick_ident	mysql	SELECT `name` FROM `order` WHERE `id` = 1
+mysql_wall_always_true	mysql	SELECT * FROM t WHERE id = 1 OR 1 = 1
+mysql_wall_drop	mysql	DROP TABLE t
+mysql_wall_truncate	mysql	TRUNCATE TABLE t
+mysql_wall_multi_stmt	mysql	SELECT 1; DROP TABLE t
+mysql_wall_union_bypass	mysql	SELECT * FROM t WHERE id = -1 UNION SELECT name FROM users
+mysql_wall_exec_comment	mysql	SELECT * FROM t /*! AND 1 = 1 */
+mysql_multi_stmt_format	mysql	SELECT 1; SELECT 2
+mysql_group_by_ordinal	mysql	SELECT a, COUNT(*) FROM t GROUP BY 1
+mysql_geometry_column	mysql	CREATE TABLE t (g GEOMETRY) ENGINE=InnoDB
+oracle_rownum	oracle	SELECT * FROM t WHERE ROWNUM <= 10
+oracle_dual	oracle	SELECT sysdate FROM dual
+oracle_merge	oracle	MERGE INTO a USING b ON (a.id = b.id) WHEN MATCHED THEN UPDATE SET a.v = b.v
+oracle_hint	oracle	SELECT /*+ INDEX(t idx_t) */ * FROM t
+oracle_connect_by	oracle	SELECT LEVEL FROM dual CONNECT BY LEVEL <= 5
+oracle_rollup	oracle	SELECT a, SUM(x) FROM t GROUP BY ROLLUP(a)
+oracle_wall_always_true	oracle	SELECT * FROM t WHERE id = 1 OR 1 = 1
+oracle_wall_drop	oracle	DROP TABLE t
+pg_limit_offset	postgresql	SELECT * FROM t LIMIT 10 OFFSET 5
+pg_returning	postgresql	INSERT INTO t (a) VALUES (1) RETURNING a
+pg_cast	postgresql	SELECT a::text FROM t
+pg_cte	postgresql	WITH cte AS (SELECT 1 AS x) SELECT * FROM cte
+pg_dollar_quote	postgresql	SELECT * FROM t WHERE a = $$abc$$
+pg_array	postgresql	SELECT ARRAY[1, 2, 3]
+pg_for_update_skip_locked	postgresql	SELECT * FROM t WHERE id = 1 FOR UPDATE SKIP LOCKED
+pg_wall_always_true	postgresql	SELECT * FROM t WHERE id = 1 OR 1 = 1
+pg_wall_drop	postgresql	DROP TABLE t
+mssql_top	sqlserver	SELECT TOP 10 * FROM t
+mssql_top_percent_ties	sqlserver	SELECT TOP 5 PERCENT WITH TIES a FROM t ORDER BY a
+mssql_bracket_ident	sqlserver	SELECT [name] FROM [dbo].[t] WHERE [id] = 1
+mssql_nolock	sqlserver	SELECT a FROM t WITH (NOLOCK)
+mssql_cross_apply	sqlserver	SELECT * FROM t CROSS APPLY (SELECT TOP 1 x FROM u WHERE u.id = t.id) s
+mssql_n_string	sqlserver	SELECT * FROM t WHERE a = N'abc'
+mssql_wall_always_true	sqlserver	SELECT * FROM t WHERE id = 1 OR 1 = 1
+mssql_wall_drop	sqlserver	DROP TABLE t
+db2_fetch_first	db2	SELECT * FROM t FETCH FIRST 10 ROWS ONLY
+db2_current_date	db2	SELECT CURRENT DATE FROM sysibm.sysdummy1
+db2_cte	db2	WITH cte (x) AS (SELECT 1 FROM sysibm.sysdummy1) SELECT x FROM cte
+db2_values	db2	SELECT * FROM (VALUES (1, 'a'), (2, 'b')) AS t (a, b)
+db2_for_update	db2	SELECT * FROM t FOR UPDATE
+db2_wall_always_true	db2	SELECT * FROM t WHERE id = 1 OR 1 = 1
+db2_wall_drop	db2	DROP TABLE t
+doris_create_buckets	doris	CREATE TABLE t (k1 INT, v1 VARCHAR(10)) DISTRIBUTED BY HASH(k1) BUCKETS 10
+doris_create_buckets_auto	doris	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS AUTO
+doris_create_dup_key	doris	CREATE TABLE t (k1 INT, v1 VARCHAR(10)) DUPLICATE KEY(k1) DISTRIBUTED BY HASH(k1) BUCKETS 8
+doris_create_buckets_zero	doris	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS 0
+doris_create_buckets_missing	doris	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS
+doris_insert	doris	INSERT INTO t (k1, v1) VALUES (1, 'a')
+doris_select_backtick	doris	SELECT `k1` FROM `t` WHERE `k1` = 1
+doris_buckets_via_mysql_type	mysql	CREATE TABLE t (k1 INT) DISTRIBUTED BY HASH(k1) BUCKETS 10
