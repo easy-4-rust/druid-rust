@@ -20,10 +20,28 @@ FIELDS = (
 )
 LAYERS = ("declaration", "contract", "adapter", "logical_proxy", "real_db")
 VALID_STATES = {"UNASSESSED", "PASS", "FAIL", "NOT_RUN", "NOT_APPLICABLE"}
+# MC-08 收窄分支（openspec change rowset-client-only-realdb-disposition）的判定测试
+# 引用格式：not_run_reason 中必须出现 "real_db covered by <file>#<symbol>"。
+DISPOSITION_REFERENCE_PATTERN = re.compile(r"real_db covered by (\S+)")
+# 该分支是收窄白名单：仅 javax.sql.RowSet 家族可用（Statement/Connection/ResultSet
+# 与执行配置 setMaxRows/setMaxFieldSize/setQueryTimeout 必须维持真实 real_db 证据）。
+DISPOSITION_ALLOWED_OWNER = "javax.sql.RowSet"
 
 
 class EvidenceError(ValueError):
     """Invalid or unsupported evidence claim."""
+
+
+def disposition_reference(reason: str) -> str:
+    """Extract the ``file#symbol`` disposition test reference from a not_run_reason note.
+
+    参考 ledger 既有惯例（apply 脚本写 ``real_db covered by <ref>.``），末尾的
+    ``.`` / ``;`` 标点属于句子结构，不属于引用本身。
+    """
+    match = DISPOSITION_REFERENCE_PATTERN.search(reason)
+    if not match:
+        return ""
+    return match.group(1).rstrip(".;")
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
@@ -125,6 +143,26 @@ def verify(ledger: Path, inventory: Path) -> dict[str, int]:
                 raise EvidenceError(f"row {line}: unsupported claim requires an exact observable error (SQLState alone is insufficient)")
         if row["capability"] == "NOT_RUN" and not row["not_run_reason"]:
             raise EvidenceError(f"row {line}: NOT_RUN requires a reason")
+        if row["real_db"] == "NOT_APPLICABLE" and row["adapter"] != "NOT_APPLICABLE":
+            # 行为方法的 real_db NOT_APPLICABLE 只允许 MC-08 收窄分支：
+            # 静态 DTO/ENUM_KIND/MODULE 声明（adapter 即 NOT_APPLICABLE）之外的
+            # NOT_APPLICABLE 必须属于 javax.sql.RowSet 家族，且 not_run_reason
+            # 引用一条真实存在的真实执行判定测试，防止该分支被滥用到其他家族。
+            if row["owner"] != DISPOSITION_ALLOWED_OWNER:
+                raise EvidenceError(
+                    f"row {line}: behavioral real_db NOT_APPLICABLE is restricted to the "
+                    f"{DISPOSITION_ALLOWED_OWNER} family"
+                )
+            reference = disposition_reference(row["not_run_reason"])
+            if not reference:
+                raise EvidenceError(
+                    f"row {line}: behavioral real_db NOT_APPLICABLE requires a disposition "
+                    f"test reference ('real_db covered by file#symbol') in not_run_reason"
+                )
+            if not evidence_exists(reference):
+                raise EvidenceError(
+                    f"row {line}: stale or missing real_db disposition test reference: {reference}"
+                )
         for reference in (row["positive_evidence"], row["unsupported_evidence"]):
             if reference and not evidence_exists(reference):
                 raise EvidenceError(f"row {line}: stale or missing evidence reference: {reference}")

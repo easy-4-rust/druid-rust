@@ -3686,3 +3686,573 @@ async fn real_sqlite_execute_consumes_row_set_execution_limits() {
         .expect("带超时配置的真实 SQLite execute 必须成功");
     assert!(timed.next().await.expect("推进游标"));
 }
+
+// ===================== rowset-client-only-realdb-disposition 判定测试 =====================
+// 见 openspec/changes/rowset-client-only-realdb-disposition（MC-08 收窄分支）：
+// `javax.sql.RowSet` 家族中不发起数据库 I/O 且配置值不进入任何执行路径的纯客户端
+// 属性方法与监听器注册/注销，其 real_db 层登记为 NOT_APPLICABLE。判定证据即下列
+// 测试：在真实 SQLite（sqlx sqlite::memory:）reader/writer 数据面上，对"设置该配置"
+// 与"不设置"运行完全相同的 读→写→读回 工作流，断言数据库可观察行为（行数、值、
+// 顺序、写回结果）完全一致，证明该配置不改变任何数据库可观察行为。
+// 注意：进入执行路径的配置不适用该分支——setMaxRows/setMaxFieldSize/setQueryTimeout
+// 已由上方 `real_sqlite_execute_consumes_row_set_execution_limits` 以真实消费证据
+// 登记 real_db PASS；4 条 updateObject(SQLType) 重载不属于本判定（Rust 合同未表达）。
+
+/// 数据面可观察结果快照：execute 发布的行、写回接受标记、writer 实际 UPDATE 次数、
+/// 写回后重新 execute 读回的行。字段即"数据库可观察行为"的完整集合。
+#[derive(Debug, PartialEq)]
+struct DataPlaneOutcome {
+    read_rows: Vec<(i64, String)>,
+    write_accepted: bool,
+    applied_updates: usize,
+    post_write_rows: Vec<(i64, String)>,
+}
+
+/// 全列真实 SQLite 读命令：列序与 writer 的整行 UPDATE/INSERT 一一对应。
+const DISPOSITION_FULL_COMMAND: &str = "SELECT id, name, flag, byte_col, short_col, long_col, \
+     float_col, double_col, decimal_col, bytes_col, blob_col, clob_col, nclob_col, xml_col, \
+     array_col, url_col, rowid_col, date_col, time_col, ts_col, note, ref_col FROM t_rowset \
+     ORDER BY id";
+
+/// 按发现顺序收集当前行集的 (id, name) 真库快照。
+async fn collect_id_name_snapshot(row_set: &mut SharedRowSet) -> Vec<(i64, String)> {
+    let mut snapshot = Vec::new();
+    while row_set.next().await.expect("顺序推进游标") {
+        snapshot.push((
+            i64::from(row_set.int(col(1)).expect("真库 id")),
+            row_set
+                .string(col(2))
+                .expect("真库 name")
+                .expect("name 非空"),
+        ));
+    }
+    snapshot
+}
+
+/// 连接/凭据纯客户端属性（setUrl/getUrl、setDataSourceName/getDataSourceName、
+/// setUsername/getUsername、setPassword/getPassword）的数据面不变判定：真实连接由
+/// `execute_with_connection` 外部借出，四个属性只存入 RowSetProperties 内存值。
+/// 对应 Java: javax.sql.RowSet#setUrl/getUrl/setDataSourceName/getDataSourceName/
+/// setUsername/getUsername/setPassword/getPassword
+#[tokio::test]
+async fn real_sqlite_connection_attributes_keep_data_plane_unchanged() {
+    async fn run(
+        configure: impl Fn(&mut SharedRowSet),
+    ) -> (
+        DataPlaneOutcome,
+        (
+            Option<String>,
+            Option<String>,
+            Option<String>,
+            Option<String>,
+        ),
+    ) {
+        let mut pooled = seeded_pooled().await;
+        let mut read_set = SharedRowSet::new();
+        read_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: "SELECT id, name FROM t_rowset ORDER BY id",
+            })))
+            .expect("安装真实 SQLite reader");
+        configure(&mut read_set);
+        read_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        let read_rows = collect_id_name_snapshot(&mut read_set).await;
+        // getter 回环：四个属性 getter 只读内存值（与真实数据库无关）。
+        let properties = (
+            druid_rdbc::extensions::RowSet::url(&read_set),
+            read_set.data_source_name(),
+            read_set.username(),
+            read_set.password(),
+        );
+        // 写阶段：真实 writer 写回，配置连同写路径一起被驱动。
+        let (writer, observation) = SqliteRowSetWriter::new();
+        let mut write_set = SharedRowSet::new();
+        write_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: DISPOSITION_FULL_COMMAND,
+            })))
+            .expect("安装真实 SQLite reader");
+        configure(&mut write_set);
+        write_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        write_set
+            .set_type(TYPE_SCROLL_INSENSITIVE)
+            .expect("滚动类型");
+        write_set.set_read_only(false).expect("可写");
+        write_set
+            .set_concurrency(CONCUR_UPDATABLE)
+            .expect("可更新并发");
+        write_set
+            .set_writer(Some(Box::new(writer)))
+            .expect("安装真实 SQLite writer");
+        assert!(write_set.first().await.expect("定位第 1 行"));
+        write_set
+            .update_value(
+                col(2),
+                ResultSetUpdate::String(Some("disposition-updated".to_owned())),
+            )
+            .expect("暂存整行更新");
+        write_set.update_row().expect("提交当前行");
+        let write_accepted = write_set
+            .accept_changes_with_connection(&mut pooled)
+            .await
+            .expect("真实写回 SQLite");
+        let applied_updates = observation
+            .lock()
+            .expect("writer observation lock")
+            .applied_updates;
+        // 读回阶段。
+        let mut verify_set = SharedRowSet::new();
+        verify_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: "SELECT id, name FROM t_rowset ORDER BY id",
+            })))
+            .expect("安装真实 SQLite reader");
+        verify_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        let post_write_rows = collect_id_name_snapshot(&mut verify_set).await;
+        (
+            DataPlaneOutcome {
+                read_rows,
+                write_accepted,
+                applied_updates,
+                post_write_rows,
+            },
+            properties,
+        )
+    }
+
+    let (baseline, baseline_properties) = run(|_| {}).await;
+    let (configured, configured_properties) = run(|row_set| {
+        row_set
+            .set_url(Some("jdbc:sqlite:memory:disposition"))
+            .expect("setUrl 写入纯客户端属性");
+        row_set
+            .set_data_source_name(Some("java:comp/env/jdbc/DispositionDB"))
+            .expect("setDataSourceName 写入纯客户端属性");
+        row_set
+            .set_username(Some("disposition-user"))
+            .expect("setUsername 写入纯客户端属性");
+        row_set
+            .set_password(Some("disposition-pass"))
+            .expect("setPassword 写入纯客户端属性");
+    })
+    .await;
+    // 属性回环：getter 返回写入的内存值；不设置时为 NULL。
+    assert_eq!(baseline_properties, (None, None, None, None));
+    assert_eq!(
+        configured_properties,
+        (
+            Some("jdbc:sqlite:memory:disposition".to_owned()),
+            Some("java:comp/env/jdbc/DispositionDB".to_owned()),
+            Some("disposition-user".to_owned()),
+            Some("disposition-pass".to_owned()),
+        )
+    );
+    // 数据库可观察行为完全一致：行数、值、顺序、写回结果。
+    assert_eq!(
+        baseline.read_rows,
+        vec![
+            (1, "alpha".to_owned()),
+            (2, "beta".to_owned()),
+            (3, "gamma".to_owned())
+        ],
+        "两组读阶段都必须发布真库 3 行"
+    );
+    assert_eq!(
+        baseline, configured,
+        "连接/凭据属性不得改变任何数据库可观察行为"
+    );
+    assert_eq!(
+        baseline.post_write_rows,
+        vec![
+            (1, "disposition-updated".to_owned()),
+            (2, "beta".to_owned()),
+            (3, "gamma".to_owned())
+        ],
+        "两组写回都必须把第 1 行 name 持久化为 disposition-updated"
+    );
+}
+
+/// 命令/转义/隔离级别/类型映射/游标类型/并发模式纯客户端属性
+/// （setCommand/getCommand、setEscapeProcessing/getEscapeProcessing、
+/// setTransactionIsolation/getTransactionIsolation、setTypeMap/getTypeMap、
+/// setType、setConcurrency）的数据面不变判定：本 harness 的 reader 使用自持 SQL、
+/// 读路径不做 escape processing、不开启真实事务、typed 取值不消费 type map，
+/// 上述属性值均不进入真实执行路径。
+/// 对应 Java: javax.sql.RowSet#setCommand/getCommand/setEscapeProcessing/
+/// getEscapeProcessing/setTransactionIsolation/getTransactionIsolation/setTypeMap/
+/// getTypeMap/setType/setConcurrency
+#[tokio::test]
+async fn real_sqlite_command_escape_isolation_typemap_type_concurrency_keep_data_plane_unchanged() {
+    async fn run(
+        configure: impl Fn(&mut SharedRowSet),
+    ) -> (
+        Vec<(i64, String)>,
+        Vec<(i64, String)>,
+        Option<String>,
+        bool,
+        i32,
+        bool,
+    ) {
+        let mut pooled = seeded_pooled().await;
+        let mut row_set = SharedRowSet::new();
+        row_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: "SELECT id, name FROM t_rowset ORDER BY id",
+            })))
+            .expect("安装真实 SQLite reader");
+        configure(&mut row_set);
+        row_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        let first_read = collect_id_name_snapshot(&mut row_set).await;
+        // 同一行集再次真实 execute：配置仍在位，重复驱动读路径。
+        row_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("第二次真实 SQLite execute");
+        let second_read = collect_id_name_snapshot(&mut row_set).await;
+        // getter 回环：命令/转义/隔离级别/类型映射只读内存值。
+        let properties = (
+            row_set.command(),
+            row_set.escape_processing(),
+            row_set.transaction_isolation().jdbc_code(),
+            row_set
+                .type_map()
+                .lock()
+                .expect("type map lock")
+                .get("APP.T_ROWSET")
+                .is_some(),
+        );
+        (
+            first_read,
+            second_read,
+            properties.0,
+            properties.1,
+            properties.2,
+            properties.3,
+        )
+    }
+
+    let (
+        baseline_first,
+        baseline_second,
+        baseline_command,
+        baseline_escape,
+        baseline_isolation,
+        baseline_type_map_hit,
+    ) = run(|_| {}).await;
+    let (
+        configured_first,
+        configured_second,
+        configured_command,
+        configured_escape,
+        configured_isolation,
+        configured_type_map_hit,
+    ) = run(|row_set| {
+        // reader 使用自持 SQL；command 属性写入非执行值。
+        row_set
+            .set_command(Some("SELECT 1 -- not consumed by the real reader"))
+            .expect("setCommand 写入纯客户端属性");
+        // 非 Java 默认值（false）：证明非默认配置同样不进入执行路径。
+        row_set
+            .set_escape_processing(false)
+            .expect("setEscapeProcessing 写入纯客户端属性");
+        // TRANSACTION_SERIALIZABLE(8)：缓存读路径不开启真实事务（默认为 READ_COMMITTED(2)）。
+        row_set
+            .set_transaction_isolation(8)
+            .expect("setTransactionIsolation 写入纯客户端属性");
+        // 类型映射：typed 取值不消费该 map。
+        let mut type_map = RdbcTypeMap::new();
+        type_map.insert("APP.T_ROWSET", RdbcTargetType::String);
+        row_set
+            .set_type_map(Arc::new(Mutex::new(type_map)))
+            .expect("setTypeMap 写入纯客户端属性");
+        // 游标类型/并发模式：读场景只做 next() 顺序推进，两者都合法。
+        row_set
+            .set_type(TYPE_SCROLL_INSENSITIVE)
+            .expect("setType 写入纯客户端属性");
+        row_set
+            .set_concurrency(CONCUR_UPDATABLE)
+            .expect("setConcurrency 写入纯客户端属性");
+    })
+    .await;
+    // 属性回环：getter 返回写入的内存值；不设置时为默认。
+    assert_eq!(baseline_command, None);
+    assert_eq!(
+        configured_command,
+        Some("SELECT 1 -- not consumed by the real reader".to_owned())
+    );
+    assert!(baseline_escape, "Java 默认 escape processing 为 true");
+    assert!(!configured_escape);
+    assert_eq!(baseline_isolation, 2, "默认隔离级别为 READ_COMMITTED(2)");
+    assert_eq!(configured_isolation, 8);
+    assert!(!baseline_type_map_hit);
+    assert!(configured_type_map_hit);
+    // 数据库可观察行为完全一致：两次 execute 的行数、值、顺序完全相同。
+    let expected = vec![
+        (1, "alpha".to_owned()),
+        (2, "beta".to_owned()),
+        (3, "gamma".to_owned()),
+    ];
+    assert_eq!(baseline_first, expected, "基线读必须发布真库 3 行");
+    assert_eq!(baseline_first, configured_first);
+    assert_eq!(baseline_second, configured_second);
+    assert_eq!(configured_second, expected);
+}
+
+/// 只读门禁与监听器注册/注销（setReadOnly/isReadOnly、addRowSetListener、
+/// removeRowSetListener）的数据面不变判定：只读标志只做本地 update_value 准入检查，
+/// 监听器只接收客户端事件回调；两者都不发起数据库 I/O。
+/// 对应 Java: javax.sql.RowSet#setReadOnly/isReadOnly/addRowSetListener/removeRowSetListener
+#[tokio::test]
+async fn real_sqlite_read_only_and_listener_registration_keep_data_plane_unchanged() {
+    #[derive(Default)]
+    struct CountingListener {
+        row_set_changed: Mutex<usize>,
+    }
+
+    impl RowSetListener for CountingListener {
+        fn row_set_changed(&self, _event: &RowSetEvent) {
+            *self.row_set_changed.lock().expect("lock") += 1;
+        }
+
+        fn row_changed(&self, _event: &RowSetEvent) {
+            // 只统计 rowSetChanged；行级/游标回调由
+            // real_sqlite_execution_notifies_real_listeners 另行断言。
+        }
+
+        fn cursor_moved(&self, _event: &RowSetEvent) {
+            // 只统计 rowSetChanged。
+        }
+    }
+
+    async fn run_read_plane(
+        configure: impl Fn(&mut SharedRowSet, Arc<CountingListener>),
+        listener: Arc<CountingListener>,
+    ) -> Vec<(i64, String)> {
+        let mut pooled = seeded_pooled().await;
+        let mut row_set = SharedRowSet::new();
+        row_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: "SELECT id, name FROM t_rowset ORDER BY id",
+            })))
+            .expect("安装真实 SQLite reader");
+        configure(&mut row_set, Arc::clone(&listener));
+        row_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        let rows = collect_id_name_snapshot(&mut row_set).await;
+        // 注销监听器后再次真实 execute：登记语义与读路径同时被驱动。
+        row_set.remove_row_set_listener(&(Arc::clone(&listener) as Arc<dyn RowSetListener>));
+        row_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("注销监听器后的真实 SQLite execute");
+        let rows_after_removal = collect_id_name_snapshot(&mut row_set).await;
+        assert_eq!(rows, rows_after_removal, "监听器注销不得改变已发布行");
+        rows
+    }
+
+    let expected = vec![
+        (1, "alpha".to_owned()),
+        (2, "beta".to_owned()),
+        (3, "gamma".to_owned()),
+    ];
+    // 基线：无监听器、默认只读标志。
+    let baseline = run_read_plane(|_, _| {}, Arc::new(CountingListener::default())).await;
+    // 配置组：setReadOnly(true) + addRowSetListener 后执行同一真实读取。
+    let configured_listener = Arc::new(CountingListener::default());
+    let configured = run_read_plane(
+        |row_set, listener| {
+            row_set
+                .set_read_only(true)
+                .expect("setReadOnly 写入纯客户端属性");
+            assert!(row_set.is_read_only(), "isReadOnly 回环只读内存标志");
+            row_set.add_row_set_listener(Arc::clone(&listener) as Arc<dyn RowSetListener>);
+        },
+        Arc::clone(&configured_listener),
+    )
+    .await;
+    assert_eq!(
+        *configured_listener.row_set_changed.lock().expect("lock"),
+        1,
+        "监听器只收到一次 rowSetChanged（首次 execute）；注销后不再收到"
+    );
+    // 数据库可观察行为完全一致：行数、值、顺序不受只读标志与监听器影响。
+    assert_eq!(baseline, expected);
+    assert_eq!(configured, expected);
+    // 只读门禁是本地准入检查：true 时 update_value 被本地拒绝且无任何数据库写入；
+    // 翻回 false 后同一更新真实写回，结果与基线写回完全一致。
+    let mut pooled = seeded_pooled().await;
+    let (writer, observation) = SqliteRowSetWriter::new();
+    let mut write_set = SharedRowSet::new();
+    write_set
+        .set_reader(Some(Box::new(SqliteRowSetReader {
+            command: DISPOSITION_FULL_COMMAND,
+        })))
+        .expect("安装真实 SQLite reader");
+    write_set.set_read_only(true).expect("setReadOnly(true)");
+    write_set
+        .execute_with_connection(&mut pooled)
+        .await
+        .expect("真实 SQLite execute");
+    write_set
+        .set_type(TYPE_SCROLL_INSENSITIVE)
+        .expect("滚动类型");
+    write_set
+        .set_concurrency(CONCUR_UPDATABLE)
+        .expect("可更新并发");
+    write_set
+        .set_writer(Some(Box::new(writer)))
+        .expect("安装真实 SQLite writer");
+    assert!(write_set.first().await.expect("定位第 1 行"));
+    assert!(
+        write_set
+            .update_value(
+                col(2),
+                ResultSetUpdate::String(Some("disposition-updated".to_owned())),
+            )
+            .is_err(),
+        "read_only=true 必须本地拒绝 update_value（不触达数据库）"
+    );
+    assert_eq!(
+        observation
+            .lock()
+            .expect("writer observation lock")
+            .applied_updates,
+        0,
+        "被拒绝的暂存更新不得产生任何真实写回"
+    );
+    write_set.set_read_only(false).expect("setReadOnly(false)");
+    assert!(!write_set.is_read_only(), "isReadOnly 回环关闭只读标志");
+    write_set
+        .update_value(
+            col(2),
+            ResultSetUpdate::String(Some("disposition-updated".to_owned())),
+        )
+        .expect("关闭只读后同一更新被本地接受");
+    write_set.update_row().expect("提交当前行");
+    let write_accepted = write_set
+        .accept_changes_with_connection(&mut pooled)
+        .await
+        .expect("真实写回 SQLite");
+    assert!(write_accepted);
+    assert_eq!(
+        observation
+            .lock()
+            .expect("writer observation lock")
+            .applied_updates,
+        1,
+        "只读标志翻回 false 后写回路径与基线完全一致"
+    );
+    let mut verify_set = SharedRowSet::new();
+    verify_set
+        .set_reader(Some(Box::new(SqliteRowSetReader {
+            command: "SELECT id, name FROM t_rowset ORDER BY id",
+        })))
+        .expect("安装真实 SQLite reader");
+    verify_set
+        .execute_with_connection(&mut pooled)
+        .await
+        .expect("真实 SQLite execute");
+    assert_eq!(
+        collect_id_name_snapshot(&mut verify_set).await,
+        vec![
+            (1, "disposition-updated".to_owned()),
+            (2, "beta".to_owned()),
+            (3, "gamma".to_owned())
+        ],
+        "持久化结果与基线写回完全一致"
+    );
+}
+
+/// 执行配置 getter（getMaxRows、getMaxFieldSize、getQueryTimeout）是纯内存读取：
+/// 调用 getter（以及零值即"无限制"的 setter 回环）前后执行同一真实读取，
+/// 数据库可观察行为完全一致。非零配置会真实改变执行结果（行截断/列截断/超时），
+/// 已由 `real_sqlite_execute_consumes_row_set_execution_limits` 登记 real_db PASS，
+/// 不在本判定范围内。
+/// 对应 Java: javax.sql.RowSet#getMaxRows/getMaxFieldSize/getQueryTimeout
+#[tokio::test]
+async fn real_sqlite_execution_config_getters_are_pure_memory_reads() {
+    async fn run(configure: impl Fn(&mut SharedRowSet)) -> (Vec<(i64, String)>, i32, i32, i32) {
+        let mut pooled = seeded_pooled().await;
+        let mut row_set = SharedRowSet::new();
+        row_set
+            .set_reader(Some(Box::new(SqliteRowSetReader {
+                command: "SELECT id, name FROM t_rowset ORDER BY id",
+            })))
+            .expect("安装真实 SQLite reader");
+        configure(&mut row_set);
+        // execute 前调用 getter：纯内存读取不改变执行状态。
+        let before = (
+            row_set.max_rows(),
+            row_set.max_field_size(),
+            row_set.query_timeout(),
+        );
+        row_set
+            .execute_with_connection(&mut pooled)
+            .await
+            .expect("真实 SQLite execute");
+        let rows = collect_id_name_snapshot(&mut row_set).await;
+        // execute 后再次调用 getter：同样只读内存值。
+        let after = (
+            row_set.max_rows(),
+            row_set.max_field_size(),
+            row_set.query_timeout(),
+        );
+        assert_eq!(before, after, "getter 必须返回同一内存值");
+        (rows, after.0, after.1, after.2)
+    }
+
+    let (baseline_rows, baseline_max_rows, baseline_max_field_size, baseline_query_timeout) =
+        run(|_| {}).await;
+    let (configured_rows, configured_max_rows, configured_max_field_size, configured_query_timeout) =
+        run(|row_set| {
+            // 零值 = 无限制：回环写入后 getter 返回同一值，读取行为不变。
+            row_set.set_max_rows(0).expect("setMaxRows(0) 无限制");
+            row_set
+                .set_max_field_size(0)
+                .expect("setMaxFieldSize(0) 无限制");
+            row_set
+                .set_query_timeout(0)
+                .expect("setQueryTimeout(0) 无超时");
+        })
+        .await;
+    assert_eq!(
+        (
+            baseline_max_rows,
+            baseline_max_field_size,
+            baseline_query_timeout
+        ),
+        (0, 0, 0),
+        "默认执行配置为零值（无限制）"
+    );
+    assert_eq!(
+        (
+            configured_max_rows,
+            configured_max_field_size,
+            configured_query_timeout
+        ),
+        (0, 0, 0),
+        "零值回环后 getter 仍返回无限制"
+    );
+    // 数据库可观察行为完全一致：行数、值、顺序不受 getter/零值配置影响。
+    let expected = vec![
+        (1, "alpha".to_owned()),
+        (2, "beta".to_owned()),
+        (3, "gamma".to_owned()),
+    ];
+    assert_eq!(baseline_rows, expected);
+    assert_eq!(configured_rows, expected);
+}

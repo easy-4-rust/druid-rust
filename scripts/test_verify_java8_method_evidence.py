@@ -28,6 +28,9 @@ class Java8EvidenceTest(unittest.TestCase):
             for key in ("rust_source", "positive_evidence", "unsupported_evidence"):
                 if row[key]:
                     files.add(row[key].partition("#")[0])
+            disposition = verifier.disposition_reference(row["not_run_reason"])
+            if disposition:
+                files.add(disposition.partition("#")[0])
             if row["capability"] != "UNASSESSED":
                 files.add("openspec/specs/" + row["spec_scenario"].partition("#")[0])
         for file in files:
@@ -43,9 +46,21 @@ class Java8EvidenceTest(unittest.TestCase):
         rows = list(reader)
         row = next(row for row in rows if row["capability"] == "PARTIAL")
         row.update(changes)
+        self.write_rows(lines[0], reader.fieldnames, rows)
+
+    def change_row(self, identity, **changes):
+        """Mutate a specific ledger identity row (used for disposition-branch tests)."""
+        lines = self.ledger.read_text(encoding="utf-8").splitlines()
+        reader = csv.DictReader(lines[1:], delimiter="\t")
+        rows = list(reader)
+        row = next(row for row in rows if row["identity"] == identity)
+        row.update(changes)
+        self.write_rows(lines[0], reader.fieldnames, rows)
+
+    def write_rows(self, header, fieldnames, rows):
         output = io.StringIO()
-        output.write(lines[0] + "\n")
-        writer = csv.DictWriter(output, fieldnames=reader.fieldnames, delimiter="\t", lineterminator="\n")
+        output.write(header + "\n")
+        writer = csv.DictWriter(output, fieldnames=fieldnames, delimiter="\t", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
         self.ledger.write_text(output.getvalue(), encoding="utf-8")
@@ -56,7 +71,47 @@ class Java8EvidenceTest(unittest.TestCase):
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
         self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
-        self.assertEqual(result["incomplete"], 754)
+        self.assertEqual(result["incomplete"], 726)
+
+    # ---- MC-08 收窄分支：行为方法 real_db NOT_APPLICABLE 的 fail-closed 校验 ----
+
+    DISPOSITION_IDENTITY = "javax.sql.RowSet#setDataSourceName(java.lang.String)"
+    DISPOSITION_NOTE = (
+        "纯客户端配置方法（MC-08 收窄分支）：真实 SQLite reader/writer 数据面判定测试"
+        " real_db covered by crates/druid/tests/rowset_family_real_db_contract_test.rs"
+        "#real_sqlite_connection_attributes_keep_data_plane_unchanged."
+    )
+
+    def test_rowset_disposition_note_with_real_test_reference_passes(self):
+        self.change_row(self.DISPOSITION_IDENTITY, not_run_reason=self.DISPOSITION_NOTE)
+        self.verify()
+
+    def test_behavioral_not_applicable_without_disposition_reference_is_rejected(self):
+        self.change_row(self.DISPOSITION_IDENTITY, not_run_reason="纯客户端配置方法；无判定测试引用。")
+        with self.assertRaisesRegex(verifier.EvidenceError, "disposition test reference"):
+            self.verify()
+
+    def test_behavioral_not_applicable_with_missing_test_symbol_is_rejected(self):
+        self.change_row(
+            self.DISPOSITION_IDENTITY,
+            not_run_reason=(
+                "real_db covered by crates/druid/tests/"
+                "rowset_family_real_db_contract_test.rs#missing_disposition_test."
+            ),
+        )
+        with self.assertRaisesRegex(verifier.EvidenceError, "stale or missing real_db disposition"):
+            self.verify()
+
+    def test_behavioral_not_applicable_outside_rowset_family_is_rejected(self):
+        # 仅改 owner：同一收窄分支引用一旦出现在其他家族即 fail-closed。
+        self.change_row(self.DISPOSITION_IDENTITY, owner="java.sql.Statement")
+        with self.assertRaisesRegex(verifier.EvidenceError, "restricted to the javax.sql.RowSet family"):
+            self.verify()
+
+    def test_static_declaration_not_applicable_keeps_legacy_branch(self):
+        # 既有静态分支（adapter 即 NOT_APPLICABLE）不要求判定测试引用。
+        self.change_row(self.DISPOSITION_IDENTITY, adapter="NOT_APPLICABLE", capability="SUPPORTED", not_run_reason="静态声明归类。")
+        self.verify()
 
     def test_frozen_inventory_uses_committed_lf_bytes(self):
         payload = self.inventory.read_bytes()
