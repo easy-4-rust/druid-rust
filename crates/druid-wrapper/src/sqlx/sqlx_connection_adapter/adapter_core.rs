@@ -1,4 +1,5 @@
 use super::*;
+use sqlx::error::DatabaseError;
 
 impl SqlxConnectionAdapter {
     /// 直接连接数据库并创建 Adapter。
@@ -483,21 +484,71 @@ impl SqlxConnectionAdapter {
         }
     }
 
+    /// SQLite 结果码 → JDBC SQLState 最小映射。
+    ///
+    /// sqlx-sqlite 的 `code()` 是 SQLite 结果码（扩展码低字节即基础码），
+    /// 不是 SQLState；修复前结果码被原样填进 sql_state（state=1555/state=1），
+    /// `SqlExceptionKind` 按 SQLState class 的分类对 SQLite 全部落空（9.7-D2）。
+    /// - 结果码 19 族（约束冲突）→ `23000`（SQLIntegrityConstraintViolation）；
+    /// - 结果码 1 族且消息为语法错误 → `42000`（SQLSyntaxErrorException）；
+    /// - 其余结果码保持原值并显式声明：SQLite 通道无 SQLState 语义的部分
+    ///   交由上层按消息分类（与缺陷登记建议的最小映射一致）。
+    fn sqlite_result_code_to_sql_state(code: i32, message: &str) -> Option<String> {
+        let base_code = code & 0xFF;
+        if base_code == 19 {
+            return Some("23000".to_owned());
+        }
+        if base_code == 1 && message.to_ascii_lowercase().contains("syntax error") {
+            return Some("42000".to_owned());
+        }
+        None
+    }
+
     pub(crate) fn driver_error(error: sqlx::Error) -> RdbcError {
         match error {
             sqlx::Error::Database(database_error) => {
                 let sql_state = database_error.code().map(std::borrow::Cow::into_owned);
-                let error_code = sql_state
-                    .as_deref()
-                    .and_then(|code| code.parse::<i32>().ok())
-                    .unwrap_or_default();
-                RdbcError::SqlException(Box::new(
-                    druid_rdbc::error::SqlException::new(
-                        error_code,
-                        sql_state,
-                        Some(database_error.message().to_string()),
+                let message = database_error.message().to_string();
+                let driver_error = database_error.as_error();
+                // 9.7-D1：MySQL vendor error number 只存在于
+                // MySqlDatabaseError::number()（code() 是 SQLState）；
+                // 修复前 error_code 由 SQLState 数字解析得出（HY000→0、
+                // 23000→23000），1062/1064/1205 等 vendor code 恒丢失。
+                let vendor_error_code = driver_error
+                    .downcast_ref::<sqlx::mysql::MySqlDatabaseError>()
+                    .map(|mysql_error| i32::from(mysql_error.number()));
+                let (error_code, sql_state) = if let Some(vendor_error_code) = vendor_error_code {
+                    (vendor_error_code, sql_state)
+                } else if let Some(sqlite_error) =
+                    driver_error.downcast_ref::<sqlx::sqlite::SqliteError>()
+                {
+                    // 9.7-D2：SQLite 结果码保留为 vendor error_code；
+                    // sql_state 仅在命中最小映射时替换为标准 SQLState，
+                    // 未命中时维持旧行为（结果码原样透传）。
+                    let sqlite_code = sqlite_error
+                        .code()
+                        .and_then(|code| code.parse::<i32>().ok())
+                        .unwrap_or_default();
+                    let mapped_state = Self::sqlite_result_code_to_sql_state(sqlite_code, &message);
+                    (
+                        sqlite_code,
+                        match mapped_state {
+                            Some(state) => Some(state),
+                            None => sql_state,
+                        },
                     )
-                    .with_class_name("sqlx::error::DatabaseError"),
+                } else {
+                    (
+                        sql_state
+                            .as_deref()
+                            .and_then(|code| code.parse::<i32>().ok())
+                            .unwrap_or_default(),
+                        sql_state,
+                    )
+                };
+                RdbcError::SqlException(Box::new(
+                    druid_rdbc::error::SqlException::new(error_code, sql_state, Some(message))
+                        .with_class_name("sqlx::error::DatabaseError"),
                 ))
             }
             sqlx::Error::Io(error) => RdbcError::SqlException(Box::new(

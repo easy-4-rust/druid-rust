@@ -18,5 +18,5 @@ sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	S
 sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
 sqlite	SQLite 3.46.0	sqlx	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
 sqlite	SQLite 3.46.0	sqlx	windows/x86_64	metadata_tables	PASS	tables listed: 4
-sqlite	SQLite 3.46.0	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("1"): SQL exception (code=1, state=1): near "THIS": syntax error
+sqlite	SQLite 3.46.0	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("42000"): SQL exception (code=1, state=42000): near "THIS": syntax error
 sqlite	SQLite 3.46.0	sqlx	windows/x86_64	close	PASS	

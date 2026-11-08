@@ -204,18 +204,40 @@ impl HttpSqlConnectionAdapter {
             Value::Time(value) => JsonValue::String(value.to_string()),
             Value::Timestamp(value) => JsonValue::String(value.to_string()),
             Value::String(value) => JsonValue::String(value),
-            Value::Bytes(value) => match self.provider {
-                HttpSqlProvider::Rqlite => json!({
-                    "b64": base64::engine::general_purpose::STANDARD.encode(value)
-                }),
-                HttpSqlProvider::CloudflareD1 => {
-                    JsonValue::Array(value.into_iter().map(|byte| json!(byte)).collect())
-                }
-            },
+            // 官方 BLOB 参数约定是 JSON 字节数组：rqlite 对 `{"b64": ...}` 对象
+            // 形态会**静默存为 SQL NULL**（数据丢失，见 9.4-D1 直连协议探针）；
+            // Cloudflare D1 同样采用字节数组形态。
+            Value::Bytes(value) => {
+                JsonValue::Array(value.into_iter().map(|byte| json!(byte)).collect())
+            }
         }
     }
 
     fn decode_value(value: JsonValue) -> Result<Value, RdbcError> {
+        Self::decode_value_with_column_type(value, None)
+    }
+
+    /// 按列类型解码 rqlite 结果值。
+    ///
+    /// 参数 `column_type` 是 rqlite 响应 `types` 数组中的列声明类型（小写化后）。
+    /// rqlite 官方协议把 BLOB 列结果回传为 base64 字符串；修复前
+    /// `decode_value` 只识别 `{"b64": ...}` 对象形态，字符串一律按
+    /// `Value::String` 返回导致 BLOB 读回类型错乱（9.4-D2）。
+    ///
+    /// 已知边界：判定只能基于**列声明类型**（rqlite 响应不提供逐值的存储
+    /// 类型）。若 BLOB 声明列中存入恰好构成合法 base64 的 TEXT 文本，会被
+    /// 解码为字节——协议本身无法消歧，属 rqlite 通道的固有约定取舍。
+    fn decode_value_with_column_type(
+        value: JsonValue,
+        column_type: Option<&str>,
+    ) -> Result<Value, RdbcError> {
+        if let (JsonValue::String(text), Some("blob")) = (&value, column_type) {
+            if let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(text) {
+                return Ok(Value::Bytes(bytes));
+            }
+            // 声明为 blob 但内容不是合法 base64：保持字符串原值返回，
+            // 不把协议外的数据静默升级成错误。
+        }
         match value {
             JsonValue::Null => Ok(Value::Null),
             JsonValue::Bool(value) => Ok(Value::Bool(value)),
@@ -346,6 +368,22 @@ impl HttpSqlConnectionAdapter {
                     .collect::<Vec<_>>()
             })
             .unwrap_or_default();
+        // rqlite 响应携带 types 数组（每列的声明类型）；BLOB 列结果按协议是
+        // base64 字符串，必须结合列类型才能正确解码（9.4-D2）。
+        let column_types = result
+            .get("types")
+            .and_then(JsonValue::as_array)
+            .map(|types| {
+                types
+                    .iter()
+                    .map(|type_name| {
+                        type_name
+                            .as_str()
+                            .map(str::to_ascii_lowercase)
+                            .unwrap_or_default()
+                    })
+                    .collect::<Vec<_>>()
+            });
         let rows = result
             .get("values")
             .and_then(JsonValue::as_array)
@@ -355,8 +393,13 @@ impl HttpSqlConnectionAdapter {
                         row.as_array()
                             .ok_or_else(|| RdbcError::DriverError("invalid rqlite row".to_owned()))?
                             .iter()
-                            .cloned()
-                            .map(Self::decode_value)
+                            .enumerate()
+                            .map(|(index, cell)| {
+                                let column_type = column_types
+                                    .as_ref()
+                                    .and_then(|types| types.get(index).map(String::as_str));
+                                Self::decode_value_with_column_type(cell.clone(), column_type)
+                            })
                             .collect::<Result<Vec<_>, _>>()
                             .map(Row::new)
                     })
@@ -441,6 +484,16 @@ impl AdapterExecutionCore for HttpSqlConnectionAdapter {
         i64::try_from(result.rows_affected).map_err(|_| {
             RdbcError::InvalidArgument("rows affected exceeds canonical i64".to_owned())
         })
+    }
+
+    /// rqlite 更新响应自带 `last_insert_id`；标准更新通道必须把它回传给
+    /// `ReturnGeneratedKeys`，不得走默认实现丢弃（9.4-D3）。
+    async fn standard_execute_update_result_core(
+        &mut self,
+        sql: &str,
+        values: Vec<Value>,
+    ) -> Result<AdapterUpdateResult, RdbcError> {
+        self.execute_update_core(sql, values).await
     }
 
     async fn standard_execute_query_core(

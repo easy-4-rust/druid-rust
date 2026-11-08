@@ -6,13 +6,13 @@ rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	update	PASS	update_
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	prepared	PASS	
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	metadata	PASS	
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	types	PASS	int/string exact; bytes deferred to types_bytes_defect row; observed dec=Float(0.12) ts=String("2026-11-07T12:34:56.123456Z")
-rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	types_bytes_defect	FAIL	DEFECT confirmed: Value::Bytes([1,2,3]) via adapter stores/reads back as Null (storage typeof=null); expected Bytes([1,2,3]); direct protocol probe: {"b64":...} param silently stored as NULL, server returns blob as b64 string
+rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	types_bytes_defect	PASS	bytes roundtrip now exact (defect no longer reproduces)
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	null	PASS	
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	batch	PASS	
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	cancel	PASS	
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	neg:transaction	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_set_auto_commit)
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	neg:savepoint	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_set_savepoint)
-rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	generated_keys	PASS	boundary: rqlite returns last_insert_id but adapter default update channel drops it (keys=[])
+rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	generated_keys	PASS	keys=[1]
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	read_only	PASS	boundary: UnsupportedOperation(connection_set_read_only)
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	metadata_tables	PASS	boundary: UnsupportedOperation(standard_adapter_database_metadata_tables)
 rqlite-http	rqlite v10.6.6 3.53.4	rqlite-http	windows/x86_64	neg:prepare_call	UNSUPPORTED_CONFIRMED	UnsupportedOperation(connection_prepare_call)

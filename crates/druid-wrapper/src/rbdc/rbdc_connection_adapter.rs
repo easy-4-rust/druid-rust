@@ -273,6 +273,17 @@ impl AdapterExecutionCore for RbdcConnectionAdapter {
         })
     }
 
+    /// RBDC 驱动的 `ExecResult::last_insert_id`（rbdc-sqlite / rbdc-mysql 等真实
+    /// 提供生成键）必须经标准更新通道回传给 `ReturnGeneratedKeys`，不得走默认
+    /// 实现丢弃（9.4-D3）。
+    async fn standard_execute_update_result_core(
+        &mut self,
+        sql: &str,
+        values: Vec<Value>,
+    ) -> Result<AdapterUpdateResult, RdbcError> {
+        self.execute_update_core(sql, values).await
+    }
+
     async fn standard_execute_query_core(
         &mut self,
         sql: &str,

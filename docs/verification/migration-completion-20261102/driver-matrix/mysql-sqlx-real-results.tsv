@@ -18,5 +18,5 @@ mysql	MySQL 8.4.13	sqlx	windows/x86_64	neg:create_blob	UNSUPPORTED_CONFIRMED	Sql
 mysql	MySQL 8.4.13	sqlx	windows/x86_64	neg:create_sql_xml	UNSUPPORTED_CONFIRMED	SqlException(0A000)
 mysql	MySQL 8.4.13	sqlx	windows/x86_64	neg:create_array_of	UNSUPPORTED_CONFIRMED	SqlException(0A000)
 mysql	MySQL 8.4.13	sqlx	windows/x86_64	metadata_tables	PASS	boundary: UnsupportedOperation(sqlx_database_metadata_tables_backend)
-mysql	MySQL 8.4.13	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("42000"): SQL exception (code=42000, state=42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'THIS IS NOT VALID SQL' at line 1
+mysql	MySQL 8.4.13	sqlx	windows/x86_64	error	PASS	SqlException sql_state=Some("42000"): SQL exception (code=1064, state=42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'THIS IS NOT VALID SQL' at line 1
 mysql	MySQL 8.4.13	sqlx	windows/x86_64	close	PASS	
