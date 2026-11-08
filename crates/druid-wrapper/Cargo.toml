@@ -255,6 +255,29 @@ required-features = ["sqlx", "toasty-sqlite"]
 name = "dispatch_external_extension_test"
 required-features = ["driver-catalog", "sqlx"]
 
+# rollback-drill-11.7 缺陷 F1/F2 的 required-features 声明（与文件级 #![cfg]
+# 双重门控，防止 CI feature-matrix 在部分特性组合下编译失败）：
+# - sqlite_real_db_layer_contract_test 只依赖 druid_wrapper::sqlx；
+# - postgres_param_binding / sqlx_real_db_matrix 额外 import
+#   druid_wrapper::driver（需 driver-catalog）。
+[[test]]
+name = "sqlite_real_db_layer_contract_test"
+required-features = ["sqlx"]
+
+[[test]]
+name = "postgres_param_binding_contract_test"
+required-features = ["driver-catalog", "sqlx"]
+
+[[test]]
+name = "sqlx_real_db_matrix_contract_test"
+required-features = ["driver-catalog", "sqlx"]
+
+# 缺陷 E2 有界复现探针（#[ignore]，只验证 deadpool 桥；登记见
+# .agent-tmp/external_pool_defects.txt E2）。
+[[test]]
+name = "deadpool_shared_cache_dirty_drop_e2e_test"
+required-features = ["sqlx-deadpool"]
+
 [dependencies]
 async-trait.workspace = true
 base64.workspace = true

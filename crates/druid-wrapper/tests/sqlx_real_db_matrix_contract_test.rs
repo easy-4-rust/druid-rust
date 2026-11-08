@@ -1,4 +1,8 @@
-#![cfg(feature = "sqlx")]
+// feature 门控（rollback-drill-11.7 缺陷 F2）：本文件同时依赖
+// `druid_wrapper::sqlx`（feature = "sqlx"）与 `druid_wrapper::driver`
+// （lib.rs 中 `#[cfg(feature = "driver-catalog")]`），单特性组合
+// `--features sqlx` 下必须整文件排除编译。
+#![cfg(all(feature = "sqlx", feature = "driver-catalog"))]
 //! 9.3 SQLx 三库真实数据库合同与负能力矩阵（MySQL / PostgreSQL / SQLite）。
 //!
 //! 对应规格：openspec/changes/migration-completion-roadmap/specs/driver-evidence-matrix/spec.md

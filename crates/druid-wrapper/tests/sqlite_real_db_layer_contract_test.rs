@@ -2,6 +2,12 @@
 //! `SqlxConnectionFactory`）驱动 java.sql.{Connection,Statement,PreparedStatement,ResultSet}
 //! 四家族的 canonical token。每个断言均来自数据库真实返回值（行数、值内容、更新计数、
 //! 事务可见性）；证据只对被测后端（SQLite）成立，不暗示其他后端。
+//!
+//! feature 门控（rollback-drill-11.7 缺陷 F1）：本文件只依赖 `druid_wrapper::sqlx`
+//! （lib.rs 中 `#[cfg(feature = "sqlx")]`），必须文件级 cfg 声明，避免零特性组合
+//! `cargo test -p druid-wrapper --no-default-features --tests` 编译失败
+//! （unresolved `druid_wrapper::sqlx`）。
+#![cfg(feature = "sqlx")]
 #![allow(dead_code, unused_imports, deprecated)]
 
 use bigdecimal::BigDecimal;
