@@ -83,11 +83,8 @@ fn force_schema_version(path: &Path, raw_value: &str) {
 
 /// 用 rusqlite 只读核对事件行数量与原始 JSON 仍在（未被读取方破坏）。
 fn event_rows_intact(path: &Path, expected_rows: usize) {
-    let conn = Connection::open_with_flags(
-        path,
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )
-    .expect("reopen db read-only");
+    let conn = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .expect("reopen db read-only");
     let count: i64 = conn
         .query_row("SELECT COUNT(*) FROM two_phase_log", [], |row| row.get(0))
         .expect("count event rows");
@@ -143,9 +140,9 @@ fn future_schema_version_is_rejected_and_log_rows_stay_intact() {
             assert_eq!(found, 2, "拒绝原因必须是 found=2");
             assert_eq!(expected, TWO_PHASE_LOG_SCHEMA_VERSION);
         }
-        Err(other) => panic!(
-            "更高 schema_version 必须以 SchemaVersionMismatch 拒绝打开，实际错误：{other}"
-        ),
+        Err(other) => {
+            panic!("更高 schema_version 必须以 SchemaVersionMismatch 拒绝打开，实际错误：{other}")
+        }
         Ok(_) => panic!("更高 schema_version 必须拒绝打开，实际打开了"),
     }
     // 拒绝之后：6 行事件原样保留，事务日志没有因回滚而丢失或被改动。
@@ -171,9 +168,9 @@ fn garbage_schema_version_is_rejected_fail_loud() {
             assert_eq!(found, 0);
             assert_eq!(expected, TWO_PHASE_LOG_SCHEMA_VERSION);
         }
-        Err(other) => panic!(
-            "非法 schema_version 必须以 SchemaVersionMismatch 拒绝打开，实际错误：{other}"
-        ),
+        Err(other) => {
+            panic!("非法 schema_version 必须以 SchemaVersionMismatch 拒绝打开，实际错误：{other}")
+        }
         Ok(_) => panic!("非法 schema_version 必须拒绝打开，实际打开了"),
     }
     event_rows_intact(&path, 6);
@@ -230,7 +227,8 @@ fn handoff_read_previous_version_reads_current_state() {
     };
     let path = PathBuf::from(source);
     // 旧版本代码打开当前版本写的库：schema 门禁判定（可读 / 显式拒绝）在此发生。
-    let store = SqliteTwoPhaseLogStore::open(&path).expect("old-version open must succeed for same schema_version");
+    let store = SqliteTwoPhaseLogStore::open(&path)
+        .expect("old-version open must succeed for same schema_version");
     let commit_log = store
         .load("tx-handoff-commit")
         .expect("load commit log")
@@ -250,5 +248,8 @@ fn handoff_read_previous_version_reads_current_state() {
     ids.sort();
     assert_eq!(ids, vec!["tx-handoff-abort", "tx-handoff-commit"]);
     drop(store);
-    println!("old-version read of current-version state OK: {}", path.display());
+    println!(
+        "old-version read of current-version state OK: {}",
+        path.display()
+    );
 }
