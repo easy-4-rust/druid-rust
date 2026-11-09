@@ -125,10 +125,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("before:{}", self.label));
-        self.spec
-            .fail_before
-            .then(|| Err(TestError(format!("before:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_before {
+            Err(TestError(format!("before:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     async fn before_execute_error(
@@ -148,10 +149,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("before_batch:{}", self.label));
-        self.spec
-            .fail_batch
-            .then(|| Err(TestError(format!("before_batch:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_batch {
+            Err(TestError(format!("before_batch:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     async fn before_batch_error(
@@ -174,10 +176,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("property_read:{}", self.label));
-        self.spec
-            .fail_property_read
-            .then(|| Err(TestError(format!("property_read:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_property_read {
+            Err(TestError(format!("property_read:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     fn prepare_statement_sql(&self, sql: &str) -> Result<String, TestError> {
@@ -234,10 +237,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("init:{}", self.label));
-        self.spec
-            .fail_init
-            .then(|| Err(TestError(format!("init:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_init {
+            Err(TestError(format!("init:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     fn config_from_properties(
@@ -248,10 +252,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("config:{}", self.label));
-        self.spec
-            .fail_config
-            .then(|| Err(TestError(format!("config:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_config {
+            Err(TestError(format!("config:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     async fn destroy(&self) -> Result<(), TestError> {
@@ -259,10 +264,11 @@ impl BeforeFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("destroy:{}", self.label));
-        self.spec
-            .fail_destroy
-            .then(|| Err(TestError(format!("destroy:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_destroy {
+            Err(TestError(format!("destroy:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 }
 
@@ -282,10 +288,11 @@ impl AfterFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("after:{}", self.label));
-        self.spec
-            .fail_after
-            .then(|| Err(TestError(format!("after:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_after {
+            Err(TestError(format!("after:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     async fn after_batch(
@@ -298,10 +305,11 @@ impl AfterFilter<TestCtx> for ProbeFilter {
             .lock()
             .expect("recorder mutex")
             .push(format!("after_batch:{}", self.label));
-        self.spec
-            .fail_after_batch
-            .then(|| Err(TestError(format!("after_batch:{}", self.label))))
-            .unwrap_or(Ok(()))
+        if self.spec.fail_after_batch {
+            Err(TestError(format!("after_batch:{}", self.label)))
+        } else {
+            Ok(())
+        }
     }
 
     async fn after_connection_event_context(
