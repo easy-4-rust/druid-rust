@@ -173,3 +173,15 @@ flowchart LR
 
 - D 盘 `cargo-target/cov-114` 已清理完毕，D 盘恢复至 **174G 可用**；同盘其他 workstream 目录（fix-gate2、parity-23g）未触碰。
 - 本任务未修改任何源码/测试/Cargo.toml/openspec/账本/api 文件。
+
+---
+
+## 附：all-features 覆盖率复跑尝试（2026-11-09，磁盘清理后）
+
+主会话清出 E 70G / D 148G 后按 `CARGO_INCREMENTAL=0` 重试：
+
+1. **单次 `--workspace --all-features` 仍不可行**：实测 target 膨胀至 **135G** 打满 D 盘（可用 8.9G），构建失败。根因是 `duckdb-native` 的 libduckdb C++ 静态库 + 全 workspace 同时链接全部 feature 的测试二进制。
+2. **分片策略的测试证据已取得**（见 `release-gates-11.1-all-features.md`）：组合 A（wrapper 全 feature 除 duckdb/libsql）87 目标 572 passed / 0 failed；duckdb-native 3 passed；libsql-native 3 passed；其余 6 crate `--all-features` 491 目标 5274 passed / 9 failed（全部既有 admin grpc e2e 红例）。合计 **5852 passed / 9 failed**。
+3. **分片覆盖率未执行**：`RUSTFLAGS="-C instrument-coverage"` 的 all-features 构建同样受磁盘限制（instrumented target 与常规 target 不可共享，需再占 ~90G+）；实测在 37G 余量时无法完成。**结论：all-features 覆盖率在本机不可获得，需 ≥180–200G 独占磁盘**（与 §4 原判断一致，本次为二次确认）。
+
+**11.4 状态不变**：默认 feature 全量覆盖率证据完整（行 87.17%），all-features 覆盖率环境阻塞 → **不勾选**。
