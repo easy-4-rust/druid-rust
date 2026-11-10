@@ -75,6 +75,7 @@ class Java8EvidenceTest(unittest.TestCase):
 
     # ---- MC-08 收窄分支：行为方法 real_db NOT_APPLICABLE 的 fail-closed 校验 ----
 
+    LP_DISPOSITION_IDENTITY = "java.sql.DriverManager#getDrivers()"
     DISPOSITION_IDENTITY = "javax.sql.RowSet#setDataSourceName(java.lang.String)"
     DISPOSITION_NOTE = (
         "纯客户端配置方法（MC-08 收窄分支）：真实 SQLite reader/writer 数据面判定测试"
@@ -112,6 +113,41 @@ class Java8EvidenceTest(unittest.TestCase):
         # 既有静态分支（adapter 即 NOT_APPLICABLE）不要求判定测试引用。
         self.change_row(self.DISPOSITION_IDENTITY, adapter="NOT_APPLICABLE", capability="SUPPORTED", not_run_reason="静态声明归类。")
         self.verify()
+
+    def test_driver_manager_logical_proxy_not_applicable_is_allowed(self):
+        self.change_row(
+            self.LP_DISPOSITION_IDENTITY,
+            logical_proxy="NOT_APPLICABLE",
+            capability="PARTIAL",
+            not_run_reason="静态方法类无接口可代理；adapter 已有证据。",
+        )
+        self.verify()
+
+    def test_logical_proxy_not_applicable_outside_static_class_and_ctor_is_rejected(self):
+        self.change_row(
+            self.LP_DISPOSITION_IDENTITY,
+            owner="java.sql.Statement",
+            logical_proxy="NOT_APPLICABLE",
+            capability="PARTIAL",
+        )
+        with self.assertRaisesRegex(
+            verifier.EvidenceError,
+            "restricted to the static-method class DriverManager and constructor identities",
+        ):
+            self.verify()
+
+    def test_logical_proxy_not_applicable_without_adapter_evidence_is_rejected(self):
+        self.change_row(
+            self.LP_DISPOSITION_IDENTITY,
+            logical_proxy="NOT_APPLICABLE",
+            adapter="UNASSESSED",
+            capability="PARTIAL",
+        )
+        with self.assertRaisesRegex(
+            verifier.EvidenceError,
+            "logical_proxy NOT_APPLICABLE requires adapter PASS evidence",
+        ):
+            self.verify()
 
     def test_frozen_inventory_uses_committed_lf_bytes(self):
         payload = self.inventory.read_bytes()

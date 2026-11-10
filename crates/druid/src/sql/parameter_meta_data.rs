@@ -200,11 +200,20 @@ impl druid_rdbc::metadata::ParameterMetaData for ParameterMetaData {
                 index.get()
             ))
         })?;
-        Ok(druid_rdbc::metadata::ParameterDescriptor::new(
+        // 同时携带 Java class name 与 java.sql.Types 整数类型码，使 canonical
+        // `parameter_class_name` / `parameter_type` 能给出真实值而非派生猜测。
+        let mut descriptor = druid_rdbc::metadata::ParameterDescriptor::new(
             type_name,
             druid_rdbc::metadata::ParameterMode::In,
             druid_rdbc::metadata::ParameterNullability::Unknown,
-        ))
+        );
+        if let Some(class_name) = self.parameter_class_name(index.get()) {
+            descriptor = descriptor.with_class_name(class_name);
+        }
+        if let Some(type_code) = self.get_parameter_type(index.get()) {
+            descriptor = descriptor.with_type_code(type_code);
+        }
+        Ok(descriptor)
     }
 }
 

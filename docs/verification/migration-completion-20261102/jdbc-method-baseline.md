@@ -414,3 +414,12 @@
 - **回填方式**：既有 `apply_agent_evidence.py` layer 模式只认 PASS，按任务约定用 `.agent-tmp/apply_rowset_client_only_disposition.py`（fail-closed、dry-run 默认）直接改账本行：25 行 `real_db=NOT_APPLICABLE` + capability 按 settled 规则升级 `SUPPORTED` + not_run_reason 写入判定测试引用；4 条 updateObject(SQLType) 重载是 Rust 合同未表达的实现缺口，不属于本提案，维持 UNASSESSED 留在生产缺口清单。
 - 结果：**real_db NOT_APPLICABLE 542 → 567**（+25）、UNASSESSED 688 → 663；**capability SUPPORTED 1250 → 1275**、PARTIAL 491 → 466；incomplete 751 → 726（本轮 -25；此前 setMaxRows/setMaxFieldSize/setQueryTimeout 三条执行配置升级 real_db PASS 未同步文档的 "754/691" 口径已一并校正为 751/688 基线）。
 - 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 not_run=0 failed_layers=0`；verifier 21 单测 OK；openspec `rowset-client-only-realdb-disposition --strict` valid、`migration-completion-roadmap --strict` valid；`cargo test -p druid --test rowset_family_real_db_contract_test` 24 passed / 0 failed。
+
+## 2026-11-11 logical_proxy 正向缺口归零（static-facade-logical-proxy-disposition）
+
+- 当前 ledger SHA-256：`7E288A4CE68299FDB45D42B164DD60869F9451C59B3EBB2F0506411C6E220ACE`
+- **生产新增**：`ParameterDescriptor` 增加 `class_name`/`type_code`（`with_class_name`/`with_type_code`，`new()` 签名不变，additive）；`ParameterMetaData` trait 增加 `parameter_class_name` / `parameter_type` 带默认实现（缺数据返回精确 `UnsupportedOperation`，不派生猜测）；druid `parameter()` 填充两字段。
+- **账本变化**：`ParameterMetaData#getParameterClassName` / `#getParameterType` 2 行 `logical_proxy` → **PASS**（canonical 入口真实驱动）；`DriverManager` 15 行 + `SQLPermission` 2 行按 MC-08 新增收窄分支 → `logical_proxy = NOT_APPLICABLE`。
+- 结果：**logical_proxy 正向缺口 19 → 0**；`logical_proxy` PASS 1195 / NOT_APPLICABLE 546 / UNASSESSED 260（全部为 UNSUPPORTED 负向定义性留白）；`incomplete` 保持 665（这 19 行 real_db 仍 UNASSESSED）。
+- **verifier 收紧**：新增 fail-closed 规则——`logical_proxy = NOT_APPLICABLE` 仅允许 DriverManager 静态方法类与构造器身份，且必须 `adapter = PASS`；单测 21 → **24**。
+- 门禁：`EVIDENCE_INTEGRITY_PASS inventory=2001 unassessed=0`；`static-facade-logical-proxy-disposition --strict` valid；24 verifier 单测 OK。

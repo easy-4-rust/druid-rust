@@ -141,6 +141,19 @@ def verify(ledger: Path, inventory: Path) -> dict[str, int]:
                 raise EvidenceError(f"row {line}: unsupported capability lacks precise negative evidence")
             if not result or result in {"UNSUPPORTED", "ERROR", "0A000"}:
                 raise EvidenceError(f"row {line}: unsupported claim requires an exact observable error (SQLState alone is insufficient)")
+        # MC-08 收窄分支：logical_proxy=NOT_APPLICABLE 只允许两类身份，
+        # 且该身份 adapter 层必须已有真实证据（fail-closed）。
+        if row["logical_proxy"] == "NOT_APPLICABLE" and row["adapter"] != "NOT_APPLICABLE":
+            owner = row["owner"]
+            static_class = owner == "java.sql.DriverManager"
+            constructor = "#<init>(" in row["identity"]
+            if not (static_class or constructor):
+                raise EvidenceError(
+                    f"row {line}: logical_proxy NOT_APPLICABLE is restricted to the "
+                    f"static-method class DriverManager and constructor identities")
+            if row["adapter"] != "PASS":
+                raise EvidenceError(
+                    f"row {line}: logical_proxy NOT_APPLICABLE requires adapter PASS evidence")
         if row["capability"] == "NOT_RUN" and not row["not_run_reason"]:
             raise EvidenceError(f"row {line}: NOT_RUN requires a reason")
         if row["real_db"] == "NOT_APPLICABLE" and row["adapter"] != "NOT_APPLICABLE":
