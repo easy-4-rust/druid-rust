@@ -3536,10 +3536,14 @@ pub fn druid_rdbc::metadata::DatabaseMetaDataRequest::new(druid_rdbc::metadata::
 pub const fn druid_rdbc::metadata::DatabaseMetaDataRequest::operation(&self) -> druid_rdbc::metadata::DatabaseMetaDataOperation
 pub struct druid_rdbc::metadata::ParameterDescriptor
 impl druid_rdbc::metadata::ParameterDescriptor
+pub fn druid_rdbc::metadata::ParameterDescriptor::class_name(&self) -> core::option::Option<&str>
 pub const fn druid_rdbc::metadata::ParameterDescriptor::mode(&self) -> druid_rdbc::metadata::ParameterMode
 pub fn druid_rdbc::metadata::ParameterDescriptor::new(impl core::convert::Into<alloc::string::String>, druid_rdbc::metadata::ParameterMode, druid_rdbc::metadata::ParameterNullability) -> Self
 pub const fn druid_rdbc::metadata::ParameterDescriptor::nullability(&self) -> druid_rdbc::metadata::ParameterNullability
+pub const fn druid_rdbc::metadata::ParameterDescriptor::type_code(&self) -> core::option::Option<i32>
 pub fn druid_rdbc::metadata::ParameterDescriptor::type_name(&self) -> &str
+pub fn druid_rdbc::metadata::ParameterDescriptor::with_class_name(self, impl core::convert::Into<alloc::string::String>) -> Self
+pub const fn druid_rdbc::metadata::ParameterDescriptor::with_type_code(self, i32) -> Self
 pub struct druid_rdbc::metadata::ResultSetMetaDataSnapshot
 impl druid_rdbc::metadata::ResultSetMetaDataSnapshot
 pub fn druid_rdbc::metadata::ResultSetMetaDataSnapshot::columns(&self) -> &[druid_rdbc::metadata::ColumnDescriptor]
@@ -3943,7 +3947,9 @@ pub fn T::supports_union<'life0, 'async_trait>(&'life0 mut self) -> core::pin::P
 pub fn T::supports_union_all<'life0, 'async_trait>(&'life0 mut self) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = core::result::Result<bool, druid_rdbc::RdbcError>> + core::marker::Send + 'async_trait)>> where Self: core::marker::Send + 'async_trait, 'life0: 'async_trait
 pub trait druid_rdbc::metadata::ParameterMetaData: druid_rdbc::wrapper::Wrapper + core::marker::Send + core::marker::Sync + 'static
 pub fn druid_rdbc::metadata::ParameterMetaData::parameter(&self, druid_rdbc::statement::ParameterIndex) -> core::result::Result<druid_rdbc::metadata::ParameterDescriptor, druid_rdbc::RdbcError>
+pub fn druid_rdbc::metadata::ParameterMetaData::parameter_class_name(&self, druid_rdbc::statement::ParameterIndex) -> core::result::Result<core::option::Option<alloc::string::String>, druid_rdbc::RdbcError>
 pub fn druid_rdbc::metadata::ParameterMetaData::parameter_count(&self) -> usize
+pub fn druid_rdbc::metadata::ParameterMetaData::parameter_type(&self, druid_rdbc::statement::ParameterIndex) -> core::result::Result<i32, druid_rdbc::RdbcError>
 pub trait druid_rdbc::metadata::ResultSetMetaData: druid_rdbc::wrapper::Wrapper + core::fmt::Debug + core::marker::Send + core::marker::Sync + 'static
 pub fn druid_rdbc::metadata::ResultSetMetaData::catalog_name(&self, druid_rdbc::result_set::ColumnIndex) -> core::result::Result<alloc::string::String, druid_rdbc::RdbcError>
 pub fn druid_rdbc::metadata::ResultSetMetaData::column(&self, druid_rdbc::result_set::ColumnIndex) -> core::result::Result<druid_rdbc::metadata::ColumnDescriptor, druid_rdbc::RdbcError>

@@ -9454,6 +9454,7 @@ pub mod druid::pool::druid_data_source
 pub struct druid::pool::druid_data_source::DruidDataSource
 impl druid::pool::druid_data_source::DruidDataSource
 pub async fn druid::pool::druid_data_source::DruidDataSource::close(&self)
+pub async fn druid::pool::druid_data_source::DruidDataSource::close_with_report(&self) -> druid::pool::pool_close_report::PoolCloseReport
 pub fn druid::pool::druid_data_source::DruidDataSource::discard_connection(&self, core::option::Option<&mut druid::core::druid_pooled_connection::DruidPooledConnection>) -> bool
 pub async fn druid::pool::druid_data_source::DruidDataSource::fill(&self) -> core::result::Result<usize, druid::core::error::DruidError>
 pub async fn druid::pool::druid_data_source::DruidDataSource::fill_to(&self, i32) -> core::result::Result<usize, druid::core::error::DruidError>
@@ -9727,6 +9728,7 @@ pub struct druid::pool::druid_pool::DruidPool
 impl druid::pool::druid_pool::DruidPool
 pub fn druid::pool::druid_pool::DruidPool::active_connection_stack_trace(&self) -> alloc::vec::Vec<alloc::string::String>
 pub async fn druid::pool::druid_pool::DruidPool::close(&self)
+pub async fn druid::pool::druid_pool::DruidPool::close_with_report(&self) -> druid::pool::pool_close_report::PoolCloseReport
 pub fn druid::pool::druid_pool::DruidPool::connect_properties(&self) -> &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>
 pub fn druid::pool::druid_pool::DruidPool::create_connection_id(&self) -> u64
 pub fn druid::pool::druid_pool::DruidPool::create_metadata_id(&self) -> u64
@@ -9813,6 +9815,22 @@ pub fn druid::pool::druid_data_source::DruidDataSource::is_enable(&self) -> bool
 pub fn druid::pool::druid_data_source::DruidDataSource::object_name(&self) -> core::option::Option<alloc::string::String>
 pub fn druid::pool::druid_data_source::DruidDataSource::set_enable(&self, bool)
 pub fn druid::pool::druid_data_source::DruidDataSource::set_object_name(&self, core::option::Option<alloc::string::String>)
+pub mod druid::pool::pool_close_report
+pub struct druid::pool::pool_close_report::PoolCloseReport
+pub druid::pool::pool_close_report::PoolCloseReport::active_connections: usize
+pub druid::pool::pool_close_report::PoolCloseReport::close_queue_rejected_total: u64
+pub druid::pool::pool_close_report::PoolCloseReport::close_timeout_total: u64
+pub druid::pool::pool_close_report::PoolCloseReport::close_worker_busy: bool
+pub druid::pool::pool_close_report::PoolCloseReport::close_worker_terminated: bool
+pub druid::pool::pool_close_report::PoolCloseReport::filters_destroyed: bool
+pub druid::pool::pool_close_report::PoolCloseReport::idle_connections: usize
+pub druid::pool::pool_close_report::PoolCloseReport::pending_close_commands: usize
+pub druid::pool::pool_close_report::PoolCloseReport::pending_creators: usize
+pub druid::pool::pool_close_report::PoolCloseReport::pending_owner_discards: usize
+pub druid::pool::pool_close_report::PoolCloseReport::pool_closed: bool
+pub druid::pool::pool_close_report::PoolCloseReport::shutdown_complete: bool
+pub druid::pool::pool_close_report::PoolCloseReport::timed_out: bool
+pub druid::pool::pool_close_report::PoolCloseReport::total_connections: usize
 pub mod druid::pool::pool_inner
 pub struct druid::pool::pool_inner::PoolInner
 impl druid::pool::pool_inner::PoolInner
@@ -9837,6 +9855,7 @@ pub fn druid::pool::tracing_data_source_stat_sink::TracingDataSourceStatSink::pu
 pub struct druid::pool::DruidDataSource
 impl druid::pool::druid_data_source::DruidDataSource
 pub async fn druid::pool::druid_data_source::DruidDataSource::close(&self)
+pub async fn druid::pool::druid_data_source::DruidDataSource::close_with_report(&self) -> druid::pool::pool_close_report::PoolCloseReport
 pub fn druid::pool::druid_data_source::DruidDataSource::discard_connection(&self, core::option::Option<&mut druid::core::druid_pooled_connection::DruidPooledConnection>) -> bool
 pub async fn druid::pool::druid_data_source::DruidDataSource::fill(&self) -> core::result::Result<usize, druid::core::error::DruidError>
 pub async fn druid::pool::druid_data_source::DruidDataSource::fill_to(&self, i32) -> core::result::Result<usize, druid::core::error::DruidError>
@@ -10107,6 +10126,7 @@ pub struct druid::pool::DruidPool
 impl druid::pool::druid_pool::DruidPool
 pub fn druid::pool::druid_pool::DruidPool::active_connection_stack_trace(&self) -> alloc::vec::Vec<alloc::string::String>
 pub async fn druid::pool::druid_pool::DruidPool::close(&self)
+pub async fn druid::pool::druid_pool::DruidPool::close_with_report(&self) -> druid::pool::pool_close_report::PoolCloseReport
 pub fn druid::pool::druid_pool::DruidPool::connect_properties(&self) -> &std::collections::hash::map::HashMap<alloc::string::String, alloc::string::String>
 pub fn druid::pool::druid_pool::DruidPool::create_connection_id(&self) -> u64
 pub fn druid::pool::druid_pool::DruidPool::create_metadata_id(&self) -> u64
@@ -10544,6 +10564,21 @@ pub fn druid::core::druid_pooled_connection_owner::DruidPooledConnectionOwner::c
 pub fn druid::core::druid_pooled_connection_owner::DruidPooledConnectionOwner::remove_connection_event_listener(&mut self, &alloc::sync::Arc<dyn druid_rdbc::data_source::connection_event_listener::ConnectionEventListener>) -> core::result::Result<bool, druid_rdbc::error::rdbc_error::RdbcError>
 pub fn druid::core::druid_pooled_connection_owner::DruidPooledConnectionOwner::remove_statement_event_listener(&mut self, &alloc::sync::Arc<dyn druid_rdbc::data_source::statement_event_listener::StatementEventListener>) -> core::result::Result<bool, druid_rdbc::error::rdbc_error::RdbcError>
 impl druid_rdbc::wrapper::wrapper::Wrapper for druid::core::druid_pooled_connection_owner::DruidPooledConnectionOwner
+pub struct druid::pool::PoolCloseReport
+pub druid::pool::PoolCloseReport::active_connections: usize
+pub druid::pool::PoolCloseReport::close_queue_rejected_total: u64
+pub druid::pool::PoolCloseReport::close_timeout_total: u64
+pub druid::pool::PoolCloseReport::close_worker_busy: bool
+pub druid::pool::PoolCloseReport::close_worker_terminated: bool
+pub druid::pool::PoolCloseReport::filters_destroyed: bool
+pub druid::pool::PoolCloseReport::idle_connections: usize
+pub druid::pool::PoolCloseReport::pending_close_commands: usize
+pub druid::pool::PoolCloseReport::pending_creators: usize
+pub druid::pool::PoolCloseReport::pending_owner_discards: usize
+pub druid::pool::PoolCloseReport::pool_closed: bool
+pub druid::pool::PoolCloseReport::shutdown_complete: bool
+pub druid::pool::PoolCloseReport::timed_out: bool
+pub druid::pool::PoolCloseReport::total_connections: usize
 pub struct druid::pool::PoolInner
 impl druid::pool::pool_inner::PoolInner
 pub fn druid::pool::pool_inner::PoolInner::can_grow(&self) -> bool
