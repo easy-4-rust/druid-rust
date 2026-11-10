@@ -160,3 +160,43 @@
 - 「汇总当前全域 Java golden/live differential」——**完成**（§1 总表 + §4 分域明细）。
 - 「保留原始输出与批准差异清单」——**完成**（既有产物只读保留；本轮原始日志落 `.agent-tmp/agg_46_logs/`；批准清单 `approved-differences-4.6.md`）。
 - 「验证全部来源用例 MATCH、harness failure=0、not-run=0」——**部分**：harness failure=0 已验证成立；全 MATCH 与 not-run=0 为终态目标，当前差距与可推进/阻塞分类见 §3–§5。**4.6 不应标记完成**；本报告即其当前状态的复核基线。
+
+---
+
+## 附：仪表刷新（2026-11-10，主会话）
+
+本节是 4.6 聚合仪表的最新实测数字，**取代上文 2026-11-08 快照**（上文保留作历史轨迹）。
+
+### 3.x 账本（`java8-method-evidence.tsv`，2001 身份）
+
+| 层 | PASS | NOT_APPLICABLE | UNASSESSED | 说明 |
+|---|---:|---:|---:|---|
+| declaration | 1985 | 0 | 16 | — |
+| contract | 1981 | 0 | 20 | — |
+| adapter | **1199** | 542 | 260 | UNASSESSED 全部为 UNSUPPORTED 负向定义性留白（正向 0 缺口） |
+| logical_proxy | 1193 | 529 | 279 | 同上；正向剩 19（DriverManager 15 / SQLPermission 2 / ParameterMetaData 2） |
+| real_db | **832** | 567 | 602 | 正向剩 342（Callable 170 / ResultSet 70 / Connection 17 / DriverManager 15 / SQLXML 9 / XADS 7 / Driver 7 / PS 6 + 散点） |
+| capability | SUPPORTED **1336** / PARTIAL 405 / UNSUPPORTED 260 | | | incomplete 754→**665** |
+
+### 2.3 SOURCE_PARITY
+
+`MATCH` **288**（原 219）/ `APPROVED_DIFFERENCE` 13 / `MISMATCH` **14**（原 22）/ `NOT_RUN` **6663**（原 6724）。
+dispositions：MIRRORED 160 / ADAPTED 102 / MERGED_APPROVED 53 / MISSING 4465 / BLOCKED 2198。
+
+### 关键改善（相对 2026-11-08 快照）
+
+1. **adapter 正向缺口 31 → 0**（CPDS/XADS/SqlxDriver 生产实现 + 事件监听真实派发）。
+2. **real_db 771 → 832**（H2 batch3：SQLInput/SQLOutput 54 数据面等价 + CPDS 7）。
+3. **2.3 MISMATCH 22 → 14**：D1（OR 恒真 whole-condition）与 `delete_must_have_where` 修复后 8 例转 MATCH。
+4. **4.2 四列差分 wall 列 47 → 53 MATCH**（D1 + D7 `TOP…WITH TIES` 修复）。
+5. **缺陷修复累计 8 个**：4.2 D1/D3/D7（wall 恒真、BUCKETS AUTO、TOP WITH TIES）、PFS-41-DEF-001（慢 SQL 成功路径）、DBCP D2（testOnReturn 归还校验）、9.7 D1/D2（MySQL vendor code、SQLite SQLState 映射）、9.4 D1/D2/D3（rqlite Bytes 丢数据、blob 解码、生成键）。
+
+### 距 4.6 终态（全部 MATCH + harness failure=0 + not-run=0）
+
+| 终态条件 | 状态 | 差距 |
+|---|---|---|
+| harness failure=0 | ✅ 成立 | 0（全部差分目标实跑 0 failed） |
+| 全部来源用例 MATCH | ❌ | 2.3 MISMATCH 14 + 4.2 DIFFERENT 83 |
+| not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 342+19+36(decl/contract) + 9.3 矩阵 1001 |
+
+**4.6 仍不可勾选**（终态未达，本仪表为其进度度量）。
