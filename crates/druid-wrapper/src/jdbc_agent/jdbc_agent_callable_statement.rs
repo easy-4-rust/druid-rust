@@ -1,27 +1,48 @@
 //! JDBC Agent 会话内的标准 CallableStatement 实体。
 
 use super::jdbc_agent_callable_cancellation::JdbcAgentCallableCancellation;
+use super::jdbc_agent_callable_input_parameter::{indexed_input_value, named_input_value};
+use super::jdbc_agent_callable_out_projection as out_projection;
 use super::jdbc_agent_cancellation_context::JdbcAgentCancellationContext;
 use super::jdbc_agent_cancellation_slot::JdbcAgentCancellationSlot;
 use super::jdbc_agent_cursor_guard::JdbcAgentCursorGuard;
 use super::AgentValue;
+use crate::prepared_parameter_meta_data_snapshot::PreparedParameterMetaDataSnapshot;
 use crate::standard_adapter_executor::StandardExecutor;
 use crate::standard_adapter_result_set::StandardAdapterResultSet;
+use crate::standard_query_result::StandardQueryResult;
 use crate::standard_result_rows::StandardResultRows;
 use crate::standard_statement_state::{
     delegate_standard_statement_state_methods, StandardStatementState,
 };
 use druid_rdbc::error::RdbcError;
+use druid_rdbc::metadata::{ParameterMetaData, ResultSetMetaData};
 use druid_rdbc::result_set::ResultSet;
 use druid_rdbc::statement::{
     CallableInputParameter, CallableOutParameter, CallableParameter, CallableStatement,
-    ExecutionResult, ParameterIndex, PreparedInputParameter, PreparedParameter, PreparedStatement,
-    Statement, StatementCancellation, StatementOptions,
+    CurrentResultDisposition, ExecutionResult, GeneratedKeys, ParameterIndex,
+    PreparedInputParameter, PreparedParameter, PreparedStatement, Statement, StatementCancellation,
+    StatementOptions,
 };
-use druid_rdbc::types::{RdbcObject, Value};
+use druid_rdbc::types::{RdbcBigDecimal, RdbcNaiveDate, RdbcNaiveDateTime, RdbcNaiveTime, RdbcObject, Row, Value};
 use serde_json::{json, Value as JsonValue};
 use std::cell::Cell;
 use std::sync::Arc;
+
+/// Agent execute RPC 的驱动结果种类。
+///
+/// 对应 Java: java.sql.Statement#execute 的结果种类。
+enum CallableStatementExecution {
+    /// 真实更新计数与可选生成键。
+    Update {
+        /// 受影响行数。
+        rows_affected: i64,
+        /// 驱动发布的生成键；驱动未返回时保持 `None`。
+        last_insert_id: Option<i64>,
+    },
+    /// 真实结果集首屏载荷。
+    ResultSet(JsonValue),
+}
 
 /// 持有单个 Agent statementId，所有请求经创建连接的共享 executor 串行进入同一 session。
 /// 对应 Java: java.sql.CallableStatement。
@@ -38,6 +59,12 @@ pub(crate) struct JdbcAgentCallableStatement {
     outputs: Vec<(CallableParameter, CallableOutParameter)>,
     out_values: Vec<(CallableParameter, Value)>,
     was_null: Cell<bool>,
+    /// Statement 字符串批次；对应 Java: java.sql.Statement#addBatch(String)。
+    parameter_batch: Vec<Vec<(CallableParameter, Value)>>,
+    /// 最近一次执行发布的真实结果集元数据；对应 Java: java.sql.Statement#getMetaData。
+    last_result_meta_data: Option<Arc<dyn ResultSetMetaData>>,
+    /// 真实语句的参数宽度；对应 Java: java.sql.PreparedStatement#getParameterMetaData。
+    parameter_count: Option<usize>,
 }
 
 impl JdbcAgentCallableStatement {
@@ -51,6 +78,7 @@ impl JdbcAgentCallableStatement {
             Arc<JdbcAgentCancellationContext>,
             Arc<JdbcAgentCancellationSlot>,
         )>,
+        parameter_count: Option<usize>,
     ) -> Self {
         Self {
             sql,
@@ -62,6 +90,9 @@ impl JdbcAgentCallableStatement {
             outputs: Vec::new(),
             out_values: Vec::new(),
             was_null: Cell::new(false),
+            parameter_batch: Vec::new(),
+            last_result_meta_data: None,
+            parameter_count,
         }
     }
 
@@ -98,6 +129,76 @@ impl JdbcAgentCallableStatement {
 
     fn protocol_error(message: impl Into<String>) -> RdbcError {
         super::JdbcAgentConnection::protocol_error(message)
+    }
+
+    /// generated keys 的列选择形态没有 Agent 通道，必须显式拒绝。
+    fn generated_keys_core(generated_keys: &GeneratedKeys) -> Result<(), RdbcError> {
+        if matches!(
+            generated_keys,
+            GeneratedKeys::ColumnIndexes(_) | GeneratedKeys::ColumnNames(_)
+        ) {
+            Err(RdbcError::UnsupportedOperation {
+                operation: "jdbc_agent_callable_generated_keys",
+            })
+        } else {
+            Ok(())
+        }
+    }
+
+    /// 生成键请求的 Agent 协议载荷。
+    fn generated_keys_payload(generated_keys: &GeneratedKeys) -> JsonValue {
+        match generated_keys {
+            GeneratedKeys::None => json!({"mode": "none"}),
+            GeneratedKeys::ReturnGeneratedKeys => json!({"mode": "auto", "value": 1}),
+            GeneratedKeys::ColumnIndexes(indexes) => json!({
+                "mode": "column_indexes",
+                "value": indexes.iter().map(|index| index.get()).collect::<Vec<_>>(),
+            }),
+            GeneratedKeys::ColumnNames(names) => json!({"mode": "column_names", "value": names}),
+            _ => json!({"mode": "none"}),
+        }
+    }
+
+    /// 经 Agent 的 execute RPC 真实执行任意 SQL，并保留驱动结果种类与生成键。
+    ///
+    /// Agent 的 execute RPC 直接对应 `java.sql.Statement#execute`：查询返回结果集页，
+    /// 更新返回真实更新计数与真实生成键。
+    async fn execute_statement(
+        executor: &Arc<dyn StandardExecutor>,
+        sql: &str,
+        generated_keys: &GeneratedKeys,
+    ) -> Result<CallableStatementExecution, RdbcError> {
+        let response = executor
+            .connection_control(
+                "execute",
+                json!({
+                    "sql": sql,
+                    "params": [],
+                    "generatedKeys": Self::generated_keys_payload(generated_keys),
+                }),
+            )
+            .await?;
+        match response.get("kind").and_then(JsonValue::as_str) {
+            Some("update") => Ok(CallableStatementExecution::Update {
+                rows_affected: response
+                    .get("rowsAffected")
+                    .and_then(JsonValue::as_i64)
+                    .ok_or_else(|| Self::protocol_error("execute response has no rowsAffected"))?,
+                last_insert_id: response.get("lastInsertId").and_then(JsonValue::as_i64),
+            }),
+            Some("result_set") => Ok(CallableStatementExecution::ResultSet(response)),
+            Some(kind) => Err(Self::protocol_error(format!(
+                "unsupported execute result kind '{kind}'"
+            ))),
+            None => Err(Self::protocol_error(
+                "execute response does not contain kind",
+            )),
+        }
+    }
+
+    /// 记录最近一次发布的真实结果集元数据。
+    fn publish_result_meta_data(&mut self, result_set: &StandardAdapterResultSet) {
+        self.last_result_meta_data = result_set.meta_data().ok();
     }
 
     async fn collect_rows(
@@ -204,6 +305,187 @@ impl Statement for JdbcAgentCallableStatement {
         Ok(self.state.last_update_count)
     }
 
+    /// Statement 继承入口：真实执行任意 SQL 并返回驱动结果集。
+    /// 对应 Java: java.sql.CallableStatement#executeQuery(String)（继承自 Statement）。
+    async fn execute_query(&mut self, sql: &str) -> Result<Box<dyn ResultSet>, RdbcError> {
+        self.executor_core()?;
+        self.state.last_generated_key = None;
+        self.state.last_update_count = None;
+        self.last_result_meta_data = None;
+        let executor = Arc::clone(self.executor_core()?);
+        let result = executor.execute_query(sql, Vec::new()).await?;
+        let result_set = StandardAdapterResultSet::new(result, executor);
+        self.publish_result_meta_data(&result_set);
+        Ok(Box::new(result_set))
+    }
+
+    /// Statement 继承入口：真实执行任意更新 SQL 并返回驱动更新计数。
+    /// 对应 Java: java.sql.CallableStatement#executeUpdate(String)（继承自 Statement）。
+    async fn execute_update(
+        &mut self,
+        sql: &str,
+        generated_keys: GeneratedKeys,
+    ) -> Result<i64, RdbcError> {
+        self.executor_core()?;
+        Self::generated_keys_core(&generated_keys)?;
+        self.state.last_generated_key = None;
+        self.state.last_update_count = None;
+        self.last_result_meta_data = None;
+        let executor = Arc::clone(self.executor_core()?);
+        match Self::execute_statement(&executor, sql, &generated_keys).await? {
+            CallableStatementExecution::Update {
+                rows_affected,
+                last_insert_id,
+            } => {
+                self.state.last_generated_key = last_insert_id;
+                self.state.last_update_count = Some(rows_affected);
+                Ok(rows_affected)
+            }
+            CallableStatementExecution::ResultSet(payload) => {
+                // 查询结果不能当作更新计数；先释放远端游标再返回协议错误。
+                let mut guard = JdbcAgentCursorGuard::new(
+                    Arc::clone(self.executor_core()?),
+                    payload
+                        .get("cursorId")
+                        .and_then(JsonValue::as_str)
+                        .map(str::to_owned),
+                );
+                guard.close_now().await?;
+                Err(Self::protocol_error(
+                    "executeUpdate received a result set instead of an update count",
+                ))
+            }
+        }
+    }
+
+    /// Statement 继承入口：真实执行任意 SQL 并保留结果种类。
+    /// 对应 Java: java.sql.CallableStatement#execute(String)（继承自 Statement）。
+    async fn execute(
+        &mut self,
+        sql: &str,
+        generated_keys: GeneratedKeys,
+    ) -> Result<Vec<ExecutionResult>, RdbcError> {
+        self.executor_core()?;
+        Self::generated_keys_core(&generated_keys)?;
+        self.state.last_generated_key = None;
+        self.state.last_update_count = None;
+        self.last_result_meta_data = None;
+        let executor = Arc::clone(self.executor_core()?);
+        match Self::execute_statement(&executor, sql, &generated_keys).await? {
+            CallableStatementExecution::Update {
+                rows_affected,
+                last_insert_id,
+            } => {
+                self.state.last_generated_key = last_insert_id;
+                self.state.last_update_count = Some(rows_affected);
+                Ok(vec![ExecutionResult::UpdateCount(rows_affected)])
+            }
+            CallableStatementExecution::ResultSet(payload) => {
+                let mut remaining_spool_budget = 1024_u64 * 1024 * 1024;
+                let (labels, rows, mut guard) =
+                    Self::collect_rows(&executor, payload, &mut remaining_spool_budget).await?;
+                guard.disarm();
+                let result_set = StandardAdapterResultSet::new_spooled(labels, rows, executor);
+                self.publish_result_meta_data(&result_set);
+                Ok(vec![ExecutionResult::ResultSet(Box::new(result_set))])
+            }
+        }
+    }
+
+    /// Statement 继承入口：把 SQL 加入字符串批次。
+    /// 对应 Java: java.sql.CallableStatement#addBatch(String)（继承自 Statement）。
+    fn add_batch(&mut self, sql: String) -> Result<(), RdbcError> {
+        self.executor_core()?;
+        self.state.statement_batch.push(sql);
+        Ok(())
+    }
+
+    /// Statement 继承入口：清空字符串批次与参数集批次。
+    /// 对应 Java: java.sql.CallableStatement#clearBatch()（继承自 Statement）。
+    fn clear_batch(&mut self) -> Result<(), RdbcError> {
+        self.executor_core()?;
+        self.state.statement_batch.clear();
+        self.parameter_batch.clear();
+        Ok(())
+    }
+
+    /// Statement 继承入口：返回当前字符串批次快照。
+    /// 对应 Java: java.sql.Statement#batch()。
+    fn batch(&self) -> Result<Vec<String>, RdbcError> {
+        self.executor_core()?;
+        Ok(self.state.statement_batch.clone())
+    }
+
+    /// Statement 继承入口：真实执行参数集批次与字符串批次。
+    ///
+    /// Java 的 `CallableStatement#executeBatch()` 解析为 `PreparedStatement#executeBatch()`，
+    /// 因此参数集批次优先执行；随后再执行 Statement 字符串批次。
+    /// 对应 Java: java.sql.CallableStatement#executeBatch()（继承自 Statement）。
+    async fn execute_batch(&mut self) -> Result<Vec<i64>, RdbcError> {
+        self.executor_core()?;
+        let mut counts = self.execute_prepared_batch().await?;
+        let executor = Arc::clone(self.executor_core()?);
+        let statement_batch = std::mem::take(&mut self.state.statement_batch);
+        for sql in &statement_batch {
+            match executor.execute_update(sql, Vec::new()).await {
+                Ok(count) => counts.push(count),
+                Err(cause) => {
+                    return Err(RdbcError::BatchUpdateException {
+                        update_counts: counts.into(),
+                        cause: Box::new(cause),
+                    })
+                }
+            }
+        }
+        Ok(counts)
+    }
+
+    /// Statement 继承入口：返回最近一次执行产生的生成键结果集。
+    /// 对应 Java: java.sql.CallableStatement#getGeneratedKeys()（继承自 Statement）。
+    async fn generated_keys(&mut self) -> Result<Box<dyn ResultSet>, RdbcError> {
+        let executor = Arc::clone(self.executor_core()?);
+        let rows = self
+            .state
+            .last_generated_key
+            .map(|value| vec![Row::new(vec![Value::Int(value)])])
+            .unwrap_or_default();
+        Ok(Box::new(StandardAdapterResultSet::new(
+            StandardQueryResult::with_labels(rows, vec!["GENERATED_KEY".to_owned()]),
+            executor,
+        )))
+    }
+
+    /// Statement 继承入口：向真实 Agent 语句推进到下一个结果。
+    /// 对应 Java: java.sql.CallableStatement#getMoreResults()（继承自 Statement）。
+    async fn get_more_results(
+        &mut self,
+        _disposition: CurrentResultDisposition,
+    ) -> Result<bool, RdbcError> {
+        self.executor_core()?;
+        let executor = Arc::clone(self.executor_core()?);
+        let payload = executor
+            .connection_control(
+                "next_callable_result",
+                json!({"statementId": self.statement_id}),
+            )
+            .await?;
+        self.state.last_update_count = None;
+        let kind = payload.get("kind").and_then(JsonValue::as_str);
+        if kind == Some("result_set") {
+            // 推进得到的新游标不属于调用方，必须立即释放远端资源。
+            let mut guard = JdbcAgentCursorGuard::new(
+                Arc::clone(&executor),
+                payload
+                    .get("cursorId")
+                    .and_then(JsonValue::as_str)
+                    .map(str::to_owned),
+            );
+            guard.close_now().await?;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
     async fn close(&mut self) -> Result<(), RdbcError> {
         if self.executor.is_none() {
             return Ok(());
@@ -220,6 +502,9 @@ impl Statement for JdbcAgentCallableStatement {
         self.out_values.clear();
         self.inputs.clear();
         self.outputs.clear();
+        self.parameter_batch.clear();
+        self.state.statement_batch.clear();
+        self.last_result_meta_data = None;
         self.executor.take();
         Ok(())
     }
@@ -246,26 +531,19 @@ impl PreparedStatement for JdbcAgentCallableStatement {
         Ok(())
     }
 
+    /// 按 1-based index 绑定 rich JDBC setter 描述符。
+    ///
+    /// Agent 协议只承载标量 kind，因此适配层在此把 setter 身份投影为协议标量；
+    /// 协议没有通道的重载（LOB、流、Ref、Array、RowId、SQLXML、带类型 NULL、
+    /// Calendar）保持显式拒绝，绝不静默压缩。
+    /// 对应 Java: java.sql.CallableStatement#setXxx(int, ...)。
     fn set_input_parameter(
         &mut self,
         index: ParameterIndex,
         parameter: PreparedInputParameter,
     ) -> Result<(), RdbcError> {
         self.executor_core()?;
-        let value = match parameter {
-            PreparedInputParameter::RustValue(value) => value,
-            PreparedInputParameter::Boolean(value) => Value::Bool(value),
-            PreparedInputParameter::Byte(value) => Value::Int(i64::from(value)),
-            PreparedInputParameter::Short(value) => Value::Int(i64::from(value)),
-            PreparedInputParameter::Int(value) => Value::Int(i64::from(value)),
-            PreparedInputParameter::Long(value) => Value::Int(value),
-            PreparedInputParameter::String(value) => value.map_or(Value::Null, Value::String),
-            _ => {
-                return Err(RdbcError::feature_not_supported(
-                    "jdbc_agent_callable_rich_indexed_input",
-                ))
-            }
-        };
+        let value = indexed_input_value(&parameter)?;
         self.replace_input(CallableParameter::Index(index), value);
         Ok(())
     }
@@ -274,6 +552,58 @@ impl PreparedStatement for JdbcAgentCallableStatement {
         self.executor_core()?;
         self.inputs.clear();
         Ok(())
+    }
+
+    /// PreparedStatement 继承入口：把当前参数快照加入参数集批次。
+    /// 对应 Java: java.sql.CallableStatement#addBatch()（继承自 PreparedStatement）。
+    fn add_prepared_batch(&mut self) -> Result<(), RdbcError> {
+        self.executor_core()?;
+        self.parameter_batch.push(self.inputs.clone());
+        Ok(())
+    }
+
+    /// PreparedStatement 继承入口：真实执行参数集批次。
+    /// 对应 Java: java.sql.PreparedStatement#executeBatch()。
+    async fn execute_prepared_batch(&mut self) -> Result<Vec<i64>, RdbcError> {
+        self.executor_core()?;
+        let parameter_batch = std::mem::take(&mut self.parameter_batch);
+        let mut counts = Vec::with_capacity(parameter_batch.len());
+        for inputs in parameter_batch {
+            self.inputs = inputs;
+            match self.execute_prepared_update().await {
+                Ok(count) => counts.push(count),
+                Err(cause) => {
+                    return Err(RdbcError::BatchUpdateException {
+                        update_counts: counts.into(),
+                        cause: Box::new(cause),
+                    })
+                }
+            }
+        }
+        Ok(counts)
+    }
+
+    /// PreparedStatement 继承入口：返回最近一次发布的真实结果集元数据。
+    /// 对应 Java: java.sql.CallableStatement#getMetaData()（继承自 PreparedStatement）。
+    fn result_set_meta_data(&self) -> Result<Arc<dyn ResultSetMetaData>, RdbcError> {
+        self.executor_core()?;
+        self.last_result_meta_data.clone().ok_or(RdbcError::UnsupportedOperation {
+            operation: "prepared_statement_result_set_meta_data",
+        })
+    }
+
+    /// PreparedStatement 继承入口：返回真实语句的参数元数据快照。
+    /// 对应 Java: java.sql.CallableStatement#getParameterMetaData()（继承自 PreparedStatement）。
+    fn parameter_meta_data(&self) -> Result<Arc<dyn ParameterMetaData>, RdbcError> {
+        self.executor_core()?;
+        self.parameter_count
+            .map(|count| {
+                Arc::new(PreparedParameterMetaDataSnapshot::unknown_inputs(count))
+                    as Arc<dyn ParameterMetaData>
+            })
+            .ok_or(RdbcError::UnsupportedOperation {
+                operation: "standard_adapter_parameter_metadata",
+            })
     }
 
     async fn execute_prepared(&mut self) -> Result<Vec<ExecutionResult>, RdbcError> {
@@ -393,9 +723,9 @@ impl PreparedStatement for JdbcAgentCallableStatement {
                         Self::collect_rows(&executor, current_payload, &mut remaining_spool_budget)
                             .await?;
                     cursor_guard = Some(guard);
-                    results.push(ExecutionResult::ResultSet(Box::new(
-                        StandardAdapterResultSet::new_spooled(labels, rows, Arc::clone(&executor)),
-                    )));
+                    let result_set = StandardAdapterResultSet::new_spooled(labels, rows, Arc::clone(&executor));
+                    self.publish_result_meta_data(&result_set);
+                    results.push(ExecutionResult::ResultSet(Box::new(result_set)));
                 }
                 _ => {
                     return Err(Self::protocol_error(
@@ -459,6 +789,9 @@ impl CallableStatement for JdbcAgentCallableStatement {
         Ok(())
     }
 
+    /// 设置命名 IN 参数。
+    ///
+    /// 对应 Java: java.sql.CallableStatement#setXxx(String, ...)。
     fn set_named_parameter(
         &mut self,
         name: &str,
@@ -466,24 +799,7 @@ impl CallableStatement for JdbcAgentCallableStatement {
     ) -> Result<(), RdbcError> {
         self.executor_core()?;
         let selector = CallableParameter::by_name(name)?;
-        let value = match parameter {
-            CallableInputParameter::Boolean(value) => Value::Bool(value),
-            CallableInputParameter::Byte(value) => Value::Int(i64::from(value)),
-            CallableInputParameter::Short(value) => Value::Int(i64::from(value)),
-            CallableInputParameter::Int(value) => Value::Int(i64::from(value)),
-            CallableInputParameter::Long(value) => Value::Int(value),
-            CallableInputParameter::String(value) => value.map_or(Value::Null, Value::String),
-            CallableInputParameter::Object {
-                value,
-                target_sql_type: None,
-                scale: None,
-            } => value,
-            _ => {
-                return Err(RdbcError::feature_not_supported(
-                    "jdbc_agent_callable_rich_named_input",
-                ))
-            }
-        };
+        let value = named_input_value(&parameter)?;
         self.replace_input(selector, value);
         Ok(())
     }
@@ -513,5 +829,53 @@ impl CallableStatement for JdbcAgentCallableStatement {
     fn was_null(&self) -> Result<bool, RdbcError> {
         self.executor_core()?;
         Ok(self.was_null.get())
+    }
+
+    /// 任意精度小数 OUT getter；Agent 协议以 decimal 标量发布，此处投影为专用变体。
+    /// 对应 Java: java.sql.CallableStatement#getBigDecimal(int)。
+    fn big_decimal_out_parameter(
+        &self,
+        parameter: &CallableParameter,
+    ) -> Result<Option<RdbcBigDecimal>, RdbcError> {
+        out_projection::big_decimal(&self.out_parameter(parameter)?)
+    }
+
+    /// 日期 OUT getter；Agent 协议以 date 标量发布，此处投影为专用变体。
+    /// 对应 Java: java.sql.CallableStatement#getDate(int[,Calendar])。
+    fn date_out_parameter(
+        &self,
+        parameter: &CallableParameter,
+        _calendar: &druid_rdbc::types::RdbcCalendarArgument,
+    ) -> Result<Option<RdbcNaiveDate>, RdbcError> {
+        out_projection::date(&self.out_parameter(parameter)?)
+    }
+
+    /// 时间 OUT getter；Agent 协议以 time 标量发布，此处投影为专用变体。
+    /// 对应 Java: java.sql.CallableStatement#getTime(int[,Calendar])。
+    fn time_out_parameter(
+        &self,
+        parameter: &CallableParameter,
+        _calendar: &druid_rdbc::types::RdbcCalendarArgument,
+    ) -> Result<Option<RdbcNaiveTime>, RdbcError> {
+        out_projection::time(&self.out_parameter(parameter)?)
+    }
+
+    /// 时间戳 OUT getter；Agent 协议以 timestamp 标量发布，此处投影为专用变体。
+    /// 对应 Java: java.sql.CallableStatement#getTimestamp(int[,Calendar])。
+    fn timestamp_out_parameter(
+        &self,
+        parameter: &CallableParameter,
+        _calendar: &druid_rdbc::types::RdbcCalendarArgument,
+    ) -> Result<Option<RdbcNaiveDateTime>, RdbcError> {
+        out_projection::timestamp(&self.out_parameter(parameter)?)
+    }
+
+    /// national-character 字符串 OUT getter；Agent 协议以 string 标量发布。
+    /// 对应 Java: java.sql.CallableStatement#getNString(int)。
+    fn n_string_out_parameter(
+        &self,
+        parameter: &CallableParameter,
+    ) -> Result<Option<String>, RdbcError> {
+        out_projection::n_string(&self.out_parameter(parameter)?)
     }
 }

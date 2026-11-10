@@ -8,7 +8,6 @@ use crate::standard_adapter_executor::{
     owned_executor, AdapterExecutionCore, AdapterUpdateResult, StandardExecutor,
 };
 use crate::standard_adapter_prepared_statement::StandardAdapterPreparedStatement;
-use crate::standard_adapter_statement::StandardAdapterStatement;
 use crate::standard_query_result::StandardQueryResult;
 use crate::task4_runtime_trace::RuntimeTraceEmitter;
 use druid_rdbc::error::RdbcError;
@@ -254,7 +253,8 @@ impl druid_rdbc::connection::Connection for JdbcAgentConnection {
         &mut self,
         options: druid_rdbc::statement::StatementOptions,
     ) -> Result<Box<dyn druid_rdbc::statement::Statement>, RdbcError> {
-        Ok(Box::new(StandardAdapterStatement::new(
+        // JDBC Agent 语句承载协议已经支持的列选择生成键通道与当前结果集取走语义。
+        Ok(Box::new(super::jdbc_agent_statement::JdbcAgentStatement::new(
             self.standard_executor_core()?,
             options,
         )))
@@ -297,6 +297,9 @@ impl druid_rdbc::connection::Connection for JdbcAgentConnection {
             .and_then(JsonValue::as_str)
             .filter(|id| !id.is_empty())
             .ok_or_else(|| Self::protocol_error("prepare_call returned no statementId"))?;
+        // 真实语句的参数宽度用于 getParameterMetaData 快照；Agent 未发布驱动级
+        // ParameterMetaData，这里沿用 wrapper 统一的占位符宽度口径。
+        let parameter_count = executor.parameter_count(sql).await?;
         Ok(Box::new(JdbcAgentCallableStatement::new(
             sql.to_owned(),
             statement_id.to_owned(),
@@ -305,6 +308,7 @@ impl druid_rdbc::connection::Connection for JdbcAgentConnection {
             self.cancellation
                 .as_ref()
                 .map(|context| (Arc::clone(context), context.register(statement_id))),
+            parameter_count,
         )))
     }
 
