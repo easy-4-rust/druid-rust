@@ -200,3 +200,34 @@ dispositions：MIRRORED 160 / ADAPTED 102 / MERGED_APPROVED 53 / MISSING 4465 / 
 | not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 342+19+36(decl/contract) + 9.3 矩阵 1001 |
 
 **4.6 仍不可勾选**（终态未达，本仪表为其进度度量）。
+
+---
+
+## 附二：real_db 完整性纠正（2026-11-12）——**附一的 real_db/SUPPORTED 数字作废**
+
+附一（2026-11-10）记录的 `real_db PASS 832`、`SUPPORTED 1336` 以及后续 11-12 上午的
+`real_db 944 / SUPPORTED 1454 / incomplete 547` **均为虚高**：审计发现 `real_db = PASS` 的 944 行中
+**647 行（68.5%）** 的证据文件不含任何数据库交互（纯内存 `SharedRowSet` / 纯值对象契约测试）。
+详见 `real-db-claim-correction-20261112.md`。
+
+**纠正后的权威数字（2026-11-12）**：
+
+| 层 | PASS | NOT_APPLICABLE | UNASSESSED |
+|---|---:|---:|---:|
+| declaration | 1985 | 0 | 16 |
+| contract | 1981 | 0 | 20 |
+| adapter | **1199** | 542 | 260（全部 UNSUPPORTED 负向） |
+| logical_proxy | **1195** | 546 | 260（同上） |
+| real_db | **297** | 575 | 1129（含 260 负向；正向缺口 **869**） |
+| capability | SUPPORTED **844** / PARTIAL 897 / UNSUPPORTED 260 | | incomplete **1157** |
+
+**距 4.6 终态（全部 MATCH + harness failure=0 + not-run=0）**
+
+| 终态条件 | 状态 | 差距 |
+|---|---|---|
+| harness failure=0 | ✅ 成立 | 0 |
+| 全部来源用例 MATCH | ❌ | 2.3 MISMATCH 14 + 4.2 DIFFERENT 83 |
+| not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 869+36 + 9.3 矩阵 1001 |
+
+**方法学教训（写入 4.6 口径）**：`real_db` 层的证据**必须逐行打开引用文件核验其是否真连数据库**；
+按文件路径或 token 名批量推断会系统性虚高。本条已作为 4.6 后续验收的硬要求。
