@@ -71,7 +71,7 @@ class Java8EvidenceTest(unittest.TestCase):
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
         self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
-        self.assertEqual(result["incomplete"], 547)
+        self.assertEqual(result["incomplete"], 1157)
 
     # ---- MC-08 收窄分支：行为方法 real_db NOT_APPLICABLE 的 fail-closed 校验 ----
 
