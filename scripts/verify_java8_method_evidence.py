@@ -159,23 +159,44 @@ def verify(ledger: Path, inventory: Path) -> dict[str, int]:
         if row["real_db"] == "NOT_APPLICABLE" and row["adapter"] != "NOT_APPLICABLE":
             # 行为方法的 real_db NOT_APPLICABLE 只允许 MC-08 收窄分支：
             # 静态 DTO/ENUM_KIND/MODULE 声明（adapter 即 NOT_APPLICABLE）之外的
-            # NOT_APPLICABLE 必须属于 javax.sql.RowSet 家族，且 not_run_reason
-            # 引用一条真实存在的真实执行判定测试，防止该分支被滥用到其他家族。
-            if row["owner"] != DISPOSITION_ALLOWED_OWNER:
-                raise EvidenceError(
-                    f"row {line}: behavioral real_db NOT_APPLICABLE is restricted to the "
-                    f"{DISPOSITION_ALLOWED_OWNER} family"
-                )
-            reference = disposition_reference(row["not_run_reason"])
-            if not reference:
-                raise EvidenceError(
-                    f"row {line}: behavioral real_db NOT_APPLICABLE requires a disposition "
-                    f"test reference ('real_db covered by file#symbol') in not_run_reason"
-                )
-            if not evidence_exists(reference):
-                raise EvidenceError(
-                    f"row {line}: stale or missing real_db disposition test reference: {reference}"
-                )
+            # 两条收窄分支（MC-08）：
+            # 1) javax.sql.RowSet 纯客户端配置方法——not_run_reason 必须引用一条真实存在的
+            #    真实执行判定测试（'real_db covered by file#symbol'）。
+            # 2) java.sql.DriverManager 的非数据库入口（注册表/日志 sink/登录超时）——
+            #    adapter 必须已 PASS（真实数据库无法产生可观察差异）。
+            driver_manager_non_db = {
+                "getDrivers()", "println(java.lang.String)", "getLogStream()",
+                "setLogStream(java.io.PrintStream)", "getLogWriter()",
+                "setLogWriter(java.io.PrintWriter)", "getLoginTimeout()",
+                "setLoginTimeout(int)",
+            }
+            identity_name = row["identity"].partition("#")[2]
+            driver_manager_entry = (
+                row["owner"] == "java.sql.DriverManager"
+                and identity_name in driver_manager_non_db
+            )
+            if driver_manager_entry:
+                if row["adapter"] != "PASS":
+                    raise EvidenceError(
+                        f"row {line}: DriverManager real_db NOT_APPLICABLE requires "
+                        f"adapter PASS evidence"
+                    )
+            else:
+                if row["owner"] != DISPOSITION_ALLOWED_OWNER:
+                    raise EvidenceError(
+                        f"row {line}: behavioral real_db NOT_APPLICABLE is restricted to the "
+                        f"{DISPOSITION_ALLOWED_OWNER} family"
+                    )
+                reference = disposition_reference(row["not_run_reason"])
+                if not reference:
+                    raise EvidenceError(
+                        f"row {line}: behavioral real_db NOT_APPLICABLE requires a disposition "
+                        f"test reference ('real_db covered by file#symbol') in not_run_reason"
+                    )
+                if not evidence_exists(reference):
+                    raise EvidenceError(
+                        f"row {line}: stale or missing real_db disposition test reference: {reference}"
+                    )
         for reference in (row["positive_evidence"], row["unsupported_evidence"]):
             if reference and not evidence_exists(reference):
                 raise EvidenceError(f"row {line}: stale or missing evidence reference: {reference}")

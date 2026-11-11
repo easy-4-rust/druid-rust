@@ -71,10 +71,12 @@ class Java8EvidenceTest(unittest.TestCase):
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
         self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
-        self.assertEqual(result["incomplete"], 564)
+        self.assertEqual(result["incomplete"], 547)
 
     # ---- MC-08 收窄分支：行为方法 real_db NOT_APPLICABLE 的 fail-closed 校验 ----
 
+    DM_NON_DB_IDENTITY = "java.sql.DriverManager#getLoginTimeout()"
+    DM_DB_IDENTITY = "java.sql.DriverManager#getConnection(java.lang.String)"
     LP_DISPOSITION_IDENTITY = "java.sql.DriverManager#getDrivers()"
     DISPOSITION_IDENTITY = "javax.sql.RowSet#setDataSourceName(java.lang.String)"
     DISPOSITION_NOTE = (
@@ -146,6 +148,28 @@ class Java8EvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(
             verifier.EvidenceError,
             "logical_proxy NOT_APPLICABLE requires adapter PASS evidence",
+        ):
+            self.verify()
+
+    def test_driver_manager_non_database_real_db_not_applicable_is_allowed(self):
+        self.change_row(
+            self.DM_NON_DB_IDENTITY,
+            real_db="NOT_APPLICABLE",
+            capability="PARTIAL",
+            not_run_reason="DriverManager 非数据库入口；adapter 已有真实证据。",
+        )
+        self.verify()
+
+    def test_driver_manager_database_entry_not_applicable_is_rejected(self):
+        self.change_row(
+            self.DM_DB_IDENTITY,
+            real_db="NOT_APPLICABLE",
+            capability="PARTIAL",
+            not_run_reason="试图把真实数据库入口归为 NOT_APPLICABLE。",
+        )
+        with self.assertRaisesRegex(
+            verifier.EvidenceError,
+            "restricted to the javax.sql.RowSet family",
         ):
             self.verify()
 
