@@ -26,6 +26,16 @@ DISPOSITION_REFERENCE_PATTERN = re.compile(r"real_db covered by (\S+)")
 # 该分支是收窄白名单：仅 javax.sql.RowSet 家族可用（Statement/Connection/ResultSet
 # 与执行配置 setMaxRows/setMaxFieldSize/setQueryTimeout 必须维持真实 real_db 证据）。
 DISPOSITION_ALLOWED_OWNER = "javax.sql.RowSet"
+# real_db PASS 的证据必须 rooted 于真实数据库：被引用函数体直接出现连接/执行标记，
+# 或经同文件 helper 调用闭包传递到这样的函数。该门禁来自 2026-11-12 审计事故——
+# 当时 647/944 条 real_db PASS 引用的纯内存契约测试完全不造成任何数据库交互。
+REAL_DB_MARK_PATTERN = re.compile(
+    r"SqlxConnectionFactory|sqlite::memory:|jdbc_agent|JdbcAgentConnectionFactory|"
+    r"DRUID_JDBC_AGENT_JAR|DRUID_JDBC_DRIVER_JAR|postgres://|mysql://|"
+    r"\bh2\b|\bH2\b|connection_factory|SqlitePool"
+)
+_FUNCTION_BODY_CACHE: dict[str, dict[str, str]] = {}
+_ROOTED_CACHE: dict[str, set[str]] = {}
 
 
 class EvidenceError(ValueError):
@@ -60,6 +70,73 @@ def evidence_exists(reference: str) -> bool:
         text = path.read_text(encoding="utf-8", errors="replace")
         return bool(re.search(rf"\b(?:async\s+)?fn\s+{re.escape(symbol)}\s*\(", text))
     return True
+
+
+def function_bodies(path: Path) -> dict[str, str]:
+    """Parse ``fn_name -> brace body`` for a Rust source file (cached per path)."""
+    key = str(path.resolve())
+    if key not in _FUNCTION_BODY_CACHE:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        bodies: dict[str, str] = {}
+        for match in re.finditer(r"\b(?:async\s+)?fn\s+([a-z_0-9]+)\s*[(<]", text):
+            start = text.find("{", match.end())
+            if start < 0:
+                continue
+            depth = 0
+            for index in range(start, len(text)):
+                if text[index] == "{":
+                    depth += 1
+                elif text[index] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        bodies[match.group(1)] = text[start:index + 1]
+                        break
+        _FUNCTION_BODY_CACHE[key] = bodies
+    return _FUNCTION_BODY_CACHE[key]
+
+
+def rooted_functions(path: Path) -> set[str]:
+    """Functions whose body reaches a real-database fixture, directly or via same-file helpers."""
+    key = str(path.resolve())
+    if key not in _ROOTED_CACHE:
+        bodies = function_bodies(path)
+        rooted = {name for name, body in bodies.items() if REAL_DB_MARK_PATTERN.search(body)}
+        # 文件内调用图闭包：helper 若调用了 rooted 函数，它本身也算 rooted
+        # （real_db 证据经常是 test -> open_h2/make_pooled/seed_* -> 连接）。
+        # 反图 BFS：先一次性抽出每个函数调用的标识符，再按 rooted 集合向外扩散，
+        # 避免 O(N·R²) 的正则重扫（sqlite real_db 文件有数百个函数）。
+        callers: dict[str, set[str]] = {}
+        for name, body in bodies.items():
+            for callee in re.findall(r"\b([a-z_][a-z_0-9]*)\s*\(", body):
+                if callee != name:
+                    callers.setdefault(callee, set()).add(name)
+        queue = list(rooted)
+        while queue:
+            current = queue.pop()
+            for caller in callers.get(current, ()):
+                if caller not in rooted:
+                    rooted.add(caller)
+                    queue.append(caller)
+        _ROOTED_CACHE[key] = rooted
+    return _ROOTED_CACHE[key]
+
+
+def real_db_rooted(reference: str) -> tuple[bool, str]:
+    """Check that a ``file#symbol`` real_db reference actually reaches a database.
+
+    返回 (是否 rooted, 原因)。原因非空时用于 fail-closed 报错文本。
+    """
+    file_name, separator, symbol = reference.partition("#")
+    if not separator or not symbol:
+        return False, "reference lacks a test symbol"
+    path = (ROOT / file_name).resolve()
+    if ROOT.resolve() not in path.parents or not path.is_file():
+        return False, "reference file is missing"
+    if symbol not in function_bodies(path):
+        return False, "reference symbol is missing"
+    if symbol in rooted_functions(path):
+        return True, ""
+    return False, "cited function and its same-file helpers never touch a real database"
 
 
 def specification_exists(reference: str) -> bool:
@@ -197,6 +274,25 @@ def verify(ledger: Path, inventory: Path) -> dict[str, int]:
                     raise EvidenceError(
                         f"row {line}: stale or missing real_db disposition test reference: {reference}"
                     )
+        if row["real_db"] == "PASS":
+            # 真实数据库层必须逐行可追溯并且真的连库：not_run_reason 内的引用不仅是
+            # 格式要求，还必须是 rooted 于真实后端的测试（fail-closed）。
+            reference = disposition_reference(row["not_run_reason"])
+            if not reference:
+                raise EvidenceError(
+                    f"row {line}: real_db PASS requires a "
+                    f"'real_db covered by file#symbol' reference in not_run_reason"
+                )
+            if not evidence_exists(reference):
+                raise EvidenceError(
+                    f"row {line}: stale or missing real_db evidence reference: {reference}"
+                )
+            rooted, reason = real_db_rooted(reference)
+            if not rooted:
+                raise EvidenceError(
+                    f"row {line}: real_db evidence is not rooted in a real database "
+                    f"({reason}): {reference}"
+                )
         for reference in (row["positive_evidence"], row["unsupported_evidence"]):
             if reference and not evidence_exists(reference):
                 raise EvidenceError(f"row {line}: stale or missing evidence reference: {reference}")

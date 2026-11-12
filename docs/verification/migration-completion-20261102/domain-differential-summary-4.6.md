@@ -231,3 +231,48 @@ dispositions：MIRRORED 160 / ADAPTED 102 / MERGED_APPROVED 53 / MISSING 4465 / 
 
 **方法学教训（写入 4.6 口径）**：`real_db` 层的证据**必须逐行打开引用文件核验其是否真连数据库**；
 按文件路径或 token 名批量推断会系统性虚高。本条已作为 4.6 后续验收的硬要求。
+
+---
+
+## 附三：real_db 重链接（2026-11-12 第二遍）——**附二的 real_db/SUPPORTED 数字被本表取代**
+
+附二留下 297 条 real_db PASS。本轮逐行做**函数级**复核（被引用函数体或其同文件 helper 闭包必须出现真实后端标记），
+发现其中 **6 条仍无数据库交互**（4 条 NClob 引用内存代理、`Connection#close/commit` 引用内存池差分），
+已改引真实 H2 / 真实 SQLite 用例；并为 15 条缺失 `real_db covered by` 引用的行补引用。
+
+随后按「先跑再引、只引调用点、不猜测」重链接：RowSet 306 行、ResultSet/Statement/元数据 351 行、H2 真实后端 71 行。
+实跑证据：`rowset_family_real_db_contract_test` 24 passed、`sqlite_real_db_layer_contract_test` 16 passed、
+`sqlite_real_db_batch2_contract_test` 27 passed、H2 十文件 45 passed、blob 4 passed（合计 116 passed / 0 failed）。
+
+**权威数字（2026-11-12 第二遍重链接后）**：
+
+| 层 | PASS | NOT_APPLICABLE | UNASSESSED |
+|---|---:|---:|---:|
+| declaration | 1985 | 0 | 16 |
+| contract | 1981 | 0 | 20 |
+| adapter | 1199 | 542 | 260（全部 UNSUPPORTED 负向） |
+| logical_proxy | 1195 | 546 | 260（同上） |
+| real_db | **1025** | 575 | 401（含 260 负向；正向缺口 **141**） |
+| capability | SUPPORTED **1560** / PARTIAL **181** / UNSUPPORTED 260 | | incomplete **441** |
+
+**剩余 141 行的分类理由**见 `real-db-remaining-disposition-20261112.tsv`：
+无真实 UDT 后端 59、canonical 入口 0 调用点 24、后端能力缺口 10、DriverManager 静态 7、Driver 元数据 6、
+构造器/静态工厂 13、无数据库语义 2、XA/池事件路径 4、其他无调用点 16。
+其中 59 条 UDT 行**刻意不登记**：`jdbc_agent_h2_real_db_resources_batch3_test.rs` 自述其 UDT 覆盖为「数据面等价」，
+H2 2.1.214 无结构化 UDT（`createStruct`/`CREATE TYPE`/`typeMap` 均 50100），登记它会重犯附二纠正的错误。
+
+**门禁强化（防复发）**：`verify_java8_method_evidence.py` 现对每条 `real_db = PASS` 强制
+①引用必须写在 `not_run_reason` 的 `real_db covered by file#symbol`；②引用文件与符号必须存在；
+③`real_db_rooted()` 必须成立（函数体直接连库，或经同文件 helper 调用图闭包连库）。
+单测 26 → 29，全绿。
+
+**距 4.6 终态（全部 MATCH + harness failure=0 + not-run=0）**
+
+| 终态条件 | 状态 | 差距 |
+|---|---|---|
+| harness failure=0 | ✅ 成立 | 0 |
+| 全部来源用例 MATCH | ❌ | 2.3 MISMATCH 14 + 4.2 DIFFERENT 83 |
+| not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 141+36 + 9.3 矩阵 1001 |
+
+**4.6 仍不可勾选**；`migration-completion-roadmap` 的 3.x 证据层大幅收口，但 3.7 的「真实数据库证据只来自实际运行」
+仍未跨后端成立（本轮只覆盖 SQLite 与 H2，MySQL/PostgreSQL 未复跑）。

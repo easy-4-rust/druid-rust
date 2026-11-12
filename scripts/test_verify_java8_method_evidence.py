@@ -71,7 +71,40 @@ class Java8EvidenceTest(unittest.TestCase):
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
         self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
-        self.assertEqual(result["incomplete"], 1157)
+        self.assertEqual(result["incomplete"], 441)
+
+    # ---- real_db PASS 的 rooted 门禁（2026-11-12 审计事故回归）----
+
+    REAL_DB_IDENTITY = "java.sql.Connection#close()"
+    NON_DB_EVIDENCE = (
+        "crates/druid/tests/resource_owner_cancellation_test.rs"
+        "#national_public_methods_delegate_all_inherited_operations"
+    )
+    ROOTED_EVIDENCE = (
+        "crates/druid-wrapper/tests/sqlite_real_db_layer_contract_test.rs"
+        "#sqlite_real_db_layer_connection_transaction_and_savepoint"
+    )
+
+    def test_real_db_pass_without_reference_is_rejected(self):
+        self.change_row(self.REAL_DB_IDENTITY, not_run_reason="真实数据库已验证。")
+        with self.assertRaisesRegex(verifier.EvidenceError, "real_db PASS requires a"):
+            self.verify()
+
+    def test_real_db_pass_without_database_interaction_is_rejected(self):
+        # 引用文件与函数都存在，但完全不连数据库——必须 fail-closed。
+        self.change_row(
+            self.REAL_DB_IDENTITY,
+            not_run_reason=f"real_db covered by {self.NON_DB_EVIDENCE}.",
+        )
+        with self.assertRaisesRegex(verifier.EvidenceError, "not rooted in a real database"):
+            self.verify()
+
+    def test_real_db_pass_with_rooted_reference_passes(self):
+        self.change_row(
+            self.REAL_DB_IDENTITY,
+            not_run_reason=f"real_db covered by {self.ROOTED_EVIDENCE}.",
+        )
+        self.verify()
 
     # ---- MC-08 收窄分支：行为方法 real_db NOT_APPLICABLE 的 fail-closed 校验 ----
 
