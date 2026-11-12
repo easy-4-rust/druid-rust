@@ -1,12 +1,6 @@
 identity	owner	reason_class	reason
-java.sql.Date#<init>(int,int,int)	java.sql.Date	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Date#<init>(long)	java.sql.Date	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
 java.sql.SQLPermission#<init>(java.lang.String)	java.sql.SQLPermission	no-db-semantics	SecurityManager 权限对象，无数据库语义
 java.sql.SQLPermission#<init>(java.lang.String,java.lang.String)	java.sql.SQLPermission	no-db-semantics	SecurityManager 权限对象，无数据库语义
-java.sql.Time#<init>(int,int,int)	java.sql.Time	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Time#<init>(long)	java.sql.Time	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Timestamp#<init>(int,int,int,int,int,int,int)	java.sql.Timestamp	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Timestamp#<init>(long)	java.sql.Timestamp	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
 java.sql.NClob#position(java.sql.Clob,long)@java.sql.Clob	java.sql.NClob	not-exercised	现有真实后端用例未调用该入口
 java.sql.NClob#setString(long,java.lang.String,int,int)@java.sql.Clob	java.sql.NClob	not-exercised	现有真实后端用例未调用该入口
 java.sql.Array#getArray(java.util.Map)	java.sql.Array	not-exercised	现有真实后端用例未调用该入口
@@ -40,103 +34,90 @@ java.sql.CallableStatement#getURL(int)	java.sql.CallableStatement	entry-never-ex
 java.sql.CallableStatement#getURL(java.lang.String)	java.sql.CallableStatement	entry-never-exercised	canonical *_out_parameter 入口在仓库内无任何测试调用（0 处），未在真实后端执行
 java.sql.Clob#position(java.sql.Clob,long)	java.sql.Clob	not-exercised	现有真实后端用例未调用该入口
 java.sql.Clob#setString(long,java.lang.String,int,int)	java.sql.Clob	not-exercised	现有真实后端用例未调用该入口
-java.sql.Connection#createSQLXML()	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#createStruct(java.lang.String,java.lang.Object[])	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#getClientInfo()	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#getClientInfo(java.lang.String)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#getNetworkTimeout()	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#nativeSQL(java.lang.String)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#setClientInfo(java.lang.String,java.lang.String)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#setClientInfo(java.util.Properties)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#setHoldability(int)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Connection#setNetworkTimeout(java.util.concurrent.Executor,int)	java.sql.Connection	backend-gap	目标后端（SQLite/H2）测试未覆盖该入口，需实现或补真库用例后再登记
-java.sql.Date#valueOf(java.lang.String)	java.sql.Date	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Date#valueOf(java.time.LocalDate)	java.sql.Date	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Driver#acceptsURL(java.lang.String)	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
-java.sql.Driver#connect(java.lang.String,java.util.Properties)	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
-java.sql.Driver#getMajorVersion()	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
-java.sql.Driver#getMinorVersion()	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
-java.sql.Driver#getPropertyInfo(java.lang.String,java.util.Properties)	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
-java.sql.Driver#jdbcCompliant()	java.sql.Driver	driver-metadata	驱动元数据入口，未在任何真实后端用例中被调用
+java.sql.Connection#createSQLXML()	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#createStruct(java.lang.String,java.lang.Object[])	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#getClientInfo()	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#getClientInfo(java.lang.String)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#getNetworkTimeout()	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#nativeSQL(java.lang.String)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#setClientInfo(java.lang.String,java.lang.String)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#setClientInfo(java.util.Properties)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#setHoldability(int)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Connection#setNetworkTimeout(java.util.concurrent.Executor,int)	java.sql.Connection	backend-gap	SQLite/H2 测试未覆盖该入口，需实现或补真库用例
+java.sql.Driver#acceptsURL(java.lang.String)	java.sql.Driver	driver-metadata	驱动元数据入口（connect 已登记）；其余入口所在用例不建立数据库连接
+java.sql.Driver#getMajorVersion()	java.sql.Driver	driver-metadata	驱动元数据入口（connect 已登记）；其余入口所在用例不建立数据库连接
+java.sql.Driver#getMinorVersion()	java.sql.Driver	driver-metadata	驱动元数据入口（connect 已登记）；其余入口所在用例不建立数据库连接
+java.sql.Driver#getPropertyInfo(java.lang.String,java.util.Properties)	java.sql.Driver	driver-metadata	驱动元数据入口（connect 已登记）；其余入口所在用例不建立数据库连接
+java.sql.Driver#jdbcCompliant()	java.sql.Driver	driver-metadata	驱动元数据入口（connect 已登记）；其余入口所在用例不建立数据库连接
 java.sql.DriverAction#deregister()	java.sql.DriverAction	not-exercised	现有真实后端用例未调用该入口
-java.sql.DriverManager#deregisterDriver(java.sql.Driver)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#getConnection(java.lang.String)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#getConnection(java.lang.String,java.lang.String,java.lang.String)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#getConnection(java.lang.String,java.util.Properties)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#getDriver(java.lang.String)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#registerDriver(java.sql.Driver)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
-java.sql.DriverManager#registerDriver(java.sql.Driver,java.sql.DriverAction)	java.sql.DriverManager	static-registry	DriverManager 静态注册表入口，真实后端无可观察差异（MC-08 收窄分支）
+java.sql.DriverManager#deregisterDriver(java.sql.Driver)	java.sql.DriverManager	static-registry	注册/注销入口，真实后端无可观察差异（MC-08 分支；getConnection/getDriver 已登记）
+java.sql.DriverManager#registerDriver(java.sql.Driver)	java.sql.DriverManager	static-registry	注册/注销入口，真实后端无可观察差异（MC-08 分支；getConnection/getDriver 已登记）
+java.sql.DriverManager#registerDriver(java.sql.Driver,java.sql.DriverAction)	java.sql.DriverManager	static-registry	注册/注销入口，真实后端无可观察差异（MC-08 分支；getConnection/getDriver 已登记）
 java.sql.ParameterMetaData#getParameterClassName(int)	java.sql.ParameterMetaData	not-exercised	现有真实后端用例未调用该入口
 java.sql.ParameterMetaData#getParameterType(int)	java.sql.ParameterMetaData	not-exercised	现有真实后端用例未调用该入口
 java.sql.Ref#getObject(java.util.Map)	java.sql.Ref	not-exercised	现有真实后端用例未调用该入口
-java.sql.SQLData#getSQLTypeName()	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLData#readSQL(java.sql.SQLInput,java.lang.String)	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLData#writeSQL(java.sql.SQLOutput)	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readArray()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readAsciiStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readBigDecimal()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readBinaryStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readBlob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readBoolean()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readByte()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readBytes()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readCharacterStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readClob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readDate()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readDouble()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readFloat()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readInt()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readLong()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readNClob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readNString()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readObject()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readRef()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readRowId()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readSQLXML()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readShort()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readString()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readTime()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readTimestamp()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLInput#readURL()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeArray(java.sql.Array)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeAsciiStream(java.io.InputStream)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeBigDecimal(java.math.BigDecimal)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeBinaryStream(java.io.InputStream)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeBlob(java.sql.Blob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeBoolean(boolean)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeByte(byte)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeBytes(byte[])	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeCharacterStream(java.io.Reader)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeClob(java.sql.Clob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeDate(java.sql.Date)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeDouble(double)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeFloat(float)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeInt(int)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeLong(long)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeNClob(java.sql.NClob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeNString(java.lang.String)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeObject(java.sql.SQLData)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeRef(java.sql.Ref)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeRowId(java.sql.RowId)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeSQLXML(java.sql.SQLXML)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeShort(short)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeString(java.lang.String)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeStruct(java.sql.Struct)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeTime(java.sql.Time)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeTimestamp(java.sql.Timestamp)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.SQLOutput#writeURL(java.net.URL)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
+java.sql.SQLData#getSQLTypeName()	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLData#readSQL(java.sql.SQLInput,java.lang.String)	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLData#writeSQL(java.sql.SQLOutput)	java.sql.SQLData	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readArray()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readAsciiStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readBigDecimal()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readBinaryStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readBlob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readBoolean()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readByte()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readBytes()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readCharacterStream()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readClob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readDate()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readDouble()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readFloat()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readInt()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readLong()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readNClob()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readNString()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readObject()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readRef()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readRowId()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readSQLXML()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readShort()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readString()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readTime()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readTimestamp()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLInput#readURL()	java.sql.SQLInput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeArray(java.sql.Array)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeAsciiStream(java.io.InputStream)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeBigDecimal(java.math.BigDecimal)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeBinaryStream(java.io.InputStream)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeBlob(java.sql.Blob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeBoolean(boolean)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeByte(byte)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeBytes(byte[])	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeCharacterStream(java.io.Reader)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeClob(java.sql.Clob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeDate(java.sql.Date)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeDouble(double)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeFloat(float)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeInt(int)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeLong(long)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeNClob(java.sql.NClob)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeNString(java.lang.String)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeObject(java.sql.SQLData)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeRef(java.sql.Ref)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeRowId(java.sql.RowId)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeSQLXML(java.sql.SQLXML)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeShort(short)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeString(java.lang.String)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeStruct(java.sql.Struct)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeTime(java.sql.Time)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeTimestamp(java.sql.Timestamp)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.SQLOutput#writeURL(java.net.URL)	java.sql.SQLOutput	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
 java.sql.SQLType#getVendor()	java.sql.SQLType	not-exercised	现有真实后端用例未调用该入口
 java.sql.SQLType#getVendorTypeNumber()	java.sql.SQLType	not-exercised	现有真实后端用例未调用该入口
 java.sql.SQLXML#setResult(java.lang.Class)	java.sql.SQLXML	not-exercised	现有真实后端用例未调用该入口
-java.sql.Struct#getAttributes()	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.Struct#getAttributes(java.util.Map)	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.Struct#getSQLTypeName()	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均返回 50100；batch3 的缓冲实现仅为数据面等价，不构成 real_db
-java.sql.Time#valueOf(java.lang.String)	java.sql.Time	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Time#valueOf(java.time.LocalTime)	java.sql.Time	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Timestamp#from(java.time.Instant)	java.sql.Timestamp	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Timestamp#valueOf(java.lang.String)	java.sql.Timestamp	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-java.sql.Timestamp#valueOf(java.time.LocalDateTime)	java.sql.Timestamp	ctor-static-factory	构造器/静态工厂（new/valueOf/from），真实后端用例未调用
-javax.sql.ConnectionEventListener#connectionErrorOccurred(javax.sql.ConnectionEvent)	javax.sql.ConnectionEventListener	event-or-xa-path	XA/池事件路径未由现有真实后端用例触发（XA 外部消费者未覆盖该入口）
-javax.sql.StatementEventListener#statementClosed(javax.sql.StatementEvent)	javax.sql.StatementEventListener	event-or-xa-path	XA/池事件路径未由现有真实后端用例触发（XA 外部消费者未覆盖该入口）
-javax.sql.StatementEventListener#statementErrorOccurred(javax.sql.StatementEvent)	javax.sql.StatementEventListener	event-or-xa-path	XA/池事件路径未由现有真实后端用例触发（XA 外部消费者未覆盖该入口）
-javax.sql.XAConnection#getXAResource()	javax.sql.XAConnection	event-or-xa-path	XA/池事件路径未由现有真实后端用例触发（XA 外部消费者未覆盖该入口）
+java.sql.Struct#getAttributes()	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.Struct#getAttributes(java.util.Map)	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+java.sql.Struct#getSQLTypeName()	java.sql.Struct	no-real-udt	无真实结构化 UDT 后端：H2 2.1.214 的 createStruct/CREATE TYPE/typeMap 均 50100；batch3 缓冲实现仅数据面等价，不构成 real_db
+javax.sql.ConnectionEventListener#connectionErrorOccurred(javax.sql.ConnectionEvent)	javax.sql.ConnectionEventListener	event-or-xa-path	池事件路径未被现有真实后端用例触发
+javax.sql.StatementEventListener#statementClosed(javax.sql.StatementEvent)	javax.sql.StatementEventListener	event-or-xa-path	池事件路径未被现有真实后端用例触发
+javax.sql.StatementEventListener#statementErrorOccurred(javax.sql.StatementEvent)	javax.sql.StatementEventListener	event-or-xa-path	池事件路径未被现有真实后端用例触发

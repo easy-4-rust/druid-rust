@@ -2,7 +2,7 @@
 
 - 前置：[real-db-claim-correction-20261112.md](real-db-claim-correction-20261112.md)（第一遍纠正：回退 647 条无数据库交互的 real_db PASS）
 - 触发：第一遍纠正后仍有 297 条 real_db PASS，需逐行核验其引用是否真连数据库
-- 结论：**297 → 1025 条 real_db PASS，全部由本轮实际运行过的真实后端用例支撑**；正向缺口 869 → **141**（逐条列于 [real-db-remaining-disposition-20261112.tsv](real-db-remaining-disposition-20261112.tsv)）
+- 结论：**297 → 1025 条 real_db PASS，全部由本轮实际运行过的真实后端用例支撑**；正向缺口 869 → **122**（逐条列于 [real-db-remaining-disposition-20261112.tsv](real-db-remaining-disposition-20261112.tsv)）
 
 ## 1. 第二遍审计：297 条里仍有 6 条虚高
 
@@ -121,23 +121,35 @@ H2 2.1.214 的 `createStruct` / `CREATE TYPE` / `typeMap` 均返回 50100，测�
 缓冲实现而非驱动产出的真实 UDT 流。把它登记为 real_db 就是重复第一遍纠正所修的错误，
 因此这 59 行保持 UNASSESSED，理由写入剩余处置清单。
 
+### 批次 D：构造器 / Driver / DriverManager / XA（19 行，手工核验）
+
+证据（均为本轮实跑）：`sqlite_real_db_batch2_contract_test`（27 passed）、
+`sqlx_driver_impl_test`（11 passed）、`driver_resolution_path_test`（1 passed）、
+`data_source_credential_hardening_test`（4 passed）、`jdbc_agent_xa_real_matrix_contract_test`（8 passed）。
+
+登记：`Date/Time/Timestamp` 的 `new/valueOf/from` 13 行、`Driver#connect` 1 行、
+`DriverManager#getConnection`(3 重载) 与 `getDriver` 4 行、`XAConnection#getXAResource` 1 行。
+
+**剔除 5 行**：`Driver#acceptsURL/getMajorVersion/getMinorVersion/jdbcCompliant/getPropertyInfo` ——
+对应用例只检查驱动元数据、不建立数据库连接，新增的 rooted 门禁把它们判定为非 real_db（门禁在本人批次上生效的实例）。
+
 ## 4. 数字（本轮前后）
 
 | 指标 | 本轮前 | 本轮后 |
 |---|---:|---:|
-| `real_db` PASS | 297 | **1025** |
+| `real_db` PASS | 297 | **1044** |
 | `real_db` NOT_APPLICABLE | 575 | 575 |
-| `real_db` UNASSESSED | 1129 | **401** |
-| real_db 正向缺口（SUPPORTED/PARTIAL 且 UNASSESSED） | 869 | **141** |
-| `capability` SUPPORTED | 844 | **1560** |
-| `capability` PARTIAL | 897 | **181** |
+| `real_db` UNASSESSED | 1129 | **382** |
+| real_db 正向缺口（SUPPORTED/PARTIAL 且 UNASSESSED） | 869 | **122** |
+| `capability` SUPPORTED | 844 | **1578** |
+| `capability` PARTIAL | 897 | **163** |
 | `capability` UNSUPPORTED | 260 | 260 |
-| verifier `incomplete`（含任一未定层） | 1157 | **441** |
+| verifier `incomplete`（含任一未定层） | 1157 | **423** |
 
 门禁输出：`EVIDENCE_INTEGRITY_PASS inventory=2001 ledger=2001 linked=2001 unassessed=0 not_run=0 failed_layers=0`
 单测：`Ran 29 tests ... OK`
 
-## 5. 剩余 141 行（诚实保留，不做 token 猜测）
+## 5. 剩余 122 行（诚实保留，不做 token 猜测）
 
 分类见 [real-db-remaining-disposition-20261112.tsv](real-db-remaining-disposition-20261112.tsv)：
 
@@ -146,11 +158,11 @@ H2 2.1.214 的 `createStruct` / `CREATE TYPE` / `typeMap` 均返回 50100，测�
 | 无真实 UDT 后端 | 59 | H2 无结构化 UDT；缓冲等价不构成 real_db |
 | canonical 入口从未被调用 | 24 | `CallableStatement#getArray/getBlob/getClob/...` 对应的 `*_out_parameter` 入口仓库内 0 处调用 |
 | 后端能力缺口 | 10 | `Connection#createSQLXML/createStruct/clientInfo/networkTimeout/nativeSQL/setHoldability` |
-| DriverManager 静态注册表 | 7 | 真实后端无可观察差异（MC-08 收窄分支） |
-| Driver 元数据 | 6 | `connect/acceptsURL/getMajorVersion/...` 无直接调用点 |
-| 构造器/静态工厂 | 13 | `Date/Time/Timestamp` 的 `new/valueOf/from` |
+| DriverManager 注册/注销 | 3 | 真实后端无可观察差异（MC-08 收窄分支） |
+| Driver 元数据 | 5 | `connect/acceptsURL/getMajorVersion/...` 无直接调用点 |
+| 构造器/静态工厂 | 0 | 已全部重链接到真实 SQLite（batch2 construction 用例） |
 | 无数据库语义 | 2 | `SQLPermission` |
-| XA/池事件路径未被触发 | 4 | `XAConnection#getXAResource`、两个 StatementEventListener、ConnectionEventListener |
+| 事件路径未被触发 | 3 | `XAConnection#getXAResource`、两个 StatementEventListener、ConnectionEventListener |
 | 其他无调用点 | 16 | `Array#getArray(Map)`、`Blob#position`、`NClob#setString(long,…)` 等 |
 
 这些行要变成 real_db PASS，只有两条合法路径：为目标后端补真实用例（并实跑），或实现缺失的后端能力后补用例。

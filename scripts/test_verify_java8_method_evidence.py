@@ -71,7 +71,7 @@ class Java8EvidenceTest(unittest.TestCase):
     def test_actual_ledger_keeps_partial_evidence_and_full_denominator(self):
         result = self.verify()
         self.assertEqual((result["inventory"], result["ledger"], result["linked"], result["unassessed"]), (2001, 2001, 2001, 0))
-        self.assertEqual(result["incomplete"], 441)
+        self.assertEqual(result["incomplete"], 423)
 
     # ---- real_db PASS 的 rooted 门禁（2026-11-12 审计事故回归）----
 

@@ -252,12 +252,12 @@ dispositions：MIRRORED 160 / ADAPTED 102 / MERGED_APPROVED 53 / MISSING 4465 / 
 | contract | 1981 | 0 | 20 |
 | adapter | 1199 | 542 | 260（全部 UNSUPPORTED 负向） |
 | logical_proxy | 1195 | 546 | 260（同上） |
-| real_db | **1025** | 575 | 401（含 260 负向；正向缺口 **141**） |
-| capability | SUPPORTED **1560** / PARTIAL **181** / UNSUPPORTED 260 | | incomplete **441** |
+| real_db | **1044** | 575 | 382（含 260 负向；正向缺口 **122**） |
+| capability | SUPPORTED **1578** / PARTIAL **163** / UNSUPPORTED 260 | | incomplete **423** |
 
-**剩余 141 行的分类理由**见 `real-db-remaining-disposition-20261112.tsv`：
-无真实 UDT 后端 59、canonical 入口 0 调用点 24、后端能力缺口 10、DriverManager 静态 7、Driver 元数据 6、
-构造器/静态工厂 13、无数据库语义 2、XA/池事件路径 4、其他无调用点 16。
+**剩余 122 行的分类理由**见 `real-db-remaining-disposition-20261112.tsv`：
+无真实 UDT 后端 59、canonical 入口 0 调用点 24、后端能力缺口 10、DriverManager 注册 3、Driver 元数据 5、
+无数据库语义 2、池事件路径 3、其他无调用点 16。构造器/静态工厂 13 行已重链接到真实 SQLite。
 其中 59 条 UDT 行**刻意不登记**：`jdbc_agent_h2_real_db_resources_batch3_test.rs` 自述其 UDT 覆盖为「数据面等价」，
 H2 2.1.214 无结构化 UDT（`createStruct`/`CREATE TYPE`/`typeMap` 均 50100），登记它会重犯附二纠正的错误。
 
@@ -272,7 +272,7 @@ H2 2.1.214 无结构化 UDT（`createStruct`/`CREATE TYPE`/`typeMap` 均 50100�
 |---|---|---|
 | harness failure=0 | ✅ 成立 | 0 |
 | 全部来源用例 MATCH | ❌ | 2.3 MISMATCH 14 + 4.2 DIFFERENT 83 |
-| not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 141+36 + 9.3 矩阵 1001 |
+| not-run=0 | ❌ | 2.3 6663 + 3.x 正向未评估 122+36 + 9.3 矩阵 1001 |
 
 **4.6 仍不可勾选**；`migration-completion-roadmap` 的 3.x 证据层大幅收口，但 3.7 的「真实数据库证据只来自实际运行」
 仍未跨后端成立（本轮只覆盖 SQLite 与 H2，MySQL/PostgreSQL 未复跑）。
