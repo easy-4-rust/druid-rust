@@ -1,3 +1,4 @@
+use super::super::pool_close_report::PoolCloseReport;
 use super::*;
 
 impl DruidPool {
@@ -440,13 +441,68 @@ impl DruidPool {
         self.inner.set_enabled(enabled);
     }
 
-    /// 关闭数据源。
+    /// 关闭数据源，并返回可观测的关闭生命周期快照。
     ///
-    /// 对应 Java：尚未 init 时 close 是无副作用；已经初始化后 close 幂等，
-    /// 关闭空闲连接、停止维护任务、拒绝新借用并销毁 Filter。
-    pub async fn close(&self) {
+    /// `timed_out` 表示本次受监管关闭流程超过配置期限；`shutdown_complete`
+    /// 还会检查活动租约、创建清理责任、关闭队列和 worker 是否真正排空。
+    /// 物理驱动关闭错误不由此布尔状态伪装成成功，已知关闭超时通过累计计数暴露。
+    pub async fn close_with_report(&self) -> PoolCloseReport {
         let _lifecycle = self.lifecycle_lock.lock().await;
-        self.close_resources().await;
+        let timed_out = !self.close_resources().await;
+        self.close_report(timed_out)
+    }
+
+    /// 关闭数据源。保持原有 Java 兼容签名；需要判断是否真正排空时使用
+    /// [`close_with_report`](Self::close_with_report)。
+    pub async fn close(&self) {
+        let _ = self.close_with_report().await;
+    }
+
+    fn close_report(&self, timed_out: bool) -> PoolCloseReport {
+        let state = self.state();
+        let was_initialized = self.initialized.load(Ordering::Acquire);
+        let pending_creators = self.inner.creating_count.load(Ordering::Acquire);
+        let pending_owner_transfers = self.inner.pending_owner_transfers.load(Ordering::Acquire);
+        let pending_owner_discards = self.inner.pending_owner_discards();
+        let quarantined_close_owners = self.inner.quarantined_close_owner_count();
+        let close_worker_busy = self.inner.close_worker_busy.load(Ordering::Acquire);
+        let close_worker_failed = self.inner.close_worker_failed.load(Ordering::Acquire);
+        let close_worker_terminated =
+            !was_initialized || self.inner.close_worker_terminated.load(Ordering::Acquire);
+        let filters_destroyed = self.filters_destroyed.load(Ordering::Acquire);
+        let drained = pending_creators == 0
+            && pending_owner_transfers == 0
+            && pending_owner_discards == 0
+            && quarantined_close_owners == 0
+            && state.active_count == 0
+            && state.idle_count == 0
+            && self.inner.total_count.load(Ordering::Acquire) == 0
+            && state.close_queue_depth == 0
+            && !close_worker_busy
+            && close_worker_terminated
+            && !close_worker_failed
+            && filters_destroyed;
+        let shutdown_complete = !timed_out && drained && (!was_initialized || state.closed);
+
+        PoolCloseReport {
+            shutdown_complete,
+            timed_out,
+            pool_closed: state.closed,
+            pending_creators,
+            pending_owner_transfers,
+            pending_owner_discards,
+            quarantined_close_owners,
+            active_connections: state.active_count,
+            idle_connections: state.idle_count,
+            total_connections: self.inner.total_count.load(Ordering::Acquire),
+            pending_close_commands: state.close_queue_depth,
+            close_worker_busy,
+            close_worker_terminated,
+            close_worker_failed,
+            filters_destroyed,
+            close_queue_rejected_total: state.close_queue_rejected_total,
+            close_timeout_total: state.close_timeout_total,
+        }
     }
 
     /// 关闭并回收旧代次资源；返回是否已等到全部建连任务退出并完成清理。
@@ -472,7 +528,10 @@ impl DruidPool {
                 .await
                 .is_err()
         {
+            // DetachedHolder transfers any interrupted idle close to the supervised worker.
+            // Return incomplete now so PoolCloseReport does not misreport this call as drained.
             tracing::warn!("pool idle connection shutdown exceeded configured deadline");
+            return false;
         }
         if !self
             .join_shutdown_task(&self.maintenance_task, "maintenance", deadline)
@@ -503,7 +562,17 @@ impl DruidPool {
             return false;
         }
         self.inner.request_close_worker_shutdown_if_idle();
-        if self.inner.close_worker_is_idle() && !self.join_close_worker(deadline).await {
+        // 活动租约只阻止等待仍运行的 worker；已结束的任务必须立即观察，
+        // 否则 panic 会被未归还租约掩盖，报告无法设置 sticky failed。
+        let worker_finished = self
+            .close_worker_task
+            .lock()
+            .await
+            .as_ref()
+            .is_some_and(tokio::task::JoinHandle::is_finished);
+        if (self.inner.close_worker_is_idle() || worker_finished)
+            && !self.join_close_worker(deadline).await
+        {
             return false;
         }
         self.destroy_initialized_filters(deadline).await
@@ -542,20 +611,34 @@ impl DruidPool {
         {
             if let Some(filter_chain) = &self.filter_chain {
                 let filter_chain = Arc::clone(filter_chain);
+                let filters_destroyed = Arc::clone(&self.filters_destroyed);
                 *task = Some(tokio::spawn(async move {
                     filter_chain.destroy_filters().await;
+                    filters_destroyed.store(true, Ordering::Release);
                 }));
+            } else {
+                self.filters_destroyed.store(true, Ordering::Release);
             }
         }
         let Some(handle) = task.as_mut() else {
             return true;
         };
-        if tokio::time::timeout_at(deadline, handle).await.is_err() {
-            tracing::warn!("pool filter destroy exceeded configured shutdown deadline");
-            return false;
+        match tokio::time::timeout_at(deadline, &mut *handle).await {
+            Ok(Ok(())) => {
+                task.take();
+                true
+            }
+            Ok(Err(error)) => {
+                // The task terminated, but a panic cannot be reported as successful destruction.
+                tracing::warn!(%error, "pool Filter chain destruction task panicked");
+                task.take();
+                true
+            }
+            Err(_) => {
+                tracing::warn!("pool filter destroy exceeded configured shutdown deadline");
+                false
+            }
         }
-        task.take();
-        true
     }
 
     /// 将关闭后的池恢复到“尚未初始化”状态。
@@ -585,6 +668,27 @@ impl DruidPool {
                 "cannot restart while prior-generation shutdown work is still running".to_owned(),
             ));
         }
+
+        if self.inner.close_worker_failed.load(Ordering::Acquire) {
+            return Err(DruidError::Other(
+                "cannot restart because the prior close worker terminated abnormally; physical close disposition is unresolved"
+                    .to_owned(),
+            ));
+        }
+
+        let quarantined_close_owners = self.inner.quarantined_close_owner_count();
+        if quarantined_close_owners != 0 {
+            return Err(DruidError::Other(format!(
+                "cannot restart because {quarantined_close_owners} prior-generation physical close owner(s) remain quarantined"
+            )));
+        }
+
+        if !self.filters_destroyed.load(Ordering::Acquire) {
+            return Err(DruidError::Other(
+                "cannot restart because the prior Filter destruction pass did not complete"
+                    .to_owned(),
+            ));
+        }
         if !self.drain_close_worker_if_idle().await {
             return Err(DruidError::Other(
                 "cannot restart while prior-generation close worker is still running".to_owned(),
@@ -598,12 +702,16 @@ impl DruidPool {
     }
 
     pub(crate) async fn drain_close_worker_if_idle(&self) -> bool {
+        if self.inner.close_worker_failed.load(Ordering::Acquire) {
+            return false;
+        }
         if !self.inner.close_worker_is_idle() {
             return false;
         }
         self.inner.request_close_worker_shutdown_if_idle();
         let deadline = tokio::time::Instant::now() + self.inner.config.shutdown_timeout;
         self.join_close_worker(deadline).await
+            && !self.inner.close_worker_failed.load(Ordering::Acquire)
     }
 
     pub(crate) async fn join_close_worker(&self, deadline: tokio::time::Instant) -> bool {
@@ -611,16 +719,30 @@ impl DruidPool {
         let Some(task) = slot.as_mut() else {
             return true;
         };
-        if tokio::time::timeout_at(deadline, &mut *task).await.is_err() {
-            // 超时只结束本次等待；worker 继续持有已入队连接并完成关闭。
-            // 保留 JoinHandle，后续 close/restart 可以继续等待同一项清理。
-            tracing::warn!(
-                "pool close worker exceeded configured shutdown deadline; cleanup continues"
-            );
-            return false;
+        match tokio::time::timeout_at(deadline, &mut *task).await {
+            Err(_) => {
+                // 超时只结束本次等待；worker 继续持有已入队连接并完成关闭。
+                // 保留 JoinHandle，后续 close/restart 可以继续等待同一项清理。
+                tracing::warn!(
+                    "pool close worker exceeded configured shutdown deadline; cleanup continues"
+                );
+                false
+            }
+            Ok(Ok(())) => {
+                slot.take();
+                true
+            }
+            Ok(Err(error)) => {
+                // A panicked worker may have dropped an in-flight close command. Keep
+                // the failure sticky and never allow restart to hide that lost owner.
+                self.inner
+                    .close_worker_failed
+                    .store(true, Ordering::Release);
+                tracing::error!(%error, "pool close worker terminated abnormally");
+                slot.take();
+                true
+            }
         }
-        slot.take();
-        true
     }
     pub fn filter_chain(&self) -> Option<&Arc<FilterChain>> {
         self.filter_chain.as_ref()
@@ -675,6 +797,7 @@ impl DruidPool {
     }
 
     pub(crate) fn mark_filters_initialized(&self) {
+        self.filters_destroyed.store(false, Ordering::Release);
         self.filters_initialized.store(true, Ordering::Release);
     }
 

@@ -41,6 +41,8 @@ pub struct DruidPool {
     filter_chain: Option<Arc<FilterChain>>,
     exception_sorter: Option<Arc<dyn ExceptionSorter>>,
     filters_initialized: AtomicBool,
+    /// Whether the initialized Filter chain has completed successful destruction.
+    filters_destroyed: Arc<AtomicBool>,
     initialized: AtomicBool,
     reset_stat_enable: AtomicBool,
     reset_count: AtomicU64,

@@ -1,4 +1,6 @@
 use super::*;
+use futures::FutureExt;
+use std::panic::AssertUnwindSafe;
 
 impl FilterChainImpl {
     pub fn new() -> Self {
@@ -148,6 +150,65 @@ impl FilterChainImpl {
         .await
     }
 
+    /// Cancellation cleanup cannot allow a misbehaving custom Filter to short-circuit
+    /// the physical close. This method retains the Filter's original error but invokes
+    /// Factory.close once if no Filter delegated to it.
+    pub(crate) async fn connection_close_for_creation_cleanup(
+        &self,
+        factory: &dyn ConnectionFactory,
+        connection: &mut Box<dyn Connection>,
+        connection_id: u64,
+        connection_age: Duration,
+    ) -> Result<(), DruidError> {
+        let mut chain = ConnectionCloseFilterChain::new(
+            &self.before,
+            factory,
+            connection,
+            ConnectionCloseContext {
+                connection_id,
+                connection_age,
+            },
+        );
+        // A custom Filter can panic before reaching Factory.close. Catch the unwind
+        // while this function still owns the chain and its unique physical connection,
+        // so the fallback can dispatch Factory.close exactly once.
+        let filtered_result = match AssertUnwindSafe(chain.connection_close())
+            .catch_unwind()
+            .await
+        {
+            Ok(result) => result,
+            Err(payload) => {
+                let message = payload
+                    .downcast_ref::<&str>()
+                    .map(|text| (*text).to_owned())
+                    .or_else(|| payload.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "non-string panic payload".to_owned());
+                tracing::error!(
+                    connection_id,
+                    panic_message = %message,
+                    "Filter panicked during physical connection close"
+                );
+                Err(DruidError::Other(format!(
+                    "connection-close Filter panicked: {message}"
+                )))
+            }
+        };
+        if !chain.factory_close_attempted() {
+            if let Err(close_error) = chain.factory_close_once().await {
+                if filtered_result.is_err() {
+                    tracing::warn!(
+                        %close_error,
+                        connection_id,
+                        "Factory physical close also failed after Filter short circuit"
+                    );
+                } else {
+                    return Err(close_error);
+                }
+            }
+        }
+        filtered_result
+    }
+
     /// 通过标准连接按注册顺序读取警告，允许过滤器包围或短路。
     pub async fn connection_get_warnings(
         &self,
@@ -275,7 +336,7 @@ impl FilterChainImpl {
         login_timeout_seconds: i32,
         next_connection_id: &mut (dyn FnMut() -> u64 + Send),
     ) -> Result<ConnectionOpenResult, DruidError> {
-        ConnectionOpenFilterChain::new(
+        let result = ConnectionOpenFilterChain::new(
             &self.before,
             factory,
             login_timeout_seconds,
@@ -283,7 +344,8 @@ impl FilterChainImpl {
             None,
         )
         .connection_connect(properties)
-        .await
+        .await?;
+        Ok(result.commit_legacy())
     }
 
     pub(crate) async fn connection_open_with_owner(

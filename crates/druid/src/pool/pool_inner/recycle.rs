@@ -16,7 +16,7 @@ impl PoolInner {
         &self,
         mut holder: DruidConnectionHolder,
         disposition: ConnectionRecycleDisposition,
-    ) -> (bool, Option<DruidConnectionHolder>) {
+    ) -> (bool, Option<PendingHolderClose>) {
         // 所有 return 分支结束后再决定是否关闭 worker，保证最后一条
         // connection command 一定排在 shutdown command 之前。
         let _termination = CloseWorkerTerminationGuard { inner: self };
@@ -104,7 +104,7 @@ impl PoolInner {
     pub(crate) fn signal_owner_discard(&self, disposition: &ConnectionRecycleDisposition) {
         // 先保留关闭 worker 的存活义务，再减少 active，避免 shutdown 将
         // “计数已释放”误认为底层 holder 已经完成转交。
-        self.pending_owner_discards.fetch_add(1, Ordering::AcqRel);
+        self.pending_owner_transfers.fetch_add(1, Ordering::AcqRel);
         let was_active = self
             .active_count
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
@@ -112,7 +112,7 @@ impl PoolInner {
             })
             .is_ok();
         if !was_active {
-            self.pending_owner_discards.fetch_sub(1, Ordering::AcqRel);
+            self.pending_owner_transfers.fetch_sub(1, Ordering::AcqRel);
             return;
         }
         self.close_count.fetch_add(1, Ordering::Relaxed);
@@ -134,21 +134,21 @@ impl PoolInner {
     pub(crate) fn finish_signaled_discard_with_overflow(
         &self,
         mut holder: DruidConnectionHolder,
-    ) -> Option<DruidConnectionHolder> {
+    ) -> Option<PendingHolderClose> {
         let _termination = CloseWorkerTerminationGuard { inner: self };
         let connection_id = holder.connection_id();
         let connection_age = holder.connection_age();
         holder.mark_discarded();
         let overflow = self.enqueue_close_holder(holder, connection_id, connection_age);
         // 真正的关闭命令已入队后，才允许最后一个租约触发 worker 退出。
-        self.pending_owner_discards.fetch_sub(1, Ordering::AcqRel);
+        self.pending_owner_transfers.fetch_sub(1, Ordering::AcqRel);
         overflow
     }
 
     pub(crate) fn discard_recycled_holder_with_overflow(
         &self,
         holder: DruidConnectionHolder,
-    ) -> (bool, Option<DruidConnectionHolder>) {
+    ) -> (bool, Option<PendingHolderClose>) {
         let overflow = self.destroy_holder_with_overflow(holder);
         (self.request_refill(self.config.min_idle), overflow)
     }
@@ -188,7 +188,7 @@ impl PoolInner {
     pub(crate) fn destroy_holder_with_overflow(
         &self,
         mut holder: DruidConnectionHolder,
-    ) -> Option<DruidConnectionHolder> {
+    ) -> Option<PendingHolderClose> {
         let connection_id = holder.connection_id();
         let connection_age = holder.connection_age();
         holder.mark_discarded();
@@ -196,33 +196,43 @@ impl PoolInner {
         self.enqueue_close_holder(holder, connection_id, connection_age)
     }
 
-    /// 同步路径仅尝试有界入队；满队列时释放 owned holder，不派生后台任务。
+    /// 同步路径仅尝试有界入队；队列不可用时返回带 Drop 隔离保护的关闭所有者。
     pub(crate) fn enqueue_close_holder(
         &self,
         holder: DruidConnectionHolder,
         connection_id: u64,
         connection_age: Duration,
-    ) -> Option<DruidConnectionHolder> {
+    ) -> Option<PendingHolderClose> {
+        let cleanup = PendingHolderClose::new(
+            holder,
+            connection_id,
+            connection_age,
+            Arc::clone(&self.pending_owner_discards),
+            Arc::clone(&self.quarantined_close_owners),
+        );
         let Some(sender) = self.close_sender.read().clone() else {
             self.close_queue_rejected_total
                 .fetch_add(1, Ordering::Relaxed);
-            return Some(holder);
+            return Some(cleanup);
         };
         let Ok(queue_permit) = Arc::clone(&self.close_queue_permits).try_acquire_owned() else {
             self.close_queue_rejected_total
                 .fetch_add(1, Ordering::Relaxed);
-            return Some(holder);
+            return Some(cleanup);
         };
-        let command = ConnectionCloseCommand {
-            connection_id,
-            connection_age,
-            holder: Box::new(holder),
+        let command = ConnectionCloseCommand::Holder {
+            cleanup,
             queue_permit,
         };
         if let Err(error) = sender.try_send(command) {
             self.close_queue_rejected_total
                 .fetch_add(1, Ordering::Relaxed);
-            return Some(*error.into_inner().holder);
+            return Some(match error.into_inner() {
+                ConnectionCloseCommand::Holder { cleanup, .. } => cleanup,
+                ConnectionCloseCommand::Creation { .. } => {
+                    unreachable!("holder enqueue returned a creation cleanup command")
+                }
+            });
         }
         None
     }
@@ -230,15 +240,10 @@ impl PoolInner {
     /// 队列溢出时，在显式异步关闭调用者内尝试有时限的物理关闭。
     pub(crate) async fn close_overflow_holder_now(
         &self,
-        mut holder: DruidConnectionHolder,
+        cleanup: PendingHolderClose,
     ) -> Result<(), RdbcError> {
-        let connection_id = holder.connection_id();
-        match tokio::time::timeout(
-            self.config.close_timeout,
-            holder.close_standard_connection(),
-        )
-        .await
-        {
+        let connection_id = cleanup.connection_id();
+        match tokio::time::timeout(self.config.close_timeout, cleanup.close()).await {
             Ok(Ok(())) => Ok(()),
             Ok(Err(error)) => {
                 tracing::warn!(%error, connection_id, "overflow connection close failed");
@@ -246,10 +251,12 @@ impl PoolInner {
             }
             Err(_) => {
                 self.close_timeout_total.fetch_add(1, Ordering::Relaxed);
-                tracing::warn!(connection_id, "overflow connection close timed out");
-                holder.complete_return();
+                tracing::warn!(
+                    connection_id,
+                    "overflow connection close timed out; holder quarantined"
+                );
                 Err(RdbcError::Other(
-                    "physical connection close timed out".to_owned(),
+                    "physical connection close timed out; holder quarantined".to_owned(),
                 ))
             }
         }
@@ -267,7 +274,7 @@ impl PoolInner {
     /// 返回关闭 worker 是否已无待归还租约；结果用于决定能否发送退出命令。
     pub(crate) fn close_worker_is_idle(&self) -> bool {
         self.active_count.load(Ordering::Acquire) == 0
-            && self.pending_owner_discards.load(Ordering::Acquire) == 0
+            && self.pending_owner_transfers.load(Ordering::Acquire) == 0
     }
 
     pub(crate) fn record_destroy(&self) {
@@ -282,14 +289,17 @@ impl PoolInner {
     /// 等待 holder 中的 driver connection 完成关闭。
     pub async fn destroy_holder_now(&self, mut holder: DruidConnectionHolder) {
         let connection_id = holder.connection_id();
+        let connection_age = holder.connection_age();
         holder.mark_discarded();
         self.record_destroy();
-        match tokio::time::timeout(
-            self.config.close_timeout,
-            holder.close_standard_connection(),
-        )
-        .await
-        {
+        let cleanup = PendingHolderClose::new(
+            holder,
+            connection_id,
+            connection_age,
+            Arc::clone(&self.pending_owner_discards),
+            Arc::clone(&self.quarantined_close_owners),
+        );
+        match tokio::time::timeout(self.config.close_timeout, cleanup.close()).await {
             Ok(Ok(())) => {}
             Ok(Err(error)) => {
                 tracing::warn!(%error, connection_id, "close canonical connection immediately failed");
@@ -298,7 +308,7 @@ impl PoolInner {
                 self.close_timeout_total.fetch_add(1, Ordering::Relaxed);
                 tracing::warn!(
                     connection_id,
-                    "close canonical connection immediately timed out"
+                    "close canonical connection immediately timed out; holder quarantined"
                 );
             }
         }

@@ -17,7 +17,7 @@ use serde_json::json;
 use std::sync::Arc;
 
 use super::managed_data_source::ManagedDataSource;
-use super::{DataSourceProxy, DruidPool};
+use super::{DataSourceProxy, DruidPool, PoolCloseReport};
 
 /// Druid 的 canonical 数据源门面。
 ///
@@ -275,6 +275,11 @@ impl DruidDataSource {
     /// 关闭数据源及全部空闲物理连接。
     pub async fn close(&self) {
         self.pool.close().await;
+    }
+
+    /// 关闭数据源并返回可观测的 Pool 生命周期报告。
+    pub async fn close_with_report(&self) -> PoolCloseReport {
+        self.pool.close_with_report().await
     }
 
     /// 关闭旧代次并恢复为尚未初始化的数据源。

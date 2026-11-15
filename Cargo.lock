@@ -1690,6 +1690,7 @@ dependencies = [
  "druid-wrapper",
  "encoding_rs",
  "fastrand",
+ "futures",
  "indexmap",
  "inventory",
  "java-properties",

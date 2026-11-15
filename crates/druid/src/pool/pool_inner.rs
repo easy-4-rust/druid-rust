@@ -6,9 +6,9 @@ use crate::core::connection_info::ConnectionInfo;
 use crate::core::fatal_error_handler::FatalErrorHandler;
 use crate::core::Value as RdbcValue;
 use crate::core::{
-    Connection, ConnectionFactory, ConnectionOpenResult, ConnectionRecycleDisposition,
-    ConnectionState, DruidConnectionHolder, DruidError, FilterChain, PreparedStatementCacheStats,
-    RdbcError, RdbcString, ValidConnectionCheckerAdapter,
+    Connection, ConnectionDefaults, ConnectionFactory, ConnectionOpenResult,
+    ConnectionRecycleDisposition, ConnectionState, DruidConnectionHolder, DruidError, FilterChain,
+    PreparedStatementCacheStats, RdbcError, RdbcString, ValidConnectionCheckerAdapter,
 };
 use crate::sql::{DbType, RdbcUtils};
 use crate::stats::StatsCollector;
@@ -20,7 +20,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc;
 use tokio::sync::{watch, Notify, Semaphore};
 
-use super::connection_close_worker::ConnectionCloseCommand;
+use super::connection_close_worker::{
+    ConnectionCloseCommand, PendingConnectionClose, PendingHolderClose,
+};
 
 mod create;
 mod recycle;
@@ -70,17 +72,21 @@ pub struct PoolInner {
     filter_chain: parking_lot::RwLock<Option<Arc<FilterChain>>>,
     pub(crate) config: super::config::PoolInnerConfig,
     pub(crate) idle: parking_lot::Mutex<VecDeque<DruidConnectionHolder>>,
-    pub(crate) notify: Notify,
+    pub(crate) notify: Arc<Notify>,
     pub(crate) active_count: AtomicUsize,
-    /// 已同步完成丢弃计数、但仍由逻辑租约持有的连接数量。
-    pending_owner_discards: AtomicUsize,
+    /// 已记录丢弃、但逻辑租约尚未完成 Holder 移交的数量。
+    pub(crate) pending_owner_transfers: AtomicUsize,
+    /// 物理关闭中断后保留在隔离容器中的 Holder 数量。
+    pending_owner_discards: Arc<AtomicUsize>,
+    /// Holder objects whose async physical close was interrupted; retained until PoolInner drops.
+    quarantined_close_owners: Arc<parking_lot::Mutex<Vec<DruidConnectionHolder>>>,
     pub(crate) active_peak: AtomicUsize,
     pub(crate) active_peak_time_millis: AtomicU64,
     pub(crate) wait_count: AtomicUsize,
     /// 正在执行物理 factory 创建的任务数，用于 close/restart 排空旧代次。
-    pub(crate) creating_count: AtomicUsize,
-    creating_idle: Notify,
-    pub(crate) total_count: AtomicUsize,
+    pub(crate) creating_count: Arc<AtomicUsize>,
+    creating_idle: Arc<Notify>,
+    pub(crate) total_count: Arc<AtomicUsize>,
     pub(crate) next_id: AtomicU64,
     pub(crate) user_password_version: AtomicU64,
     /// 每次 restart 递增，用于隔离关闭前已经开始的异步获取/创建任务。
@@ -113,9 +119,13 @@ pub struct PoolInner {
     create_sender: parking_lot::RwLock<Option<watch::Sender<Option<usize>>>>,
     close_sender: parking_lot::RwLock<Option<mpsc::Sender<ConnectionCloseCommand>>>,
     pub(crate) close_queue_permits: Arc<Semaphore>,
-    pub(crate) close_queue_rejected_total: AtomicU64,
+    pub(crate) close_queue_rejected_total: Arc<AtomicU64>,
     pub(crate) close_timeout_total: Arc<AtomicU64>,
     pub(crate) close_worker_terminated: Arc<AtomicBool>,
+    /// 当前 CloseWorker 是否正在执行物理关闭命令。
+    pub(crate) close_worker_busy: Arc<AtomicBool>,
+    /// CloseWorker task terminated abnormally; the Pool cannot safely restart.
+    pub(crate) close_worker_failed: AtomicBool,
     pub(crate) refill_target: AtomicUsize,
 }
 
@@ -182,19 +192,20 @@ pub(crate) struct PoolStatSnapshot {
 /// Rust future 可在任意 `.await` 被取消；Java creator 线程则依靠 finally
 /// 释放 creatingCount。守卫只有在 holder 完整构造后 commit，其余错误或取消
 /// 路径都会恢复 `total_count`。
-struct ConnectionSlotReservation<'a> {
-    total_count: &'a AtomicUsize,
+pub(crate) struct ConnectionSlotReservation {
+    total_count: Arc<AtomicUsize>,
+    capacity_available: Arc<Notify>,
     committed: bool,
 }
 
 /// 统计正在进行的物理创建任务，并在最后一个任务退出时唤醒生命周期等待者。
-struct CreatingTaskRegistration<'a> {
-    creating_count: &'a AtomicUsize,
-    creating_idle: &'a Notify,
+pub(crate) struct CreatingTaskRegistration {
+    creating_count: Arc<AtomicUsize>,
+    creating_idle: Arc<Notify>,
 }
 
-impl<'a> CreatingTaskRegistration<'a> {
-    fn new(creating_count: &'a AtomicUsize, creating_idle: &'a Notify) -> Self {
+impl CreatingTaskRegistration {
+    fn new(creating_count: Arc<AtomicUsize>, creating_idle: Arc<Notify>) -> Self {
         creating_count.fetch_add(1, Ordering::AcqRel);
         Self {
             creating_count,
@@ -203,7 +214,7 @@ impl<'a> CreatingTaskRegistration<'a> {
     }
 }
 
-impl Drop for CreatingTaskRegistration<'_> {
+impl Drop for CreatingTaskRegistration {
     fn drop(&mut self) {
         if self.creating_count.fetch_sub(1, Ordering::AcqRel) == 1 {
             self.creating_idle.notify_waiters();
@@ -211,10 +222,11 @@ impl Drop for CreatingTaskRegistration<'_> {
     }
 }
 
-impl<'a> ConnectionSlotReservation<'a> {
-    fn new(total_count: &'a AtomicUsize) -> Self {
+impl ConnectionSlotReservation {
+    fn new(total_count: Arc<AtomicUsize>, capacity_available: Arc<Notify>) -> Self {
         Self {
             total_count,
+            capacity_available,
             committed: false,
         }
     }
@@ -224,7 +236,7 @@ impl<'a> ConnectionSlotReservation<'a> {
     }
 }
 
-impl Drop for ConnectionSlotReservation<'_> {
+impl Drop for ConnectionSlotReservation {
     fn drop(&mut self) {
         if !self.committed {
             let _ = self
@@ -232,6 +244,182 @@ impl Drop for ConnectionSlotReservation<'_> {
                 .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                     (current > 0).then_some(current - 1)
                 });
+            self.capacity_available.notify_waiters();
+        }
+    }
+}
+
+/// Owns a Factory-returned connection until Holder commit or supervised close completion.
+///
+/// Drop never performs async work. It transfers the connection, capacity reservation and
+/// creating-task registration together to the existing close worker; queue saturation falls
+/// back to a tracked Tokio task, still bounded by the pool's reserved max_open slots.
+pub(crate) struct ConnectionCreationGuard {
+    connection_info: Option<ConnectionInfo>,
+    factory: Arc<dyn ConnectionFactory>,
+    filter_chain: Option<Arc<FilterChain>>,
+    connection_id: u64,
+    connection_age: Duration,
+    close_sender: Option<mpsc::Sender<ConnectionCloseCommand>>,
+    close_queue_permits: Arc<Semaphore>,
+    close_queue_rejected_total: Arc<AtomicU64>,
+    reservation: Option<ConnectionSlotReservation>,
+    creating: Option<CreatingTaskRegistration>,
+}
+
+impl ConnectionCreationGuard {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn new(
+        factory: Arc<dyn ConnectionFactory>,
+        filter_chain: Option<Arc<FilterChain>>,
+        close_sender: Option<mpsc::Sender<ConnectionCloseCommand>>,
+        close_queue_permits: Arc<Semaphore>,
+        close_queue_rejected_total: Arc<AtomicU64>,
+        reservation: ConnectionSlotReservation,
+        creating: CreatingTaskRegistration,
+    ) -> Self {
+        Self {
+            connection_info: None,
+            factory,
+            filter_chain,
+            connection_id: 0,
+            connection_age: Duration::ZERO,
+            close_sender,
+            close_queue_permits,
+            close_queue_rejected_total,
+            reservation: Some(reservation),
+            creating: Some(creating),
+        }
+    }
+
+    /// Install the physical connection synchronously at the exact point Factory returns.
+    /// This runs before any post-connect Filter callback can reach another await.
+    pub(crate) fn set_connection_info(
+        &mut self,
+        connection_info: ConnectionInfo,
+        connection_id: u64,
+        connection_age: Duration,
+    ) {
+        debug_assert!(self.connection_info.is_none());
+        self.connection_info = Some(connection_info);
+        self.connection_id = connection_id;
+        self.connection_age = connection_age;
+    }
+
+    pub(crate) fn has_connection(&self) -> bool {
+        self.connection_info.is_some()
+    }
+
+    pub(crate) fn connection_mut(&mut self) -> Result<&mut Box<dyn Connection>, DruidError> {
+        self.connection_info
+            .as_mut()
+            .and_then(ConnectionInfo::connection_mut)
+            .ok_or(DruidError::ConnectionDiscarded)
+    }
+    pub(crate) fn connection_info_mut(&mut self) -> Result<&mut ConnectionInfo, DruidError> {
+        self.connection_info
+            .as_mut()
+            .ok_or(DruidError::ConnectionDiscarded)
+    }
+
+    pub(crate) fn take_connection_info(&mut self) -> Result<ConnectionInfo, DruidError> {
+        self.connection_info
+            .take()
+            .ok_or(DruidError::ConnectionDiscarded)
+    }
+
+    pub(crate) fn commit(&mut self) {
+        if let Some(reservation) = self.reservation.as_mut() {
+            reservation.commit();
+        }
+        self.reservation.take();
+        self.creating.take();
+    }
+
+    /// Transfer cleanup ownership before awaiting its completion.
+    ///
+    /// If this caller is cancelled while awaiting the acknowledgement, the close worker
+    /// retains the physical connection and both lifecycle registrations.
+    pub(crate) async fn close_and_wait(&mut self) -> Result<(), DruidError> {
+        let Some(completion) = self.dispatch_cleanup() else {
+            return Ok(());
+        };
+        completion.await.map_err(|_| {
+            DruidError::Other(
+                "connection creation cleanup owner terminated without acknowledgement".to_owned(),
+            )
+        })?
+    }
+
+    fn dispatch_cleanup(
+        &mut self,
+    ) -> Option<tokio::sync::oneshot::Receiver<Result<(), DruidError>>> {
+        let connection_info = self.connection_info.take()?;
+        let reservation = self.reservation.take()?;
+        let creating = self.creating.take()?;
+        let (completion_sender, completion_receiver) = tokio::sync::oneshot::channel();
+        let cleanup = PendingConnectionClose::new(
+            connection_info,
+            Arc::clone(&self.factory),
+            self.filter_chain.clone(),
+            self.connection_id,
+            self.connection_age,
+            reservation,
+            creating,
+            Some(completion_sender),
+        );
+
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            // With no executor we cannot truthfully perform an asynchronous close.
+            // Preserve the ownership bundle and counts rather than reporting success,
+            // but make this fail-closed, potentially leaked state visible to operators.
+            tracing::error!(
+                connection_id = self.connection_id,
+                connection_age_millis = self.connection_age.as_millis(),
+                "physical creation cleanup has no Tokio runtime; raw connection and capacity reservation are quarantined, not closed"
+            );
+            std::mem::forget(cleanup);
+            return Some(completion_receiver);
+        };
+
+        if let (Some(sender), Ok(queue_permit)) = (
+            self.close_sender.as_ref(),
+            Arc::clone(&self.close_queue_permits).try_acquire_owned(),
+        ) {
+            let command = ConnectionCloseCommand::Creation {
+                cleanup,
+                queue_permit,
+            };
+            match sender.try_send(command) {
+                Ok(()) => return Some(completion_receiver),
+                Err(error) => {
+                    self.close_queue_rejected_total
+                        .fetch_add(1, Ordering::Relaxed);
+                    let cleanup = match error.into_inner() {
+                        ConnectionCloseCommand::Creation { cleanup, .. } => cleanup,
+                        ConnectionCloseCommand::Holder { .. } => {
+                            unreachable!("creation cleanup enqueue returned a holder command")
+                        }
+                    };
+                    runtime.spawn(async move { cleanup.close().await });
+                    return Some(completion_receiver);
+                }
+            }
+        }
+
+        self.close_queue_rejected_total
+            .fetch_add(1, Ordering::Relaxed);
+        runtime.spawn(async move { cleanup.close().await });
+        Some(completion_receiver)
+    }
+}
+
+impl Drop for ConnectionCreationGuard {
+    fn drop(&mut self) {
+        if self.connection_info.is_some() {
+            // The completion receiver is intentionally dropped. The worker/task owns the
+            // cleanup obligation and the creating registration keeps shutdown waiting.
+            drop(self.dispatch_cleanup());
         }
     }
 }
@@ -286,5 +474,103 @@ struct CloseWorkerTerminationGuard<'a> {
 impl Drop for CloseWorkerTerminationGuard<'_> {
     fn drop(&mut self) {
         self.inner.request_close_worker_shutdown_if_idle();
+    }
+}
+
+#[cfg(test)]
+mod no_runtime_cleanup_tests {
+    use super::*;
+    use std::sync::atomic::AtomicUsize;
+
+    struct NoRuntimeProbeConnection {
+        driver_drop: Arc<AtomicUsize>,
+        connection_close: Arc<AtomicUsize>,
+    }
+
+    druid_rdbc::impl_standard_wrapper!(NoRuntimeProbeConnection => Connection);
+
+    #[async_trait::async_trait]
+    impl Connection for NoRuntimeProbeConnection {
+        async fn close(&mut self) -> Result<(), RdbcError> {
+            self.connection_close.fetch_add(1, Ordering::SeqCst);
+            Ok(())
+        }
+    }
+
+    impl Drop for NoRuntimeProbeConnection {
+        fn drop(&mut self) {
+            self.driver_drop.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    struct NoRuntimeProbeFactory {
+        driver_drop: Arc<AtomicUsize>,
+        connection_close: Arc<AtomicUsize>,
+        factory_close: Arc<AtomicUsize>,
+    }
+
+    #[async_trait::async_trait]
+    impl ConnectionFactory for NoRuntimeProbeFactory {
+        async fn create(&self) -> Result<Box<dyn Connection>, RdbcError> {
+            Ok(Box::new(NoRuntimeProbeConnection {
+                driver_drop: Arc::clone(&self.driver_drop),
+                connection_close: Arc::clone(&self.connection_close),
+            }))
+        }
+
+        async fn close(&self, connection: &mut Box<dyn Connection>) -> Result<(), RdbcError> {
+            self.factory_close.fetch_add(1, Ordering::SeqCst);
+            connection.close().await
+        }
+    }
+
+    #[test]
+    fn dropping_creation_guard_without_runtime_quarantines_connection_and_accounting() {
+        let driver_drop = Arc::new(AtomicUsize::new(0));
+        let connection_close = Arc::new(AtomicUsize::new(0));
+        let factory_close = Arc::new(AtomicUsize::new(0));
+        let factory: Arc<dyn ConnectionFactory> = Arc::new(NoRuntimeProbeFactory {
+            driver_drop: Arc::clone(&driver_drop),
+            connection_close: Arc::clone(&connection_close),
+            factory_close: Arc::clone(&factory_close),
+        });
+
+        let total_count = Arc::new(AtomicUsize::new(1));
+        let capacity_available = Arc::new(Notify::new());
+        let creating_count = Arc::new(AtomicUsize::new(0));
+        let creating_idle = Arc::new(Notify::new());
+        let reservation =
+            ConnectionSlotReservation::new(Arc::clone(&total_count), capacity_available);
+        let creating = CreatingTaskRegistration::new(Arc::clone(&creating_count), creating_idle);
+        let mut guard = ConnectionCreationGuard::new(
+            factory,
+            None,
+            None,
+            Arc::new(Semaphore::new(1)),
+            Arc::new(AtomicU64::new(0)),
+            reservation,
+            creating,
+        );
+        guard.set_connection_info(
+            ConnectionInfo::connected(
+                Box::new(NoRuntimeProbeConnection {
+                    driver_drop: Arc::clone(&driver_drop),
+                    connection_close: Arc::clone(&connection_close),
+                }),
+                Instant::now(),
+            ),
+            77,
+            Duration::ZERO,
+        );
+
+        // This synchronous test has no Tokio Runtime. Drop must not dispatch or destroy
+        // the only raw connection; the cleanup envelope and both registrations are leaked.
+        drop(guard);
+
+        assert_eq!(driver_drop.load(Ordering::SeqCst), 0);
+        assert_eq!(connection_close.load(Ordering::SeqCst), 0);
+        assert_eq!(factory_close.load(Ordering::SeqCst), 0);
+        assert_eq!(total_count.load(Ordering::SeqCst), 1);
+        assert_eq!(creating_count.load(Ordering::SeqCst), 1);
     }
 }

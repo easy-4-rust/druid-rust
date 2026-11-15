@@ -35,8 +35,12 @@ impl PoolInner {
         if !reserved {
             return Err(DruidError::PoolExhausted);
         }
-        let mut reservation = ConnectionSlotReservation::new(&self.total_count);
-        let _creating = CreatingTaskRegistration::new(&self.creating_count, &self.creating_idle);
+        let reservation =
+            ConnectionSlotReservation::new(Arc::clone(&self.total_count), Arc::clone(&self.notify));
+        let creating = CreatingTaskRegistration::new(
+            Arc::clone(&self.creating_count),
+            Arc::clone(&self.creating_idle),
+        );
         // 必须在调用 factory 之前冻结版本；若凭据在连接建立期间更新，使用旧
         // 凭据创建出的 holder 会保留旧版本并在借出/归还门禁被淘汰。
         let user_password_version = self.user_password_version();
@@ -44,16 +48,33 @@ impl PoolInner {
         let connect_started_at = Instant::now();
         self.create_failure_state.lock().create_started_at = Some(connect_started_at);
         let filter_chain = self.filter_chain.read().clone();
+        let mut creation = ConnectionCreationGuard::new(
+            Arc::clone(&self.factory),
+            filter_chain.clone(),
+            self.close_sender.read().clone(),
+            Arc::clone(&self.close_queue_permits),
+            Arc::clone(&self.close_queue_rejected_total),
+            reservation,
+            creating,
+        );
+        let mut on_connection_created = |connection_info, connection_id| {
+            creation.set_connection_info(
+                connection_info,
+                connection_id,
+                connect_started_at.elapsed(),
+            );
+        };
         let mut connection_properties = (*self.config.connection_properties).clone();
         let create_result = match &filter_chain {
             Some(filter_chain) => {
                 let mut next_connection_id = || self.next_id();
                 filter_chain
-                    .connection_open(
+                    .connection_open_with_owner(
                         self.factory.as_ref(),
                         &mut connection_properties,
                         self.config.login_timeout,
                         &mut next_connection_id,
+                        &mut on_connection_created,
                     )
                     .await
             }
@@ -64,81 +85,67 @@ impl PoolInner {
                 )
                 .await
                 {
-                    Ok(result) => result
-                        .map(|connection| {
-                            ConnectionOpenResult::new(
-                                ConnectionInfo::connected(connection, connect_started_at),
-                                self.next_id(),
-                            )
-                        })
-                        .map_err(DruidError::from),
+                    Ok(Ok(connection)) => {
+                        let connection_id = self.next_id();
+                        on_connection_created(
+                            ConnectionInfo::connected(connection, connect_started_at),
+                            connection_id,
+                        );
+                        Ok(ConnectionOpenResult::new_owned_by_pool(connection_id))
+                    }
+                    Ok(Err(error)) => Err(DruidError::from(error)),
                     Err(_) => Err(DruidError::LoginTimeout),
                 }
             }
-            None => self
+            None => match self
                 .factory
                 .create_with_properties(&connection_properties)
                 .await
-                .map(|connection| {
-                    ConnectionOpenResult::new(
+            {
+                Ok(connection) => {
+                    let connection_id = self.next_id();
+                    on_connection_created(
                         ConnectionInfo::connected(connection, connect_started_at),
-                        self.next_id(),
-                    )
-                })
-                .map_err(DruidError::from),
+                        connection_id,
+                    );
+                    Ok(ConnectionOpenResult::new_owned_by_pool(connection_id))
+                }
+                Err(error) => Err(DruidError::from(error)),
+            },
         };
 
         match create_result {
             Ok(connect_result) => {
-                let (mut connection_info, connection_id) = connect_result.into_parts();
+                let connection_id = connect_result.connection_id();
                 // Java 在原始驱动连接成功后立即增加 createCount，默认属性初始化失败
                 // 也不回退该计数。
                 self.create_count.fetch_add(1, Ordering::Relaxed);
                 if let Err(error) = self.ensure_not_closed() {
-                    self.close_connected_connection(
-                        filter_chain.as_ref(),
-                        &mut connection_info,
-                        connection_id,
-                        connect_started_at.elapsed(),
-                    )
-                    .await;
+                    let _ = creation.close_and_wait().await;
                     self.destroy_count.fetch_add(1, Ordering::Relaxed);
                     return Err(error);
                 }
 
-                let initialize_result = match connection_info.connection_mut() {
-                    Some(connection) => self.initialize_connection(connection.as_mut()).await,
-                    None => Err(DruidError::ConnectionDiscarded),
+                let initialize_result = match creation.connection_mut() {
+                    Ok(connection) => self.initialize_connection(connection.as_mut()).await,
+                    Err(error) => Err(error),
                 };
                 if let Err(error) = initialize_result {
-                    // 对应 Java createConnection() 的异常路径：初始化失败时
-                    // 关闭刚创建的物理连接，但它从未进入池，不增加 destroyCount。
-                    self.close_connected_connection(
-                        filter_chain.as_ref(),
-                        &mut connection_info,
-                        connection_id,
-                        connect_started_at.elapsed(),
-                    )
-                    .await;
+                    // 普通错误与 Future cancellation 共用同一受监督清理入口。
+                    let _ = creation.close_and_wait().await;
                     self.driver_connect_error_count
                         .fetch_add(1, Ordering::Relaxed);
                     return Err(error);
                 }
-                connection_info.mark_initialized();
+                creation.connection_info_mut()?.mark_initialized();
 
-                let init_sql_checked = match self
-                    .initialize_sqls_and_variables(&mut connection_info)
-                    .await
-                {
+                let init_sql_result = self
+                    .initialize_sqls_and_variables(creation.connection_info_mut()?)
+                    .await;
+                let init_sql_checked = match init_sql_result {
                     Ok(checked) => checked,
                     Err(error) => {
-                        self.close_connected_connection(
-                            filter_chain.as_ref(),
-                            &mut connection_info,
-                            connection_id,
-                            connect_started_at.elapsed(),
-                        )
-                        .await;
+                        let _ = creation.close_and_wait().await;
                         self.driver_connect_error_count
                             .fetch_add(1, Ordering::Relaxed);
                         return Err(error);
@@ -148,31 +155,38 @@ impl PoolInner {
                 let validate_result = if init_sql_checked {
                     Ok(())
                 } else {
-                    match connection_info.connection_mut() {
-                        Some(connection) => self.validate_connection(connection).await,
-                        None => Err(DruidError::ConnectionDiscarded),
+                    match creation.connection_mut() {
+                        Ok(connection) => self.validate_connection(connection).await,
+                        Err(error) => Err(error),
                     }
                 };
                 if let Err(error) = validate_result {
-                    self.close_connected_connection(
-                        filter_chain.as_ref(),
-                        &mut connection_info,
-                        connection_id,
-                        connect_started_at.elapsed(),
-                    )
-                    .await;
+                    let _ = creation.close_and_wait().await;
                     self.driver_connect_error_count
                         .fetch_add(1, Ordering::Relaxed);
                     return Err(error);
                 }
-                connection_info.mark_validated();
+                creation.connection_info_mut()?.mark_validated();
 
-                let mut holder = DruidConnectionHolder::with_connection_info(
+                let defaults =
+                    match ConnectionDefaults::capture_standard(creation.connection_mut()?.as_mut())
+                        .await
+                    {
+                        Ok(defaults) => defaults,
+                        Err(error) => {
+                            let _ = creation.close_and_wait().await;
+                            self.driver_connect_error_count
+                                .fetch_add(1, Ordering::Relaxed);
+                            return Err(error);
+                        }
+                    };
+                let connection_info = creation.take_connection_info()?;
+                let mut holder = DruidConnectionHolder::with_connection_info_and_defaults(
                     connection_info,
                     connection_id,
                     user_password_version,
-                )
-                .await?;
+                    defaults,
+                )?;
                 holder.set_connection_properties(Arc::new(connection_properties));
                 holder.configure_statement_pool(
                     self.config.pool_prepared_statements,
@@ -198,55 +212,20 @@ impl PoolInner {
                     .any(|candidate| db_type.eq_ignore_ascii_case(candidate))
                 });
                 holder.set_restore_schema_on_recycle(restore_schema);
-                reservation.commit();
+                creation.commit();
                 Ok(holder)
             }
             Err(e) => {
+                // A Filter may fail or be cancelled after the underlying Factory has
+                // returned. The guard was installed before entering the Filter chain, so
+                // ordinary post-connect errors use the same close path as cancellation.
+                if creation.has_connection() {
+                    let _ = creation.close_and_wait().await;
+                }
                 self.driver_connect_error_count
                     .fetch_add(1, Ordering::Relaxed);
                 Err(e)
             }
-        }
-    }
-
-    /// 关闭已经由 physical-connect 链创建、但尚未成功进入 holder 的连接。
-    ///
-    /// Java 初始化或校验失败时调用 `ConnectionProxy#close()`，因此必须重新从
-    /// position 0 进入 physical-close 链，让 StatFilter/LogFilter 观察真实
-    /// 关闭；该路径不增加池级 destroyCount。
-    pub(crate) async fn close_connected_connection(
-        &self,
-        filter_chain: Option<&Arc<FilterChain>>,
-        connection_info: &mut ConnectionInfo,
-        connection_id: u64,
-        connection_age: Duration,
-    ) {
-        let Some(connection) = connection_info.connection_mut() else {
-            return;
-        };
-        let result = match filter_chain {
-            Some(filter_chain) if !filter_chain.is_empty() => {
-                filter_chain
-                    .connection_close(
-                        self.factory.as_ref(),
-                        connection,
-                        connection_id,
-                        connection_age,
-                    )
-                    .await
-            }
-            _ => self
-                .factory
-                .close(connection)
-                .await
-                .map_err(DruidError::from),
-        };
-        if let Err(error) = result {
-            tracing::warn!(
-                %error,
-                connection_id,
-                "close failed physical connection failed"
-            );
         }
     }
 

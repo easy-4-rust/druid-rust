@@ -126,6 +126,7 @@ pub struct ConnectionCloseFilterChain<'a> {
     factory: &'a dyn ConnectionFactory,
     connection: &'a mut Box<dyn Connection>,
     context: ConnectionCloseContext,
+    factory_close_attempted: bool,
 }
 
 impl<'a> ConnectionCloseFilterChain<'a> {
@@ -141,6 +142,7 @@ impl<'a> ConnectionCloseFilterChain<'a> {
             factory,
             connection,
             context,
+            factory_close_attempted: false,
         }
     }
 
@@ -148,50 +150,86 @@ impl<'a> ConnectionCloseFilterChain<'a> {
         self.context
     }
 
+    /// Whether the underlying Factory close callback has been entered already.
+    /// Used by creation cleanup to avoid duplicate physical close attempts when a
+    /// Filter fails *after* delegating to the Factory.
+    pub(crate) fn factory_close_attempted(&self) -> bool {
+        self.factory_close_attempted
+    }
+
+    /// Attempt the physical Factory close once, independent of Filter delegation.
+    pub(crate) async fn factory_close_once(&mut self) -> Result<(), DruidError> {
+        if self.factory_close_attempted {
+            return Ok(());
+        }
+        self.factory_close_attempted = true;
+        self.factory
+            .close(self.connection)
+            .await
+            .map_err(DruidError::from)
+    }
+
     pub async fn connection_close(&mut self) -> Result<(), DruidError> {
         if let Some(filter) = self.filters.get(self.position).cloned() {
             self.position += 1;
             filter.connection_close(self).await
         } else {
-            self.factory
-                .close(self.connection)
-                .await
-                .map_err(DruidError::from)
+            self.factory_close_once().await
         }
     }
 }
 
 pub struct ConnectionOpenResult {
-    connection_info: Option<ConnectionInfo>,
+    // Retain the raw connection for the legacy direct FilterChain caller until the
+    // top-level connection_open call commits the completed Filter chain.
+    _connection_info: Option<ConnectionInfo>,
     connection_id: u64,
+    committed: bool,
 }
 
 impl ConnectionOpenResult {
     pub(crate) const fn new(connection_info: ConnectionInfo, connection_id: u64) -> Self {
         Self {
-            connection_info: Some(connection_info),
+            _connection_info: Some(connection_info),
             connection_id,
+            committed: false,
         }
     }
 
     pub(crate) const fn new_owned_by_pool(connection_id: u64) -> Self {
         Self {
-            connection_info: None,
+            _connection_info: None,
             connection_id,
+            committed: true,
         }
+    }
+
+    /// Commit a legacy direct-open result only after the entire Filter chain returns.
+    pub(crate) fn commit_legacy(mut self) -> Self {
+        self.committed = true;
+        self
     }
 
     #[must_use]
     pub const fn connection_id(&self) -> u64 {
         self.connection_id
     }
+}
 
-    pub(crate) fn into_parts(self) -> (ConnectionInfo, u64) {
-        (
-            self.connection_info
-                .expect("pool-owned connection result has no embedded ConnectionInfo"),
-            self.connection_id,
-        )
+impl Drop for ConnectionOpenResult {
+    fn drop(&mut self) {
+        if self.committed {
+            return;
+        }
+        if let Some(connection_info) = self._connection_info.take() {
+            // No Pool/Factory owner is available on this legacy path. A cancelled
+            // post-connect Filter must not silently invoke the raw driver destructor.
+            std::mem::forget(connection_info);
+            tracing::error!(
+                connection_id = self.connection_id,
+                "legacy connection_open result was abandoned before Filter-chain handoff; raw connection quarantined"
+            );
+        }
     }
 }
 

@@ -21,6 +21,7 @@ use super::sql_warning::SqlWarning;
 use super::standard_logical_policy::StandardLogicalPolicy;
 use super::statement_event_listener::StatementEventListener;
 use super::transaction_info::TransactionInfo;
+use crate::pool::PendingHolderClose;
 use crate::stats::StatsCollector;
 use serde_json::Value as JsonValue;
 use std::collections::HashMap;
@@ -42,7 +43,7 @@ pub type DruidConnectionReturnCallback =
     Box<dyn FnOnce(DruidConnectionHolder, ConnectionRecycleDisposition) -> bool + Send>;
 
 type NativeExplicitReturnCallback = Box<
-    dyn FnOnce(DruidConnectionHolder, ConnectionRecycleDisposition) -> Option<DruidConnectionHolder>
+    dyn FnOnce(DruidConnectionHolder, ConnectionRecycleDisposition) -> Option<PendingHolderClose>
         + Send,
 >;
 

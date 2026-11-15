@@ -18,6 +18,10 @@ impl DruidPool {
             .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
             .is_ok()
         {
+            // Direct DruidPool::new construction does not pass through the advanced
+            // builder's mark_filters_initialized hook. Track destruction from the
+            // moment init claims the Filter lifecycle.
+            self.filters_destroyed.store(false, Ordering::Release);
             if let Some(filter_chain) = &self.filter_chain {
                 if let Err(error) = filter_chain.init_filters().await {
                     // Java init 的 finally 对 Filter 初始化错误同样设置 inited=true；
@@ -161,6 +165,7 @@ impl DruidPool {
                 self.inner.config.close_timeout,
                 Arc::clone(&self.inner.close_timeout_total),
                 Arc::clone(&self.inner.close_worker_terminated),
+                Arc::clone(&self.inner.close_worker_busy),
             ));
         }
         self.start_close_worker().await;

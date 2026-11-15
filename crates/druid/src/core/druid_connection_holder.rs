@@ -163,18 +163,22 @@ impl DruidConnectionHolder {
         ))
     }
 
-    pub(crate) async fn with_connection_info(
+    /// 将已经完成标准状态捕获的创建期连接信息同步转为 Holder。
+    ///
+    /// defaults 必须在 ConnectionCreationGuard 仍拥有 ConnectionInfo 时异步捕获；
+    /// 本方法不包含 await，避免 raw connection 在 Holder 所有权转移窗口内失去清理守卫。
+    pub(crate) fn with_connection_info_and_defaults(
         mut info: ConnectionInfo,
         id: u64,
         user_password_version: u64,
+        defaults: ConnectionDefaults,
     ) -> Result<Self, DruidError> {
         let create_duration = info.connect_span();
         let variables = info.take_variables();
         let global_variables = info.take_global_variables();
-        let mut connection = info
+        let connection = info
             .take_connection()
             .ok_or(DruidError::ConnectionDiscarded)?;
-        let defaults = ConnectionDefaults::capture_standard(connection.as_mut()).await?;
         Ok(Self::new_internal(
             Some(connection),
             ConnectionOwnerPolicy::NativePool,
@@ -316,11 +320,15 @@ impl DruidConnectionHolder {
         if let Err(error) = self.clear_standard_statement_pool().await {
             first_error.get_or_insert_with(|| error.into());
         }
-        if let Some(mut connection) = self.connection.take() {
+        // Keep the raw driver object inside the Holder while the async close is
+        // suspended. A supervising PendingHolderClose can then quarantine it if the
+        // close future is cancelled by timeout, panic, or Runtime teardown.
+        if let Some(connection) = self.connection.as_mut() {
             if let Err(error) = connection.close().await {
                 first_error.get_or_insert_with(|| error.into());
             }
         }
+        self.connection.take();
         // 即使驱动关闭返回错误，Java recycle 仍在真实关闭尝试结束后返回。
         self.complete_return();
         first_error.map_or(Ok(()), Err)

@@ -155,6 +155,24 @@ impl BeforeFilter for HangingDestroyFilter {
     }
 }
 
+/// Fault-injected Filter whose destroy callback panics.
+struct PanickingDestroyFilter;
+
+#[async_trait::async_trait]
+impl BeforeFilter for PanickingDestroyFilter {
+    fn name(&self) -> &str {
+        "panicking-destroy"
+    }
+
+    async fn before(&self, _context: &mut ExecContext<'_>) -> Result<(), DruidError> {
+        Ok(())
+    }
+
+    async fn destroy(&self) -> Result<(), DruidError> {
+        panic!("fault-injected Filter destroy panic");
+    }
+}
+
 #[async_trait::async_trait]
 impl ConnectionFactory for HangingCreateFactory {
     async fn create(&self) -> Result<Box<dyn Connection>, RdbcError> {
@@ -269,6 +287,16 @@ async fn slow_physical_close_has_bounded_queue_and_shutdown_joins_worker() {
         .expect("shutdown joins close worker");
     let shutdown_us = shutdown_started.elapsed().as_micros();
     let final_state = pool.state();
+    let report = pool.close_with_report().await;
+    assert!(report.quarantined_close_owners > 0, "{report:#?}");
+    assert_eq!(
+        report.pending_owner_discards,
+        report.quarantined_close_owners
+    );
+    assert_eq!(report.pending_owner_transfers, 0);
+    assert!(!report.shutdown_complete, "{report:#?}");
+    assert!(!report.close_worker_failed, "{report:#?}");
+    assert!(!report.timed_out, "{report:#?}");
     assert_eq!(final_state.close_queue_depth, 0);
     assert!(final_state.close_worker_terminated);
     assert!(closed.load(Ordering::Acquire) <= ROUNDS);
@@ -311,6 +339,14 @@ async fn slow_physical_close_obeys_configured_deadline() {
         .expect("slow physical close does not hold shutdown forever");
     assert_eq!(pool.state().close_timeout_total, 1);
     assert!(pool.state().close_worker_terminated);
+
+    let report = pool.close_with_report().await;
+    assert!(!report.shutdown_complete, "{report:#?}");
+    assert_eq!(report.quarantined_close_owners, 1, "{report:#?}");
+    assert!(
+        pool.restart().await.is_err(),
+        "restart must not hide a prior-generation quarantined physical connection"
+    );
 }
 
 #[tokio::test]
@@ -560,9 +596,12 @@ async fn shutdown_deadline_retains_filter_destroy_until_completion() {
         .await
         .expect("build pool");
 
-    tokio::time::timeout(Duration::from_millis(500), pool.close())
+    let timed_out = tokio::time::timeout(Duration::from_millis(500), pool.close_with_report())
         .await
         .expect("filter destroy cannot hold shutdown forever");
+    assert!(!timed_out.shutdown_complete, "{timed_out:#?}");
+    assert!(timed_out.timed_out, "{timed_out:#?}");
+    assert!(!timed_out.filters_destroyed, "{timed_out:#?}");
     assert_eq!(entered.load(Ordering::Acquire), 1);
     assert_eq!(completed.load(Ordering::Acquire), 0);
     assert!(
@@ -580,12 +619,42 @@ async fn shutdown_deadline_retains_filter_destroy_until_completion() {
     })
     .await
     .expect("filter destroy completes");
+    let completed_report = pool.close_with_report().await;
+    assert!(completed_report.shutdown_complete, "{completed_report:#?}");
+    assert!(completed_report.filters_destroyed, "{completed_report:#?}");
     tokio::time::timeout(Duration::from_secs(1), pool.restart())
         .await
         .expect("restart finishes after filter destroy")
         .expect("restart succeeds after filter destroy");
     assert_eq!(entered.load(Ordering::Acquire), 1);
     pool.close().await;
+}
+
+#[tokio::test]
+async fn filter_destroy_panic_is_not_reported_complete_and_blocks_restart() {
+    let mut chain = FilterChain::new();
+    chain.add_before(Arc::new(PanickingDestroyFilter));
+    let pool = DruidPool::builder()
+        .name("panicking-filter-destroy")
+        .driver_name("test")
+        .factory(Arc::new(SelectiveSlowCloseFactory {
+            first_gate: Arc::new(Semaphore::new(1)),
+            block_overflow: false,
+            created: AtomicUsize::new(0),
+            entered: Arc::new(AtomicUsize::new(0)),
+            closed: Arc::new(AtomicUsize::new(0)),
+        }))
+        .filter_chain(Arc::new(chain))
+        .shutdown_timeout(Duration::from_secs(1))
+        .build()
+        .await
+        .expect("build pool");
+
+    let report = pool.close_with_report().await;
+    assert!(!report.shutdown_complete, "{report:#?}");
+    assert!(!report.timed_out, "{report:#?}");
+    assert!(!report.filters_destroyed, "{report:#?}");
+    assert!(pool.restart().await.is_err());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

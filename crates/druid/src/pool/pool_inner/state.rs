@@ -20,15 +20,17 @@ impl PoolInner {
             filter_chain: parking_lot::RwLock::new(None),
             config,
             idle: parking_lot::Mutex::new(VecDeque::new()),
-            notify: Notify::new(),
+            notify: Arc::new(Notify::new()),
             active_count: AtomicUsize::new(0),
-            pending_owner_discards: AtomicUsize::new(0),
+            pending_owner_transfers: AtomicUsize::new(0),
+            pending_owner_discards: Arc::new(AtomicUsize::new(0)),
+            quarantined_close_owners: Arc::new(parking_lot::Mutex::new(Vec::new())),
             active_peak: AtomicUsize::new(0),
             active_peak_time_millis: AtomicU64::new(0),
             wait_count: AtomicUsize::new(0),
-            creating_count: AtomicUsize::new(0),
-            creating_idle: Notify::new(),
-            total_count: AtomicUsize::new(0),
+            creating_count: Arc::new(AtomicUsize::new(0)),
+            creating_idle: Arc::new(Notify::new()),
+            total_count: Arc::new(AtomicUsize::new(0)),
             // Java `createConnectionId()` 从 10000 执行 incrementAndGet，
             // 因而首个可观察连接 ID 是 10001。
             next_id: AtomicU64::new(10_001),
@@ -59,11 +61,23 @@ impl PoolInner {
             create_sender: parking_lot::RwLock::new(None),
             close_sender: parking_lot::RwLock::new(None),
             close_queue_permits: Arc::new(Semaphore::new(close_queue_capacity)),
-            close_queue_rejected_total: AtomicU64::new(0),
+            close_queue_rejected_total: Arc::new(AtomicU64::new(0)),
             close_timeout_total: Arc::new(AtomicU64::new(0)),
             close_worker_terminated: Arc::new(AtomicBool::new(false)),
+            close_worker_busy: Arc::new(AtomicBool::new(false)),
+            close_worker_failed: AtomicBool::new(false),
             refill_target: AtomicUsize::new(0),
         }
+    }
+
+    /// 返回物理关闭中断后仍被隔离持有的 Holder 数量。
+    pub(crate) fn pending_owner_discards(&self) -> usize {
+        self.pending_owner_discards.load(Ordering::Acquire)
+    }
+
+    /// 返回因物理关闭 Future 中断而由 Pool 持有的隔离 Holder 数量。
+    pub(crate) fn quarantined_close_owner_count(&self) -> usize {
+        self.quarantined_close_owners.lock().len()
     }
 
     /// 安装由 canonical `DruidPool` 持有的物理关闭 worker sender。
