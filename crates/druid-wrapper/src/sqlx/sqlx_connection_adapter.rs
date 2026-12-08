@@ -2,6 +2,8 @@
 
 use super::sqlx_connection_actor::SqlxConnectionActor;
 use super::sqlx_prepared_statement::SqlxPreparedStatement;
+use super::sqlx_sql_xml::SqlxSqlXml;
+use super::sqlx_struct::SqlxStruct;
 use crate::standard_adapter_executor::AdapterUpdateResult;
 use crate::task4_runtime_trace::RuntimeTraceEmitter;
 use bigdecimal::{BigDecimal, FromPrimitive, Zero};
@@ -17,8 +19,9 @@ use sqlx::{
     Any, AnyConnection, Column, Connection as SqlxConnection, Executor, MySql, Postgres,
     Row as SqlxRow, Sqlite, SqliteConnection, Statement, TransactionManager, TypeInfo, ValueRef,
 };
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 mod adapter_core;
@@ -71,6 +74,8 @@ pub struct SqlxConnectionAdapter {
     actor_discarded: Option<Arc<AtomicBool>>,
     standard_actor: Option<Arc<SqlxConnectionActor>>,
     runtime_trace: Option<RuntimeTraceEmitter>,
+    // 驱动侧 client-info 状态；actor 化前后共享同一状态，避免租约切换丢属性。
+    client_info: Arc<Mutex<HashMap<String, String>>>,
 }
 
 druid_rdbc::impl_standard_wrapper!(SqlxConnectionAdapter => Connection);
@@ -109,6 +114,28 @@ impl druid_rdbc::connection::Connection for SqlxConnectionAdapter {
                 .await
                 .map(|(rows, _)| rows)
         }
+    }
+
+    /// 创建驱动侧 Struct 值对象。对应 Java: `Connection#createStruct`。
+    async fn create_struct(
+        &mut self,
+        type_name: Option<&str>,
+        attributes: Option<Vec<druid_rdbc::types::RdbcObject>>,
+    ) -> Result<Box<dyn druid_rdbc::resource::Struct>, RdbcError> {
+        self.ensure_session_open()?;
+        let type_name = type_name.ok_or_else(|| {
+            RdbcError::InvalidArgument("struct type name must not be NULL".to_owned())
+        })?;
+        Ok(Box::new(SqlxStruct::new(
+            type_name.to_owned(),
+            attributes.unwrap_or_default(),
+        )))
+    }
+
+    /// 创建驱动侧 SQLXML 值对象。对应 Java: `Connection#createSQLXML`。
+    async fn create_sql_xml(&mut self) -> Result<Box<dyn druid_rdbc::resource::SqlXml>, RdbcError> {
+        self.ensure_session_open()?;
+        Ok(Box::new(SqlxSqlXml::new()))
     }
 
     async fn create_statement(
@@ -262,6 +289,45 @@ impl druid_rdbc::connection::Connection for SqlxConnectionAdapter {
         }
     }
 
+    /// 设置或删除驱动侧 client-info 属性。对应 Java: `Connection#setClientInfo`。
+    async fn set_client_info(&mut self, name: &str, value: Option<&str>) -> Result<(), RdbcError> {
+        self.ensure_session_open()?;
+        let mut properties = self
+            .client_info
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        match value {
+            Some(value) => {
+                properties.insert(name.to_owned(), value.to_owned());
+            }
+            None => {
+                properties.remove(name);
+            }
+        }
+        Ok(())
+    }
+
+    /// 读取单项 client-info 属性。对应 Java: `Connection#getClientInfo(String)`。
+    fn client_info(&self, name: &str) -> Result<Option<String>, RdbcError> {
+        self.ensure_session_open()?;
+        Ok(self
+            .client_info
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(name)
+            .cloned())
+    }
+
+    /// 返回 client-info 的独立快照。对应 Java: `Connection#getClientInfo()`。
+    async fn client_info_properties(&mut self) -> Result<HashMap<String, String>, RdbcError> {
+        self.ensure_session_open()?;
+        Ok(self
+            .client_info
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone())
+    }
+
     fn capabilities(&self) -> druid_rdbc::extensions::ConnectionCapabilities {
         // 仅原生后端拥有已验证的事务和保存点合同；Any 回退不继承其能力声明。
         let verified_transactions = matches!(
@@ -344,6 +410,8 @@ mod tests {
     use druid_rdbc::types::{RdbcObject, Value};
     use sqlx::any::AnyConnectOptions;
     use sqlx::ConnectOptions;
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex};
 
     fn assert_feature_not_supported<T>(result: Result<T, RdbcError>, operation: &str) {
         match result {
@@ -389,6 +457,7 @@ mod tests {
             actor_discarded: None,
             standard_actor: None,
             runtime_trace: None,
+            client_info: Arc::new(Mutex::new(HashMap::new())),
         };
         let conservative = druid_rdbc::extensions::ConnectionCapabilities::default();
         assert_eq!(adapter.capabilities(), conservative);
@@ -435,13 +504,25 @@ mod tests {
         assert_feature_not_supported(connection.create_blob().await, "Connection#createBlob");
         assert_feature_not_supported(connection.create_clob().await, "Connection#createClob");
         assert_feature_not_supported(connection.create_n_clob().await, "Connection#createNClob");
-        assert_feature_not_supported(connection.create_sql_xml().await, "Connection#createSQLXML");
-        assert_feature_not_supported(
-            connection
-                .create_struct(Some("address"), Some(Vec::<RdbcObject>::new()))
-                .await,
-            "Connection#createStruct",
+        // createSQLXML/createStruct 由驱动侧值对象真实支持，不再宣称 0A000。
+        let mut xml = connection
+            .create_sql_xml()
+            .await
+            .expect("SQLite connection should create a driver SQLXML value");
+        xml.free().await.expect("SQLXML free should succeed");
+        let mut strukt = connection
+            .create_struct(Some("address"), Some(Vec::<RdbcObject>::new()))
+            .await
+            .expect("SQLite connection should create a driver Struct value");
+        assert_eq!(
+            strukt.sql_type_name().await.expect("Struct type name"),
+            "address"
         );
+        assert!(strukt
+            .attributes()
+            .await
+            .expect("Struct attributes")
+            .is_empty());
 
         let mut statement = connection
             .create_statement(StatementOptions::default())

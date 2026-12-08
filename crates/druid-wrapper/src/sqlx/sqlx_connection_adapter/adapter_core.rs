@@ -1,4 +1,5 @@
 use super::*;
+use druid_rdbc::connection::Connection;
 use sqlx::error::DatabaseError;
 
 impl SqlxConnectionAdapter {
@@ -42,7 +43,17 @@ impl SqlxConnectionAdapter {
             actor_discarded: None,
             standard_actor: None,
             runtime_trace: None,
+            client_info: Arc::new(Mutex::new(HashMap::new())),
         })
+    }
+
+    /// 校验会话仍可用于驱动侧状态与值对象；关闭后统一返回连接已丢弃。
+    pub(crate) fn ensure_session_open(&self) -> Result<(), RdbcError> {
+        if self.is_closed()? {
+            Err(RdbcError::ConnectionDiscarded)
+        } else {
+            Ok(())
+        }
     }
 
     pub(crate) fn install_runtime_trace(&mut self, runtime_trace: RuntimeTraceEmitter) {
@@ -89,6 +100,7 @@ impl SqlxConnectionAdapter {
             actor_discarded: None,
             standard_actor: None,
             runtime_trace: None,
+            client_info: Arc::clone(&self.client_info),
         };
         let owned = std::mem::replace(self, detached);
         let actor = SqlxConnectionActor::new(owned);

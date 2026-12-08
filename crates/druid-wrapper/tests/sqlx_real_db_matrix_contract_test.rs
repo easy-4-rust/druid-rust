@@ -391,10 +391,10 @@ async fn run_matrix_contract(
     // ── read_only（SQLite 无会话只读；MySQL/PG 支持）──────────────────
     rows.push(read_only_row(&mut *connection).await);
 
-    // ── 负能力：prepare_call / create_blob / create_sql_xml /
-    //    create_array_of ──────────────────────────────────────────────
+    // ── 负能力：prepare_call / create_blob / create_array_of ─────────
     rows.push(prepare_call_row(&mut *connection).await);
     rows.push(create_blob_row(&mut *connection).await);
+    // ── 正能力：驱动侧 SQLXML 值对象 ─────────────────────────────────
     rows.push(create_sql_xml_row(&mut *connection).await);
     rows.push(create_array_of_row(&mut *connection).await);
 
@@ -982,14 +982,17 @@ async fn create_blob_row(connection: &mut dyn Connection) -> MatrixRow {
     negative_row("neg:create_blob", outcome)
 }
 
-/// 负能力：`create_sql_xml` 必须精确返回 `0A000`。
+/// 正能力：`create_sql_xml` 返回可释放的驱动侧 SQLXML 值对象。
 async fn create_sql_xml_row(connection: &mut dyn Connection) -> MatrixRow {
     let outcome = async {
-        let result = connection.create_sql_xml().await.map(|_| ());
-        classify_expected_unsupported(result, UnsupportedShape::SqlState0A000)
+        let mut xml = connection.create_sql_xml().await?;
+        xml.free().await?;
+        // 重复 free 必须幂等，证明返回的是完整值对象而不是空壳成功。
+        xml.free().await?;
+        Ok::<String, RdbcError>("SQLXML created and freed twice".to_owned())
     }
     .await;
-    negative_row("neg:create_sql_xml", outcome)
+    finish_row_with_detail("create_sql_xml", outcome)
 }
 
 /// 负能力：`create_array_of` 必须精确返回 `0A000`。
